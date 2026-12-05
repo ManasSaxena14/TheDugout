@@ -1,3 +1,4 @@
+import { playerCount } from '../../lib/format';
 import {
   type AuctionReview as Review,
   playerRoleLabels,
@@ -164,7 +165,7 @@ function ReportCard({ card, team, rank }: { card: TeamReview; team: ReportTeam; 
       {card.side.length > 0 && (
         <details className="group border-t border-rail pt-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-small font-semibold text-mist hover:text-chalk [&::-webkit-details-marker]:hidden">
-            Suggested side · {card.side.length} players
+            Suggested side · {playerCount(card.side.length)}
             <span aria-hidden className="text-haze transition-transform group-open:rotate-45">
               +
             </span>

@@ -391,6 +391,17 @@ export class TournamentsService {
         logoUrl: team.logoUrl,
       }));
     const names = new Map(all.map((team) => [team.id, team.name]));
+    const league = rows.filter((row) => row.stage === 'league');
+    const table =
+      league.length === 0
+        ? []
+        : standings(
+            [
+              ...new Set(league.flatMap((row) => [row.homeFranchiseId, row.awayFranchiseId])),
+            ].filter((id): id is string => id !== null),
+            league.map(asResult),
+            pointsFor(auction.sport),
+          );
     return {
       id: tournament.id,
       auctionId,
@@ -400,6 +411,7 @@ export class TournamentsService {
       plan: this.planOf(tournament),
       teams,
       matches: rows.map((row) => this.summary(row, names)),
+      table,
       canScore: this.isHost(actor, auction),
       waitingFor:
         tournament.status !== 'planned'

@@ -1,3 +1,4 @@
+import { playerCount } from '../../lib/format';
 import { formatMoney, type LiveResult, liveTiming, playerRoleLabels } from '@thedugout/shared';
 import { Lock, Maximize2 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
@@ -92,7 +93,7 @@ export function ProjectorPage() {
                 : 'Reconnecting'}
             </span>
             <span className="tag text-[0.9vw] text-haze">
-              {snapshot.remainingLots} players left
+              {playerCount(snapshot.remainingLots)} left
             </span>
             <button
               type="button"
@@ -239,7 +240,7 @@ export function ProjectorPage() {
                     {money(live?.purse ?? 0)}
                   </span>
                   <span className="text-[0.75vw] text-haze tabular">
-                    {live?.squad ?? 0} players
+                    {playerCount(live?.squad ?? 0)}
                   </span>
                 </div>
               );

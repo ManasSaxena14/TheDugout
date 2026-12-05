@@ -85,18 +85,22 @@ export function TournamentPage() {
 
       {data.waitingFor && <Notice>{data.waitingFor}</Notice>}
 
-      {data.teams.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Teams">
-          {data.teams.map((team) => (
-            <li
-              key={team.franchiseId}
-              className="flex items-center gap-2 rounded-full bg-deck py-1 pr-3 pl-1 shadow-[inset_0_0_0_1px_var(--color-rail)]"
-            >
-              <Crest franchise={team} className="size-7" />
-              <span className="text-small font-semibold">{team.name}</span>
-            </li>
-          ))}
-        </ul>
+      {data.table.length > 0 ? (
+        <PointsTable data={data} teams={teams} />
+      ) : (
+        data.teams.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Teams">
+            {data.teams.map((team) => (
+              <li
+                key={team.franchiseId}
+                className="flex items-center gap-2 rounded-full bg-deck py-1 pr-3 pl-1 shadow-[inset_0_0_0_1px_var(--color-rail)]"
+              >
+                <Crest franchise={team} className="size-7" />
+                <span className="text-small font-semibold">{team.name}</span>
+              </li>
+            ))}
+          </ul>
+        )
       )}
 
       {rounds.map(({ round, title, matches }) => (
@@ -118,15 +122,107 @@ export function TournamentPage() {
 }
 
 function Champion({ data, teams }: { data: TournamentDetail; teams: Map<string, TournamentTeam> }) {
+  // A league is won at the top of the table; anything with a final, by its winner
   const last = data.matches.at(-1);
-  const winner = last?.result?.winnerId ? teams.get(last.result.winnerId) : undefined;
+  const winnerId =
+    data.plan.format === 'league' ? data.table[0]?.franchiseId : last?.result?.winnerId;
+  const winner = winnerId ? teams.get(winnerId) : undefined;
   if (!winner) return null;
   return (
-    <p className="flex items-center gap-3 rounded-card bg-paddle/10 px-4 py-3 shadow-[inset_0_0_0_1px_var(--color-paddle)]">
-      <Trophy aria-hidden className="size-5 text-paddle" />
+    <p className="flex items-center gap-3 rounded-card bg-ice/10 px-4 py-3 shadow-[inset_0_0_0_1px_var(--color-ice-deep)]">
+      <Trophy aria-hidden className="size-5 text-ice" />
       <Crest franchise={winner} className="size-8" />
       <span className="font-semibold">{winner.name} are champions</span>
     </p>
+  );
+}
+
+// The league table. In a league with playoffs, a rule under the last place that goes through.
+function PointsTable({
+  data,
+  teams,
+}: {
+  data: TournamentDetail;
+  teams: Map<string, TournamentTeam>;
+}) {
+  const cut =
+    data.plan.format === 'league_knockout'
+      ? data.teams.length >= 4
+        ? data.plan.playoffTeams
+        : 2
+      : 0;
+  const shared = data.sport === 'football' ? 'D' : 'T';
+  return (
+    <section aria-labelledby="points-table" className="flex max-w-3xl flex-col gap-3">
+      <h3 id="points-table" className="shout text-h3">
+        Points table
+      </h3>
+      <div className="overflow-x-auto rounded-card bg-deck shadow-[inset_0_0_0_1px_var(--color-rail)]">
+        <table className="w-full min-w-[22rem] text-small tabular">
+          <thead className="text-caption text-haze">
+            <tr>
+              <th scope="col" className="w-10 py-2.5 pl-4 text-left font-semibold">
+                #
+              </th>
+              <th scope="col" className="py-2.5 text-left font-semibold">
+                Team
+              </th>
+              {[
+                ['P', 'Played'],
+                ['W', 'Won'],
+                ['L', 'Lost'],
+                [shared, data.sport === 'football' ? 'Drawn' : 'Tied or no result'],
+              ].map(([short, long]) => (
+                <th key={short} scope="col" className="w-10 py-2.5 text-right font-semibold">
+                  <abbr title={long} className="no-underline">
+                    {short}
+                  </abbr>
+                </th>
+              ))}
+              <th scope="col" className="w-14 py-2.5 pr-4 text-right font-semibold">
+                <abbr title="Points" className="no-underline">
+                  Pts
+                </abbr>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.table.map((row, index) => {
+              const team = teams.get(row.franchiseId);
+              return (
+                <tr
+                  key={row.franchiseId}
+                  className={cn(
+                    'shadow-[inset_0_1px_0_var(--color-rail)]',
+                    index === cut && 'shadow-[inset_0_1px_0_var(--color-ice-deep)]',
+                  )}
+                >
+                  <td className={cn('py-2.5 pl-4', index < cut ? 'text-ice' : 'text-haze')}>
+                    {index + 1}
+                  </td>
+                  <td className="py-2.5">
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      {team && <Crest franchise={team} className="size-6" />}
+                      <span className="truncate font-semibold">{team?.name ?? 'Team'}</span>
+                    </span>
+                  </td>
+                  <td className="py-2.5 text-right text-mist">{row.played}</td>
+                  <td className="py-2.5 text-right text-mist">{row.won}</td>
+                  <td className="py-2.5 text-right text-mist">{row.lost}</td>
+                  <td className="py-2.5 text-right text-mist">{row.shared}</td>
+                  <td className="py-2.5 pr-4 text-right font-semibold text-chalk">{row.points}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {cut > 0 && (
+        <p className="text-caption text-haze">
+          The top {cut} go through to the {cut === 2 ? 'final' : 'semi-finals'}.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -147,7 +243,8 @@ function MatchCard({ match, teams }: { match: MatchSummary; teams: Map<string, T
         'flex flex-col gap-3 rounded-card bg-deck p-4 shadow-[inset_0_0_0_1px_var(--color-rail)]',
         'transition-[box-shadow,transform,translate,scale,rotate] duration-150 ease-snap hover:shadow-[inset_0_0_0_1px_var(--color-rail-strong)] active:scale-[0.99]',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle',
-        match.status === 'live' && 'shadow-[inset_0_0_0_2px_var(--color-paddle)]',
+        match.status === 'live' &&
+          'shadow-[inset_0_0_0_1px_var(--color-ice-deep)] hover:shadow-[inset_0_0_0_1px_var(--color-ice)]',
       )}
     >
       <span className="flex items-center justify-between text-caption text-haze tabular">
@@ -193,22 +290,21 @@ function Side({
   won: string | null | undefined;
 }) {
   const team = side.franchiseId ? teams.get(side.franchiseId) : undefined;
+  // Once there is a winner, the loser steps back rather than the winner lighting up
+  const lost = Boolean(won && team && won !== team.franchiseId);
   return (
-    <span className="flex items-center gap-3">
+    <span className={cn('flex items-center gap-3', lost && 'opacity-55')}>
       {team ? (
         <Crest franchise={team} className="size-8" />
       ) : (
         <span className="size-8 shrink-0 rounded-[30%] bg-stand" aria-hidden />
       )}
-      <span
-        className={cn(
-          'min-w-0 truncate',
-          team ? 'font-semibold text-chalk' : 'text-haze',
-          won && team && won === team.franchiseId && 'text-paddle',
-        )}
-      >
+      <span className={cn('min-w-0 truncate', team ? 'font-semibold text-chalk' : 'text-haze')}>
         {side.label}
       </span>
+      {won && team && won === team.franchiseId && (
+        <Trophy aria-label="Winner" className="ml-auto size-4 shrink-0 text-ice" />
+      )}
     </span>
   );
 }

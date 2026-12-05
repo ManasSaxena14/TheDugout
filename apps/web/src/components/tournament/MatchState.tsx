@@ -4,8 +4,8 @@ import type { MatchSummary } from '@thedugout/shared';
 export function MatchState({ match }: { match: MatchSummary }) {
   if (match.status === 'live') {
     return (
-      <span className="flex items-center gap-1.5 font-semibold text-paddle">
-        <span className="size-2 rounded-full bg-paddle motion-safe:animate-pulse" aria-hidden />
+      <span className="flex items-center gap-1.5 font-semibold text-ice">
+        <span className="size-2 rounded-full bg-ice motion-safe:animate-pulse" aria-hidden />
         Live
       </span>
     );

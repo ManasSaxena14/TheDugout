@@ -26,6 +26,12 @@ export function PillTabs({ label, tabs }: { label: string; tabs: PillTab[] }) {
       );
     };
     measure();
+    // On narrow screens the strip scrolls; keep the open tab in sight without moving the page
+    const active = element.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active && element.scrollWidth > element.clientWidth) {
+      const left = active.offsetLeft - (element.clientWidth - active.offsetWidth) / 2;
+      element.scrollTo({ left: Math.max(0, left) });
+    }
     // Fonts arriving or the viewport changing resize the tabs
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -44,7 +50,7 @@ export function PillTabs({ label, tabs }: { label: string; tabs: PillTab[] }) {
           className={cn(
             'absolute top-1.5 bottom-1.5 left-0 rounded-full bg-paddle shadow-[0_0_24px_rgb(255_61_90/0.35)]',
             pill.ready &&
-              'transition-[transform,translate,scale,rotate,width] duration-[420ms] ease-[cubic-bezier(0.34,1.3,0.64,1)]',
+              'transition-[transform,translate,scale,rotate,width] duration-[240ms] ease-[cubic-bezier(0.34,1.3,0.64,1)]',
           )}
           style={{ width: pill.width, transform: `translateX(${pill.x}px)` }}
         />

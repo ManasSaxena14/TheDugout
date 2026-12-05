@@ -1,3 +1,4 @@
+import { playerCount } from '../../lib/format';
 import {
   type FormationId,
   formationLabel,
@@ -122,7 +123,7 @@ export function TeamSheetPage() {
             <div className="min-w-0">
               <h2 className="shout truncate text-h2">{team.name}</h2>
               <p className="text-small text-haze tabular">
-                {squad.length} players, {money(team.purseRemaining)} left
+                {playerCount(squad.length)}, {money(team.purseRemaining)} left
               </p>
             </div>
           </div>

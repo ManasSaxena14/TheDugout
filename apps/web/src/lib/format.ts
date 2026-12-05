@@ -46,3 +46,6 @@ export function describeDevice(userAgent: string | null): string {
   if (browser && os) return `${browser} on ${os}`;
   return browser ?? os ?? userAgent.slice(0, 40);
 }
+
+// "1 player", "3 players"
+export const playerCount = (count: number) => `${count} ${count === 1 ? 'player' : 'players'}`;

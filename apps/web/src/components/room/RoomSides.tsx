@@ -1,3 +1,4 @@
+import { playerCount } from '../../lib/format';
 import {
   type FranchiseSummary,
   type LiveSnapshot,
@@ -282,7 +283,7 @@ export function BetweenLots({
       ) : (
         <div>
           <p className="tag text-ice">Floor is open</p>
-          <h2 className="shout mt-1 text-h2">{snapshot.remainingLots} players in the pool</h2>
+          <h2 className="shout mt-1 text-h2">{playerCount(snapshot.remainingLots)} in the pool</h2>
         </div>
       )}
 

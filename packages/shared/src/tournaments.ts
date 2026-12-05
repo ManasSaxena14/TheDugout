@@ -100,6 +100,16 @@ export interface TournamentTeam {
   logoUrl: string | null;
 }
 
+export interface StandingRow {
+  franchiseId: string;
+  played: number;
+  won: number;
+  lost: number;
+  // Ties, draws and no results
+  shared: number;
+  points: number;
+}
+
 export interface TournamentDetail {
   id: string;
   auctionId: string;
@@ -109,6 +119,8 @@ export interface TournamentDetail {
   plan: TournamentPlan;
   teams: TournamentTeam[];
   matches: MatchSummary[];
+  // The league table so far, best first; empty for a straight knockout
+  table: StandingRow[];
   // Only the auction's host records the score
   canScore: boolean;
   // Why the fixtures are not drawn yet, if they are not

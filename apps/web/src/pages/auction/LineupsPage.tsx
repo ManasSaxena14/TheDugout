@@ -1,3 +1,4 @@
+import { playerCount } from '../../lib/format';
 import {
   type FranchiseSummary,
   formationLabel,
@@ -184,7 +185,7 @@ function LineupCard({
               : 'Squad'}
           </span>
           <span className="tag text-haze">
-            {sheet.formation ? formationLabel(sheet.formation) : `${playing.length} players`}
+            {sheet.formation ? formationLabel(sheet.formation) : playerCount(playing.length)}
           </span>
         </p>
         <ol className="flex flex-col gap-1">

@@ -118,7 +118,7 @@ export function MatchPage() {
           />
         </div>
         {summary.result && (
-          <p className="shout text-center text-h3 text-paddle">{summary.result.summary}</p>
+          <p className="shout text-center text-h3 text-ice">{summary.result.summary}</p>
         )}
       </header>
 
@@ -211,7 +211,12 @@ function TeamBlock({
 }) {
   return (
     <div
-      className={cn('flex min-w-0 items-center gap-3', alignEnd && 'flex-row-reverse text-right')}
+      className={cn(
+        // Phones stack the crest over the name so long names get the full width
+        'flex min-w-0 flex-col items-center gap-2 text-center transition-opacity duration-200 sm:flex-row sm:gap-3 sm:text-left',
+        alignEnd && 'sm:flex-row-reverse sm:text-right',
+        won && team && won !== team.franchiseId && 'opacity-55',
+      )}
     >
       {team ? (
         <Crest franchise={team} className="size-12 sm:size-16" />
@@ -220,9 +225,8 @@ function TeamBlock({
       )}
       <span
         className={cn(
-          'shout min-w-0 text-body leading-tight sm:text-h3',
+          'shout min-w-0 text-body leading-tight text-balance sm:text-h3',
           !team && 'text-haze',
-          team && won === team.franchiseId && 'text-paddle',
         )}
       >
         {label}
