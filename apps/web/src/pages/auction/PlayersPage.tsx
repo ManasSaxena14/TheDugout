@@ -463,7 +463,10 @@ export function PlayersPage() {
                     <span className="flex items-center gap-2 text-small text-haze">
                       {[
                         player.setName ?? 'No set',
-                        ...profileTags(player.role, player.stats).slice(0, 2),
+                        ...profileTags(player.role, player.stats, {
+                          rating: player.rating,
+                          overseas: player.overseas,
+                        }).slice(0, 4),
                       ].join(' · ')}
                       {!player.capped && <span className="tag text-ice">Uncapped</span>}
                       <RatingBadge

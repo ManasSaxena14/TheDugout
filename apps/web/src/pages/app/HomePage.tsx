@@ -1,9 +1,14 @@
 import { createOrganizationRequestSchema, type OrganizationDetail } from '@hammerxi/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Gavel, Plus } from 'lucide-react';
-import { type FormEvent, useEffect, useRef } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { FeaturedCard, UpcomingCard } from '../../components/auctions/FeaturedCard';
+import {
+  BuildYourOwnCard,
+  FeaturedCard,
+  UpcomingCard,
+} from '../../components/auctions/FeaturedCard';
+import { type SportChoice, SportFilter } from '../../components/home/SportFilter';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
 import { OrderOfPlay } from '../../components/home/OrderOfPlay';
 import { useShowcase } from '../../components/home/showcase';
@@ -93,6 +98,7 @@ export function HomePage() {
   const catalogue = usePresetCatalogue();
   const show = useShowcase(catalogue.data);
   const [params] = useSearchParams();
+  const [sport, setSport] = useState<SportChoice>('all');
   const firstName = user?.displayName.split(' ')[0] ?? 'there';
 
   if (organizations.isPending) {
@@ -112,6 +118,16 @@ export function HomePage() {
   const sports = new Set(featured.map((preset) => preset.sport)).size;
   const playerTotal = featured.reduce((sum, preset) => sum + preset.playerCount, 0);
   const upcoming = catalogue.data?.upcoming ?? [];
+  const sportList = [...new Set(featured.map((preset) => preset.sport))];
+  const sportCounts = Object.fromEntries([
+    ['all', featured.length],
+    ...sportList.map((value) => [
+      value,
+      featured.filter((preset) => preset.sport === value).length,
+    ]),
+  ]) as Record<SportChoice, number>;
+  const shownPresets =
+    sport === 'all' ? featured : featured.filter((preset) => preset.sport === sport);
 
   return (
     <div className="flex flex-col gap-16">
@@ -183,37 +199,67 @@ export function HomePage() {
 
       <OrderOfPlay reel={show.reel} current={show.current} sales={show.sales} />
 
-      <section aria-labelledby="featured-heading">
-        <h2 id="featured-heading" className="reveal tag text-haze">
-          Featured auctions
-        </h2>
+      <section aria-labelledby="featured-heading" className="flex flex-col gap-6">
+        <div className="reveal flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div>
+            <h2 id="featured-heading" className="shout text-h2">
+              Featured auctions
+            </h2>
+            <p className="mt-1.5 text-small text-haze">
+              Ready-made leagues with real players and photos. Pick one and you are in the room.
+            </p>
+          </div>
+          <Link
+            to="/auctions/new?preset=scratch"
+            className="inline-flex h-11 items-center gap-2 rounded-control bg-paddle px-4 text-small font-bold text-paddle-ink shadow-[0_4px_0_var(--color-paddle-deep)] transition-[transform,translate,scale,rotate,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
+          >
+            <Plus aria-hidden className="size-4" /> Create your own auction
+          </Link>
+        </div>
         {catalogue.isPending ? (
-          <div aria-busy className="mt-5 grid gap-5 lg:grid-cols-2">
+          <div aria-busy className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <span className="sr-only">Loading auctions…</span>
             {[0, 1, 2, 3].map((index) => (
               <div key={index} aria-hidden className="shimmer h-72 rounded-sheet" />
             ))}
           </div>
         ) : catalogue.isError ? (
-          <Notice tone="danger" className="mt-5">
-            Could not load the featured auctions. Refresh to try again.
-          </Notice>
+          <Notice tone="danger">Could not load the featured auctions. Refresh to try again.</Notice>
         ) : (
           <>
-            <div className="mt-5 grid gap-5 lg:auto-rows-fr lg:grid-cols-2">
-              {featured.map((preset) => (
-                <div key={preset.id} className="reveal h-full">
+            {sportList.length > 1 && (
+              <SportFilter
+                sports={sportList}
+                counts={sportCounts}
+                value={sport}
+                onChange={setSport}
+              />
+            )}
+            {/* Equal rows, four across on a laptop: seven leagues and the build-your-own card
+                make two full rows, so the grid never ends on a gap */}
+            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {shownPresets.map((preset) => (
+                <div
+                  key={preset.id}
+                  className="h-full motion-safe:animate-[rise_380ms_var(--ease-snap)_both]"
+                >
                   <FeaturedCard preset={preset} />
                 </div>
               ))}
+              <div className="h-full motion-safe:animate-[rise_380ms_var(--ease-snap)_both]">
+                <BuildYourOwnCard />
+              </div>
             </div>
             {upcoming.length > 0 && (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {upcoming.map((league) => (
-                  <div key={league.id} className="reveal h-full">
-                    <UpcomingCard league={league} />
-                  </div>
-                ))}
+              <div className="flex flex-col gap-3">
+                <h3 className="tag text-haze">Coming soon</h3>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {upcoming.map((league) => (
+                    <div key={league.id} className="reveal h-full">
+                      <UpcomingCard league={league} />
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </>

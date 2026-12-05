@@ -130,7 +130,13 @@ export function ProjectorPage() {
                     {playerRoleLabels[lot.role]} · {lot.country}
                     {lot.overseas ? ' · Overseas' : ''}
                   </p>
-                  <ProfileTags role={lot.role} stats={lot.stats} className="mt-[1.5vh]" />
+                  <ProfileTags
+                    role={lot.role}
+                    stats={lot.stats}
+                    rating={lot.rating}
+                    overseas={lot.overseas}
+                    className="mt-[1.5vh]"
+                  />
                   {lot.rating != null && (
                     <div className="mt-[3vh] flex items-center gap-4">
                       <RatingBadge rating={lot.rating} className="size-[4.5vw] text-[1.8vw]" />

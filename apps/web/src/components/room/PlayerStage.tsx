@@ -110,8 +110,13 @@ export function PlayerStage({
               <p className="mt-2 text-body text-mist">{facts.join(' · ')}</p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-rail py-3.5">
-              <ProfileTags role={lot.role} stats={lot.stats} />
+            <div className="flex flex-col gap-3 border-y border-rail py-3.5">
+              <ProfileTags
+                role={lot.role}
+                stats={lot.stats}
+                rating={lot.rating}
+                overseas={lot.overseas}
+              />
               <span className="flex items-baseline gap-2">
                 <span className="tag text-haze">Base</span>
                 <span className="text-body font-semibold text-chalk tabular">
