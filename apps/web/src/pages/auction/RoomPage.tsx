@@ -97,6 +97,11 @@ function useTeamsInPlay(auction: AuctionDetail | undefined, snapshot: LiveSnapsh
   }, [auction, snapshot]);
 }
 
+// A side column of the room on wide screens: a darker, recessed well with a hairline edge,
+// so the teams and the paddle read as their own places beside the stage
+const well =
+  'lg:rounded-sheet lg:bg-pit/70 lg:p-4 lg:shadow-[inset_0_0_0_1px_var(--color-rail),inset_0_18px_40px_-28px_rgb(0_0_0/0.9)]';
+
 export function RoomPage() {
   const { orgId = '', auctionId = '' } = useParams();
   const auctionQuery = useAuction(orgId, auctionId);
@@ -609,16 +614,17 @@ export function RoomPage() {
           </Notice>
         )}
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[17rem_minmax(0,1fr)_23rem] xl:gap-8">
-          <aside
-            aria-label="Teams in the room"
-            className="hidden flex-col gap-3 xl:sticky xl:top-20 xl:flex"
-          >
-            <RailHeading>Teams in the room</RailHeading>
-            {teams}
+        {/* Three places: the teams on the left and the paddle on the right sit in recessed wells
+            running the full height of the room, so the lit stage between them reads as the floor */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[18rem_minmax(0,1fr)_23rem]">
+          <aside aria-label="Teams in the room" className={cn(well, 'hidden xl:block')}>
+            <div className="flex flex-col gap-3 xl:sticky xl:top-20">
+              <RailHeading>Teams in the room</RailHeading>
+              {teams}
+            </div>
           </aside>
 
-          <section aria-label="Auction floor" className="flex min-w-0 flex-col gap-4">
+          <section aria-label="Auction floor" className="flex min-w-0 flex-col gap-4 self-start">
             {!snapshot ? (
               <NotStarted
                 auction={auction}
@@ -639,7 +645,7 @@ export function RoomPage() {
                   />
                 </PlayerStage>
                 {/* Pinned to the bottom of a phone screen, so a team owner never scrolls to bid */}
-                {paddle && <div className="sticky bottom-15 z-20 lg:hidden">{paddle}</div>}
+                {paddle && <div className="sticky bottom-17 z-20 lg:hidden">{paddle}</div>}
                 {autoBid && <div className="lg:hidden">{autoBid}</div>}
               </>
             ) : (
@@ -676,33 +682,32 @@ export function RoomPage() {
             )}
           </section>
 
-          <aside
-            aria-label="Room details"
-            className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-20"
-          >
-            {/* On wide screens the paddle sits up here, always in reach beside the trail */}
-            {paddle && (
-              <section aria-labelledby="your-paddle" className="hidden flex-col gap-3 lg:flex">
-                <RailHeading id="your-paddle" index="01">
-                  Your paddle
-                </RailHeading>
-                {paddle}
-                {autoBid}
-              </section>
-            )}
-            {snapshot && (
-              <BidTrail
-                trail={trail.playerId === lot?.playerId ? trail.bids : []}
-                teamsById={teamsById}
-                openingPrice={lot?.basePrice ?? null}
-              />
-            )}
-            {snapshot && snapshot.phase !== 'ended' && (
-              <UpNext players={upNext} onShowAll={() => setListOpen(true)} />
-            )}
-            <div className="flex flex-col gap-3 xl:hidden">
-              <RailHeading>Teams in the room</RailHeading>
-              {teams}
+          <aside aria-label="Room details" className={cn(well, 'min-w-0')}>
+            <div className="flex flex-col gap-8 lg:sticky lg:top-20">
+              {/* On wide screens the paddle sits up here, always in reach beside the trail */}
+              {paddle && (
+                <section aria-labelledby="your-paddle" className="hidden flex-col gap-3 lg:flex">
+                  <RailHeading id="your-paddle" index="01">
+                    Your paddle
+                  </RailHeading>
+                  {paddle}
+                  {autoBid}
+                </section>
+              )}
+              {snapshot && (
+                <BidTrail
+                  trail={trail.playerId === lot?.playerId ? trail.bids : []}
+                  teamsById={teamsById}
+                  openingPrice={lot?.basePrice ?? null}
+                />
+              )}
+              {snapshot && snapshot.phase !== 'ended' && (
+                <UpNext players={upNext} onShowAll={() => setListOpen(true)} />
+              )}
+              <div className="flex flex-col gap-3 xl:hidden">
+                <RailHeading>Teams in the room</RailHeading>
+                {teams}
+              </div>
             </div>
           </aside>
         </div>
@@ -847,7 +852,7 @@ function PriceDesk({
                   className="size-11 animate-[pop_300ms_var(--ease-spring)]"
                 />
                 <span
-                  key={leader.id}
+                  key={`name-${leader.id}`}
                   className="min-w-0 motion-safe:animate-[tick_320ms_var(--ease-snap)]"
                 >
                   <span className="block truncate font-semibold text-chalk">{leader.name}</span>

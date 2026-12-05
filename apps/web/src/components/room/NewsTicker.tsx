@@ -1,4 +1,5 @@
 import type { AuctionReport, FranchiseSummary, LiveLot, LiveResult } from '@hammerxi/shared';
+import { Gavel } from 'lucide-react';
 import { useMemo } from 'react';
 import { cn } from '../../lib/cn';
 import { useMoney } from '../../lib/money';
@@ -8,7 +9,18 @@ import { PlayerPhoto } from '../ui/PlayerPhoto';
 // A player this well rated going unsold is news in itself
 const BIG_NAME = 80;
 // How long each story takes to cross the bar, so the speed stays readable however many there are
-const SECONDS_PER_STORY = 7;
+const SECONDS_PER_STORY = 8;
+
+const chip: Record<Story['tone'], string> = {
+  flash: 'bg-flash/14 text-flash',
+  ice: 'bg-ice/14 text-ice',
+  mist: 'bg-stand text-mist',
+};
+const ring: Record<Story['tone'], string> = {
+  flash: 'ring-flash/60',
+  ice: 'ring-ice/60',
+  mist: 'ring-rail-strong',
+};
 
 interface Story {
   key: string;
@@ -155,7 +167,7 @@ export function NewsTicker({
         key={`${copy}-${story.key}`}
         aria-hidden={copy === 1 || undefined}
         className={cn(
-          'flex shrink-0 items-center gap-2.5 pr-10',
+          'flex shrink-0 items-center gap-3 pr-8',
           copy === 1 && 'motion-reduce:hidden',
         )}
       >
@@ -163,39 +175,50 @@ export function NewsTicker({
           <PlayerPhoto
             name={story.player.name}
             imageUrl={story.player.imageUrl}
-            className="size-7 rounded-full"
+            className={cn('size-9 rounded-full ring-2 sm:size-10', ring[story.tone])}
           />
         ) : story.team ? (
-          <Crest franchise={story.team} className="size-7 shrink-0" />
+          <Crest franchise={story.team} className="size-9 shrink-0 sm:size-10" />
         ) : null}
         <span
           className={cn(
-            'tag font-bold',
-            story.tone === 'flash'
-              ? 'text-flash'
-              : story.tone === 'ice'
-                ? 'text-ice'
-                : 'text-haze',
+            'tag rounded-full px-2.5 py-1 font-bold whitespace-nowrap',
+            chip[story.tone],
           )}
         >
           {story.label}
         </span>
-        <span className="text-body font-semibold whitespace-nowrap text-chalk">{story.title}</span>
+        <span className="shout text-body whitespace-nowrap text-chalk sm:text-lead">
+          {story.title}
+        </span>
         <span className="text-body whitespace-nowrap text-mist">{story.detail}</span>
-        <span aria-hidden className="ml-8 size-1 rounded-full bg-smoke" />
+        <Gavel aria-hidden className="ml-5 size-4 shrink-0 -rotate-45 text-smoke" />
       </li>
     ));
 
   return (
     <section
       aria-label="Auction news"
-      className="fixed inset-x-0 bottom-0 z-40 flex h-12 items-center border-t border-rail bg-pit/92 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-14 items-stretch bg-pit/95 shadow-[0_-1px_0_var(--color-rail-strong),0_-24px_48px_-24px_rgb(0_0_0/0.9)] backdrop-blur-md sm:h-16"
     >
-      <span className="flex h-full shrink-0 items-center gap-2 bg-ice px-4 text-ice-ink">
-        <span aria-hidden className="size-2 rounded-full bg-ice-ink motion-safe:animate-pulse" />
-        <span className="tag font-bold">Live</span>
+      {/* A hairline of the room's two lights along the top edge */}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--color-paddle),var(--color-ice)_45%,transparent)] opacity-70"
+      />
+      <span className="relative flex shrink-0 items-center gap-3 bg-ice pr-6 pl-4 text-ice-ink [clip-path:polygon(0_0,100%_0,calc(100%-14px)_100%,0_100%)] sm:pr-8 sm:pl-6">
+        <span className="relative flex size-2.5">
+          <span className="absolute inset-0 rounded-full bg-ice-ink/50 motion-safe:animate-ping" />
+          <span className="relative size-2.5 rounded-full bg-ice-ink" />
+        </span>
+        <span className="flex flex-col leading-none">
+          <span className="shout text-body sm:text-lead">Live</span>
+          <span className="mt-0.5 text-caption font-semibold opacity-70 tabular max-sm:hidden">
+            {remainingLots} to go
+          </span>
+        </span>
       </span>
-      <div className="group relative h-full min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)] motion-reduce:overflow-x-auto">
+      <div className="group relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_96%,transparent)] motion-reduce:overflow-x-auto">
         <ul
           // A new story restarts the run, so the latest news is the first thing to cross
           key={stories[0]?.key}
