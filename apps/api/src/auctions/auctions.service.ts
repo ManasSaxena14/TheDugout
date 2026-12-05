@@ -140,10 +140,13 @@ const STAR_SHARE = 0.4;
 // Each role gets its share of the places. Two fifths of each share are drawn from the best-rated
 // in that role, twice as many candidates as places so the stars differ from room to room, and the
 // rest are drawn from everyone else. The chosen players keep their order from the list.
-export function samplePool<T extends { input: { role: string; rating?: number | null } }>(
+export function samplePool<
+  T extends { input: { name?: string; role: string; rating?: number | null } },
+>(
   rows: readonly T[],
   size: number | null,
   random: () => number = Math.random,
+  keep: readonly string[] = [],
 ): T[] {
   if (size === null || size >= rows.length) return [...rows];
   const byRole = new Map<string, number[]>();
@@ -172,8 +175,17 @@ export function samplePool<T extends { input: { role: string; rating?: number | 
     return list;
   };
   const ratingOf = (index: number) => rows[index]?.input.rating ?? 0;
+  // Players the league always includes take their role's places first
+  const kept = new Set(keep.map((name) => name.toLowerCase()));
+  const mustHave = (index: number) => kept.has((rows[index]?.input.name ?? '').toLowerCase());
   const chosen: number[] = [];
   for (const share of shares) {
+    const must = share.list.filter(mustHave).slice(0, share.take);
+    const mustSet = new Set(must);
+    const open = share.list.filter((index) => !mustSet.has(index));
+    share.list = open;
+    share.take -= must.length;
+    chosen.push(...must);
     const best = [...share.list].sort((a, b) => ratingOf(b) - ratingOf(a) || a - b);
     const stars = Math.round(share.take * STAR_SHARE);
     const tier = best.slice(0, Math.min(best.length, stars * 2));
@@ -234,7 +246,7 @@ export class AuctionsService {
     // A room from scratch may bring its own rules; a ready-made league always uses its own
     const base = preset?.rules ?? (input.rules ? { ...input.rules } : defaultAuctionRules);
     const rules = roomRules(base, mode, input.settings);
-    const pool = preset ? samplePool(preset.players, mode?.poolSize ?? null) : [];
+    const pool = preset ? samplePool(preset.players, mode?.poolSize ?? null, Math.random, preset.keep) : [];
 
     const auctionId = await this.tenant(actor, async (tx) => {
       const [auction] = await tx

@@ -54,6 +54,20 @@ describe('samplePool', () => {
     }
   });
 
+  it('always includes the players a league insists on', () => {
+    const rows = list({ batter: 40, bowler: 40 }).map((row, index) => ({
+      ...row,
+      input: { ...row.input, name: `Player ${index}`, rating: 50 },
+    }));
+    for (const seed of [1, 2, 3, 4]) {
+      const pool = samplePool(rows, 10, seeded(seed), ['player 70', 'Player 3']);
+      expect(pool).toHaveLength(10);
+      expect(pool.map((row) => row.input.name)).toEqual(
+        expect.arrayContaining(['Player 70', 'Player 3']),
+      );
+    }
+  });
+
   it('keeps the chosen players in list order', () => {
     const rows = list({ batter: 40, bowler: 40 });
     const pool = samplePool(rows, 20, seeded(3));

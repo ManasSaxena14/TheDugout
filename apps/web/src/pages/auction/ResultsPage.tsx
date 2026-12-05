@@ -8,7 +8,6 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Download, Plane, Printer } from 'lucide-react';
 import { useState } from 'react';
-import { AuctionReview } from '../../components/results/AuctionReview';
 import { Button } from '../../components/ui/Button';
 import { Crest } from '../../components/ui/Crest';
 import { Notice } from '../../components/ui/Notice';
@@ -51,15 +50,26 @@ export function ResultsPage() {
   }
 
   const data = report.data;
-  const teamsById = new Map(data.teams.map((team) => [team.id, team]));
-  const mostSpent = Math.max(1, ...data.teams.map((team) => team.spent + team.purseRemaining));
+  // Only teams that took part: a side nobody ran and that bought nobody is left out
+  const teams = data.teams.filter(
+    (team) => team.squad.length > 0 || auction.status !== 'completed',
+  );
+  const finished = auction.status === 'completed';
+  const teamsById = new Map(teams.map((team) => [team.id, team]));
+  const mostSpent = Math.max(1, ...teams.map((team) => team.spent + team.purseRemaining));
   const totals = [
     ['Sold', data.totals.sold],
     ['Unsold', data.totals.unsold],
-    ['Still in the pool', data.totals.available],
     ['Total spent', money(data.totals.spent)],
     ['Bids placed', data.totals.bids],
   ] as const;
+  const shown = finished
+    ? totals
+    : [
+        ...totals.slice(0, 2),
+        ['Still in the pool', data.totals.available] as const,
+        ...totals.slice(2),
+      ];
 
   async function exportCsv() {
     setExportError(null);
@@ -75,7 +85,7 @@ export function ResultsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-xl text-body text-mist">
           {auction.status === 'completed'
-            ? "Final squads and every price paid, straight from the auction's permanent record."
+            ? 'How the auction went: where the money went and the players who cost the most.'
             : 'The story so far. This page keeps up with the room while the bidding runs.'}
         </p>
         <div className="flex gap-2 print:hidden">
@@ -99,8 +109,8 @@ export function ResultsPage() {
       </div>
       {exportError && <Notice tone="danger">{exportError}</Notice>}
 
-      <dl className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {totals.map(([label, value]) => (
+      <dl className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+        {shown.map(([label, value]) => (
           <div
             key={label}
             className="rounded-card bg-deck px-5 py-4 shadow-[inset_0_0_0_1px_var(--color-rail)]"
@@ -111,16 +121,12 @@ export function ResultsPage() {
         ))}
       </dl>
 
-      {auction.status === 'completed' && data.totals.sold > 0 && (
-        <AuctionReview path={path} teamsById={teamsById} />
-      )}
-
       <section aria-labelledby="spend-heading" className="flex flex-col gap-4">
         <h2 id="spend-heading" className="shout text-h3">
           Purse used
         </h2>
         <ul className="flex flex-col gap-2">
-          {[...data.teams]
+          {[...teams]
             .sort((a, b) => b.spent - a.spent)
             .map((team) => (
               <SpendRow key={team.id} team={team} scale={mostSpent} />
@@ -164,16 +170,18 @@ export function ResultsPage() {
         </section>
       )}
 
-      <section aria-labelledby="squads-heading" className="flex flex-col gap-4">
-        <h2 id="squads-heading" className="shout text-h3">
-          Squads
-        </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {data.teams.map((team) => (
-            <SquadCard key={team.id} team={team} />
-          ))}
-        </div>
-      </section>
+      {!finished && (
+        <section aria-labelledby="squads-heading" className="flex flex-col gap-4">
+          <h2 id="squads-heading" className="shout text-h3">
+            Squads
+          </h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {teams.map((team) => (
+              <SquadCard key={team.id} team={team} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {data.unsold.length > 0 && (
         <section aria-labelledby="unsold-heading" className="flex flex-col gap-3">

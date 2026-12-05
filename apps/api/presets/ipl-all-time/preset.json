@@ -2,6 +2,7 @@
   "name": "IPL all-time",
   "description": "The greatest players in IPL history, 2008 to 2026, from retired legends to current stars, for the ten franchises.",
   "logoUrl": "https://upload.wikimedia.org/wikipedia/en/8/84/Indian_Premier_League_Official_Logo.svg",
+  "keep": ["Yuvraj Singh", "Irfan Pathan", "Yusuf Pathan"],
   "rules": {
     "purse": 1200000000,
     "squadMin": 18,

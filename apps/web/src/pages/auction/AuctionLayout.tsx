@@ -2,7 +2,7 @@ import { type AuctionDetail, can, formatMoney } from '@hammerxi/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Copy, Gavel, LockOpen, Play, Share2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { Notice } from '../../components/ui/Notice';
 import { Sheet } from '../../components/ui/Sheet';
@@ -204,6 +204,13 @@ export function AuctionLayout() {
   }
 
   const data = auction.data;
+  // A finished auction opens on its line-ups, not on the team list it started from
+  if (
+    data.status === 'completed' &&
+    pathname.replace(/\/$/, '') === `/orgs/${orgId}/auctions/${auctionId}`
+  ) {
+    return <Navigate to="lineups" replace relative="path" />;
+  }
   const canManage = can(organization.data.role, 'auctions:manage');
   const context: AuctionContext = { orgId, auction: data, canManage };
   const stats = [
@@ -272,13 +279,20 @@ export function AuctionLayout() {
       <div className="mt-10">
         <PillTabs
           label="Auction"
-          tabs={[
-            { to: '', label: 'Teams', end: true },
-            { to: 'players', label: 'Players' },
-            { to: 'rules', label: 'Rules' },
-            ...(data.status === 'draft' ? [] : [{ to: 'results', label: 'Results' }]),
-            ...(data.status === 'completed' ? [{ to: 'lineups', label: 'Line-ups' }] : []),
-          ]}
+          tabs={
+            data.status === 'completed'
+              ? [
+                  { to: 'lineups', label: 'Line-ups' },
+                  { to: 'results', label: 'Overview' },
+                  { to: 'rating', label: 'AI rating' },
+                ]
+              : [
+                  { to: '', label: 'Teams', end: true },
+                  { to: 'players', label: 'Players' },
+                  { to: 'rules', label: 'Rules' },
+                  ...(data.status === 'draft' ? [] : [{ to: 'results', label: 'Results' }]),
+                ]
+          }
         />
       </div>
 

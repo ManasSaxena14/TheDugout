@@ -42,10 +42,19 @@ const TASK = `Write the end-of-auction review.
 Return {"headline": string, "story": string[], "teams": [{"id": string, "verdict": string, "strengths": string[], "gaps": string[]}]}.
 headline: one punchy line about how the auction went, under 14 words.
 story: 2 to 4 short paragraphs telling the story of the room: the record buys, the bidding wars, the steals and the big names nobody bought. Only the first recordBuys entry is the record; call no other buy a record.
-teams: one entry per team, with the same id. verdict: two sentences explaining the grade it was given. strengths and gaps: up to 3 short phrases each, drawn from its covered and missing lists.`;
+The user message says what format the auction was (format); judge every team by what that format asks of it, and say so in the verdicts.
+teams: one entry per team, with the same id. verdict: two sentences explaining the grade it was given. strengths (the pros) and gaps (the cons): up to 3 short phrases each, drawn from its covered and missing lists.`;
+
+// What kind of auction it was changes what a good side looks like, so the model is told
+const formatOf = (mode: string | null) =>
+  mode === 'mini'
+    ? 'a mini auction: a small pool and short squads, so a few well-judged buys decide it and every rupee matters'
+    : mode === 'small'
+      ? 'a small quick auction with a modest pool, so sides are judged on the quality of a few picks'
+      : 'a mega auction: every team builds a full squad from scratch, so balance, depth and purse planning all count';
 
 interface Facts {
-  auction: { name: string; sport: string; currency: Currency };
+  auction: { name: string; sport: string; currency: Currency; mode: string | null };
   scored: ScoredTeam[];
   teamsById: Map<string, { name: string; spent: number; purseLeft: number; squad: ScoredPlayer[] }>;
   topBuys: (ScoredPlayer & { team: string })[];
@@ -171,7 +180,12 @@ export class ReviewService {
     const byId = new Map(pool.map((row) => [row.id, row]));
 
     return {
-      auction: { name: auction.name, sport: auction.sport, currency: auction.currency },
+      auction: {
+        name: auction.name,
+        sport: auction.sport,
+        currency: auction.currency,
+        mode: auction.mode,
+      },
       scored,
       teamsById,
       topBuys: [...sold]
@@ -207,6 +221,7 @@ export class ReviewService {
     return {
       auction: facts.auction.name,
       sport: facts.auction.sport,
+      format: formatOf(facts.auction.mode),
       totals: {
         sold: facts.totals.sold,
         unsold: facts.totals.unsold,

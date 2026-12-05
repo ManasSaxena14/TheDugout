@@ -9,6 +9,7 @@
     "accent": "#3a86ff",
     "order": 5
   },
+  "faces": ["Sunil Chhetri", "Diego Forlán", "Sandesh Jhingan", "Alessandro Del Piero"],
   "rules": {
     "purse": 200000000,
     "squadMin": 15,

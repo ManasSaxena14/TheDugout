@@ -69,6 +69,10 @@ const presetFileSchema = z.object({
     .string()
     .regex(/^[a-z0-9-]+\.svg$/)
     .optional(),
+  // Players who are in every room of this league, however small the pool is drawn
+  keep: z.array(z.string().min(2).max(80)).max(30).optional(),
+  // The names whose portraits front the league on the home page, ahead of the best-rated
+  faces: z.array(z.string().min(2).max(80)).max(8).optional(),
   // The ways to play this league; any mode left out gets a default worked out from the rules
   modes: z
     .array(
@@ -138,6 +142,7 @@ function photosFor(id: string): Map<string, string> {
 
 export interface LoadedPreset extends AuctionPreset {
   fallback: boolean;
+  keep: string[];
   rules: AuctionRules;
   franchises: (z.output<typeof franchiseInputSchema> & { logoUrl: string | null })[];
   players: PlayerRow[];
@@ -346,6 +351,7 @@ export class PresetsService {
       increments: file.rules.increments,
       logoUrl: file.badge ? `/badges/${file.badge}` : imageOf(file.logo, file.logoUrl),
       fallback: file.fallback ?? false,
+      keep: file.keep ?? [],
       rules: file.rules,
       franchiseCount: file.franchises.length,
       playerCount: rows.length,
@@ -355,7 +361,13 @@ export class PresetsService {
       stars: rows
         .map(({ input }) => input)
         .filter((player) => player.imageUrl && player.rating != null)
-        .sort((a, b) => b.rating! - a.rating!)
+        .sort((a, b) => {
+          const rank = (name: string) => {
+            const at = (file.faces ?? []).indexOf(name);
+            return at === -1 ? Number.MAX_SAFE_INTEGER : at;
+          };
+          return rank(a.name) - rank(b.name) || b.rating! - a.rating!;
+        })
         .slice(0, STARS_PER_LEAGUE)
         .map((player) => ({
           name: player.name,
