@@ -15,7 +15,7 @@ import { Lifecycle } from '../lifecycle/lifecycle.service.js';
 import { MetricsService } from '../metrics/metrics.service.js';
 import { EventLogService } from './event-log.service.js';
 import { applyResult, revertResult } from './live-effects.js';
-import { LiveStore, type StreamEntry } from './live-store.js';
+import { LiveStore, NO_PERSON, type StreamEntry } from './live-store.js';
 
 const BATCH = 100;
 const RESERVED = new Set(['type', 'seq', 'at']);
@@ -178,7 +178,7 @@ export class PersistenceWorker implements OnApplicationBootstrap, OnApplicationS
             franchiseId: required(fields.team, 'team'),
             amount: Number(required(fields.amount, 'amount')),
             seq,
-            placedBy: fields.by || null,
+            placedBy: fields.by && fields.by !== NO_PERSON ? fields.by : null,
             placedAt: new Date(at),
           })
           .onConflictDoNothing();

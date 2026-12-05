@@ -43,8 +43,11 @@ async function begin(browser: Browser, base: string) {
   return fresh;
 }
 
-const next = async (browser: Browser, base: string) =>
-  (await browser.post(`${base}/live/next`)).json<{ snapshot: LiveSnapshot }>().snapshot;
+async function next(browser: Browser, base: string, note = '') {
+  const response = await browser.post(`${base}/live/next`);
+  expect(response.statusCode, `${note} ${response.body}`).toBe(200);
+  return response.json<{ snapshot: LiveSnapshot }>().snapshot;
+}
 
 // A small pool of our own: two teams, one place each
 async function smallRoom(players: string[]) {
@@ -134,7 +137,7 @@ describe('running order', () => {
     const called: string[] = [];
     // Two in the first pass, the same two again in the unsold round
     for (let i = 0; i < 4; i++) {
-      called.push((await next(owner.browser, base)).lot!.playerId);
+      called.push((await next(owner.browser, base, `call ${i}`)).lot!.playerId);
       expect((await owner.browser.post(`${base}/live/unsold`)).statusCode).toBe(200);
     }
     expect(new Set(called).size).toBe(2);

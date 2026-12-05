@@ -3,6 +3,7 @@ import type { AuctionDetail, LiveSnapshot } from '@thedugout/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveStore } from '../src/live/live-store.js';
 import { LiveService } from '../src/live/live.service.js';
+import { PersistenceWorker } from '../src/live/persistence.worker.js';
 import type { Browser } from './support/app.js';
 import { signUp, startTestApp, type TestApp } from './support/app.js';
 
@@ -255,6 +256,14 @@ describe('the flow of a live room', () => {
       80,
     );
     expect(bots).toContain(bidding.lot!.leaderId);
+
+    // A bot's bid is kept like anyone's, stored without a person behind it
+    await t.app.get(PersistenceWorker).drain(auction.id);
+    expect(await store.deadLetterCount(auction.id)).toBe(0);
+    const history = await host.browser.get(`${base}/live/events?after=0`);
+    expect(history.json<{ events: { type: string }[] }>().events.map((e) => e.type)).toContain(
+      'bid',
+    );
   });
 
   it('never pauses for an auctioneer the room has not heard from since it was loaded', async () => {

@@ -40,6 +40,9 @@ export interface BotRoom {
   floor: number;
 }
 
+// Who a bot's bid is placed by: nobody, so it is stored without a person
+export const NO_PERSON = '00000000-0000-0000-0000-000000000000';
+
 type LotDetails = Omit<LiveLot, 'price' | 'leaderId' | 'deadline' | 'remainingMs'>;
 
 export interface BidOutcome {

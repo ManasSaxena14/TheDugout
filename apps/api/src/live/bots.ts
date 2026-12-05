@@ -1,10 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { type LiveLot, type LiveTeam, nextBid } from '@thedugout/shared';
-import { type BotRoom, LiveStore } from './live-store.js';
+import { type BotRoom, LiveStore, NO_PERSON } from './live-store.js';
 import { LiveService } from './live.service.js';
 
-// Bids from bots are recorded against no person
-const BOT_ACTOR = '00000000-0000-0000-0000-000000000000';
 // A bot thinks for a moment before answering, like a person at a table, but always answers
 // before the hammer if it still wants the player
 const THINK_MS: [number, number] = [900, 2300];
@@ -101,7 +99,7 @@ export class BotService {
         this.sealedIn.add(key);
         const ceiling = botCeiling(lot, teamId, snapshot.teams[teamId]!, limits);
         if (ceiling < lot.basePrice) continue;
-        await this.live.bid(BOT_ACTOR, {
+        await this.live.bid(NO_PERSON, {
           auctionId,
           franchiseId: teamId,
           amount: ceiling,
@@ -132,7 +130,7 @@ export class BotService {
     turn.actAt = Number.POSITIVE_INFINITY;
     if (keen.length === 0) return;
     const teamId = keen[Math.floor(Math.random() * keen.length)]!;
-    await this.live.bid(BOT_ACTOR, {
+    await this.live.bid(NO_PERSON, {
       auctionId,
       franchiseId: teamId,
       amount,

@@ -20,7 +20,7 @@ const hintWords = z.object({ text: z.string().trim().min(8).max(260) });
 
 const TASK = `Write a private note to a team owner about the player now up for auction.
 Return {"text": string}. One or two sentences, under 40 words, speaking to the owner as "you".
-Say whether the player helps with a gap in their squad (helpsWith), then suggest stopping at suggestedLimit. Use the money exactly as written and mention no other amounts.`;
+Say whether the player helps with a gap in their squad (helpsWith). If helpsWith is empty but playersStillNeeded is above zero, say the player would fill one of the places still needed; never say they do not help then. Then suggest stopping at suggestedLimit. Use the money exactly as written and mention no other amounts.`;
 
 // Notes are the same for the same lot, squad and purse, so each is written once
 const CACHE_LIMIT = 500;
@@ -127,6 +127,7 @@ export class HintService {
       spotsLeft,
       perSpot: money(perSpot),
       limit: lot ? money(suggestedLimit) : null,
+      needed,
     });
     const written =
       lot && !overseasFull && spotsLeft > 0
@@ -164,6 +165,8 @@ export function plainHint(input: {
   spotsLeft: number;
   perSpot: string;
   limit?: string | null;
+  // Places still to fill before the squad reaches its minimum
+  needed?: number;
 }): string {
   if (input.spotsLeft === 0) return 'Your squad is full.';
   const budget = `You have ${input.purse} for ${input.spotsLeft} ${input.spotsLeft === 1 ? 'place' : 'places'}, about ${input.perSpot} each.`;
@@ -173,5 +176,7 @@ export function plainHint(input: {
   const stop = input.limit ? ` A sensible limit is ${input.limit}.` : '';
   return gap
     ? `${input.name} would help with a gap (${gap.charAt(0).toLowerCase()}${gap.slice(1)}).${stop} ${budget}`
-    : `${input.name} does not help with any gap in your squad.${stop} ${budget}`;
+    : (input.needed ?? 0) > 0
+      ? `${input.name} would fill one of the ${input.needed} ${input.needed === 1 ? 'place' : 'places'} you still need.${stop} ${budget}`
+      : `${input.name} does not help with any gap in your squad.${stop} ${budget}`;
 }

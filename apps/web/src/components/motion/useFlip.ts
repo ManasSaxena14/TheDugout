@@ -14,12 +14,16 @@ export function useFlip(container: RefObject<HTMLElement | null>, key: unknown) 
     const root = container.current;
     if (!root) return;
     const items = root.querySelectorAll<HTMLElement>('[data-flip]');
+    // Positions are kept relative to the list, so a page that scrolls or a panel above that grows
+    // between two renders does not send every row flying in from somewhere else
+    const origin = root.getBoundingClientRect();
     const next = new Map<string, DOMRect>();
     const still = prefersReducedMotion();
 
     items.forEach((item) => {
       const id = item.dataset.flip ?? '';
-      const now = item.getBoundingClientRect();
+      const box = item.getBoundingClientRect();
+      const now = new DOMRect(box.left - origin.left, box.top - origin.top, box.width, box.height);
       next.set(id, now);
       if (still || first.current) return;
       const before = last.current.get(id);
