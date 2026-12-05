@@ -26,6 +26,8 @@ import { type PlayerRow, parsePlayers } from './player-csv.js';
 // such as a league using real team names, with logos placed in the web app's public/presets.
 // Enough for every league to show its best two in the home page reel
 const SHOWCASE_PER_LEAGUE = 2;
+// Faces shown on a league's card
+const STARS_PER_LEAGUE = 4;
 
 const ROOTS = [`${apiPath('presets')}/`, `${apiPath('presets', 'local')}/`];
 
@@ -163,6 +165,7 @@ export class PresetsService {
         playerCount,
         featured,
         crests,
+        stars,
         logoUrl,
         teams,
         modes,
@@ -181,6 +184,7 @@ export class PresetsService {
         franchiseCount,
         playerCount,
         crests,
+        stars,
         ...(featured ? { featured } : {}),
       }),
     );
@@ -348,6 +352,17 @@ export class PresetsService {
       ...(file.featured ? { featured: file.featured } : {}),
       franchises,
       crests: franchises.slice(0, 6).map(crestOf),
+      stars: rows
+        .map(({ input }) => input)
+        .filter((player) => player.imageUrl && player.rating != null)
+        .sort((a, b) => b.rating! - a.rating!)
+        .slice(0, STARS_PER_LEAGUE)
+        .map((player) => ({
+          name: player.name,
+          role: player.role,
+          imageUrl: player.imageUrl!,
+          rating: player.rating!,
+        })),
       teams: franchises.map(crestOf),
       modes: modesFor(
         file.sport,

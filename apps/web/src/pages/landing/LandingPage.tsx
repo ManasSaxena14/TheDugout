@@ -1,5 +1,4 @@
 import {
-  type AuctionPreset,
   defaultAuctionRules,
   formatRupees,
   nextBid,
@@ -8,18 +7,7 @@ import {
 } from '@hammerxi/shared';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  ArrowUpRight,
-  Bot,
-  Gavel,
-  Lock,
-  Mic,
-  MonitorPlay,
-  Radio,
-  UserRound,
-  WifiOff,
-  Zap,
-} from 'lucide-react';
+import { Bot, Gavel, Lock, Mic, MonitorPlay, Radio, UserRound, WifiOff, Zap } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
@@ -29,18 +17,16 @@ import { AuthGateProvider } from '../../components/landing/AuthGate';
 import { useAuthGate } from '../../components/landing/auth-gate-context';
 import { CountUp } from '../../components/motion/CountUp';
 import { Silk } from '../../components/motion/Silk';
+import { BuildBanner, LeagueShowcase } from '../../components/auctions/LeagueShowcase';
 import { Headline, Word } from '../../components/motion/Headline';
 import { Magnetic } from '../../components/motion/Magnetic';
 import { prefersReducedMotion } from '../../components/motion/motion';
-import { Tilt } from '../../components/motion/Tilt';
 import { RollingPrice } from '../../components/room/RollingPrice';
 import { Crest } from '../../components/ui/Crest';
 import { Wordmark } from '../../components/ui/Wordmark';
 import { usePresetCatalogue } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
 import { useTitle } from '../../lib/useTitle';
-import { CompetitionLogo } from '../../components/ui/CompetitionLogo';
-import { SportField } from '../../components/ui/SportField';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -257,21 +243,36 @@ function Landing() {
               Choose one and the room opens in seconds.
             </p>
           </div>
-          <div className="mt-12 grid grid-cols-1 gap-5 lg:auto-rows-fr lg:grid-cols-2">
-            {catalogue.isPending
-              ? [0, 1].map((key) => (
-                  <div key={key} className="h-80 motion-safe:animate-pulse rounded-sheet bg-deck" />
-                ))
-              : presets.map((preset, index) => (
-                  <LeagueCard
-                    key={preset.id}
-                    preset={preset}
-                    wide={presets.length % 2 === 1 && index === 0}
-                    onStart={() =>
-                      gate.open(`/auctions/new?preset=${preset.id}`, `Start ${preset.name}`)
-                    }
+          <div className="mt-12">
+            {catalogue.isPending ? (
+              <div className="grid gap-5 md:grid-cols-2">
+                <div className="shimmer h-[26rem] rounded-sheet md:col-span-2" />
+                <div className="shimmer h-64 rounded-sheet" />
+                <div className="shimmer h-64 rounded-sheet" />
+              </div>
+            ) : (
+              <LeagueShowcase
+                presets={presets}
+                onStart={(preset) =>
+                  gate.open(`/auctions/new?preset=${preset.id}`, `Start ${preset.name}`)
+                }
+                build={
+                  <BuildBanner
+                    action={(className, body) => (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          gate.open('/auctions/new?preset=scratch', 'Build your own auction')
+                        }
+                        className={className}
+                      >
+                        {body}
+                      </button>
+                    )}
                   />
-                ))}
+                }
+              />
+            )}
           </div>
           {upcoming.length > 0 && (
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -472,86 +473,6 @@ const roomFeatures = [
     text: 'A weak connection switches bidding off on that phone instead of losing a bid, and a dropped auctioneer pauses the clock.',
   },
 ];
-
-function LeagueCard({
-  preset,
-  wide,
-  onStart,
-}: {
-  preset: AuctionPreset;
-  wide: boolean;
-  onStart: () => void;
-}) {
-  const accent = preset.featured?.accent ?? '#ecd5a8';
-  return (
-    <div data-reveal className={cn('h-full', wide && 'lg:col-span-2')}>
-      <Tilt max={4} className="h-full">
-        <button
-          type="button"
-          onClick={onStart}
-          className="spotlight group relative isolate flex h-full min-h-80 w-full flex-col gap-10 overflow-hidden rounded-sheet bg-deck p-7 text-left transition-transform duration-200 ease-snap active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paddle sm:p-9"
-          style={{ boxShadow: `inset 0 0 0 1px ${accent}38` }}
-        >
-          {/* The sport's own markings, in the league's colour, in place of a colour wash */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[62%] [mask-image:linear-gradient(to_left,black_35%,transparent)]"
-            style={{ color: accent }}
-          >
-            <SportField
-              sport={preset.sport}
-              className="absolute top-1/2 -right-[6%] h-[115%] -translate-y-1/2 -rotate-6 opacity-30 transition-[transform,translate,scale,rotate,opacity] duration-500 ease-snap group-hover:-rotate-3 group-hover:scale-105 group-hover:opacity-45"
-            />
-          </span>
-          <span
-            aria-hidden
-            className="absolute top-0 left-7 h-1 w-14 rounded-b-full sm:left-9"
-            style={{ background: accent }}
-          />
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <CompetitionLogo src={preset.logoUrl} name={preset.name} className="size-16" />
-              <span className="text-small font-bold" style={{ color: accent }}>
-                {preset.featured?.sport ?? 'Auction'}
-              </span>
-            </div>
-            <span className="flex size-12 items-center justify-center rounded-full bg-stand transition-transform duration-200 ease-spring group-hover:rotate-45 group-hover:bg-paddle group-hover:text-paddle-ink">
-              <ArrowUpRight aria-hidden className="size-5" />
-            </span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3
-              className={cn(
-                'shout leading-[0.9] [overflow-wrap:break-word]',
-                // Half-width cards get smaller letters so long names break between words
-                wide ? 'text-[clamp(2.25rem,5vw,4rem)]' : 'text-[clamp(1.75rem,3.6vw,3.25rem)]',
-              )}
-            >
-              {preset.name}
-            </h3>
-            <p className="mt-4 max-w-lg text-body text-mist">
-              {preset.featured?.tagline ?? preset.description}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div className="flex -space-x-2">
-              {preset.crests.map((team) => (
-                <Crest
-                  key={team.code}
-                  franchise={team}
-                  className="size-12 ring-2 ring-deck transition-transform duration-300 ease-spring group-hover:-translate-y-1.5"
-                />
-              ))}
-            </div>
-            <p className="text-small text-haze tabular">
-              {preset.franchiseCount} teams, {preset.playerCount} players
-            </p>
-          </div>
-        </button>
-      </Tilt>
-    </div>
-  );
-}
 
 function ComingSoon({ league }: { league: UpcomingAuction }) {
   return (

@@ -3,11 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Gavel, Plus } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import {
-  BuildYourOwnCard,
-  FeaturedCard,
-  UpcomingCard,
-} from '../../components/auctions/FeaturedCard';
+import { UpcomingCard } from '../../components/auctions/UpcomingCard';
+import { BuildBanner, LeagueShowcase } from '../../components/auctions/LeagueShowcase';
 import { type SportChoice, SportFilter } from '../../components/home/SportFilter';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
 import { OrderOfPlay } from '../../components/home/OrderOfPlay';
@@ -217,10 +214,11 @@ export function HomePage() {
           </Link>
         </div>
         {catalogue.isPending ? (
-          <div aria-busy className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div aria-busy className="grid gap-5 md:grid-cols-2">
             <span className="sr-only">Loading auctions…</span>
-            {[0, 1, 2, 3].map((index) => (
-              <div key={index} aria-hidden className="shimmer h-72 rounded-sheet" />
+            <div aria-hidden className="shimmer h-[26rem] rounded-sheet md:col-span-2" />
+            {[0, 1].map((index) => (
+              <div key={index} aria-hidden className="shimmer h-64 rounded-sheet" />
             ))}
           </div>
         ) : catalogue.isError ? (
@@ -235,21 +233,19 @@ export function HomePage() {
                 onChange={setSport}
               />
             )}
-            {/* Equal rows, four across on a laptop: seven leagues and the build-your-own card
-                make two full rows, so the grid never ends on a gap */}
-            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {shownPresets.map((preset) => (
-                <div
-                  key={preset.id}
-                  className="h-full motion-safe:animate-[rise_380ms_var(--ease-snap)_both]"
-                >
-                  <FeaturedCard preset={preset} />
-                </div>
-              ))}
-              <div className="h-full motion-safe:animate-[rise_380ms_var(--ease-snap)_both]">
-                <BuildYourOwnCard />
-              </div>
-            </div>
+            <LeagueShowcase
+              key={sport}
+              presets={shownPresets}
+              build={
+                <BuildBanner
+                  action={(className, body) => (
+                    <Link to="/auctions/new?preset=scratch" className={className}>
+                      {body}
+                    </Link>
+                  )}
+                />
+              }
+            />
             {upcoming.length > 0 && (
               <div className="flex flex-col gap-3">
                 <h3 className="tag text-haze">Coming soon</h3>

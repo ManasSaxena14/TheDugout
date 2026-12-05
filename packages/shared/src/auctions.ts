@@ -545,11 +545,20 @@ export interface AuctionPreset {
   logoUrl: string | null;
   // The first few teams, for showing a row of crests on a card
   crests: PresetCrest[];
+  // The best-rated players with photos, for the faces on a league's card
+  stars: PresetStar[];
   // Every team, for picking one to run
   teams: PresetCrest[];
   modes: PresetMode[];
   // Players from anywhere else count as overseas
   homeCountry: string;
+}
+
+export interface PresetStar {
+  name: string;
+  role: PlayerRole;
+  imageUrl: string;
+  rating: number;
 }
 
 // A league that is announced but not available yet
