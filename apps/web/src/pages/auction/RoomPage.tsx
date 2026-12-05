@@ -6,6 +6,7 @@ import {
   type LiveLot,
   type LiveResult,
   type LiveSnapshot,
+  type SaleCommentary,
   liveTiming,
   nextBid,
   type PlayerPage,
@@ -42,6 +43,7 @@ import { StartAuctionSheet } from '../../components/room/StartAuction';
 import { runBy } from '../../lib/run-by';
 import { Countdown } from '../../components/room/Countdown';
 import { NewsTicker } from '../../components/room/NewsTicker';
+import { ScoutNote } from '../../components/room/ScoutNote';
 import { PlayerListSheet } from '../../components/room/PlayerList';
 import { PlayerStage } from '../../components/room/PlayerStage';
 import { RollingPrice } from '../../components/room/RollingPrice';
@@ -72,6 +74,9 @@ import { MoneyContext } from '../../lib/money';
 import { keys } from '../../lib/query';
 import { RoomSound } from '../../lib/room-sound';
 import { useTitle } from '../../lib/useTitle';
+
+// How long the voice holds the next player's introduction for a sale's commentary
+const COMMENTARY_WAIT_MS = 2500;
 
 const connectionNotice: Partial<Record<Connection, string>> = {
   quiet: 'Your connection has gone quiet. Bidding is off on this screen until it catches up.',
@@ -137,6 +142,28 @@ export function RoomPage() {
   const currency = auction?.rules.currency ?? 'INR';
   const teamsByIdRef = useRef(new Map<string, FranchiseSummary>());
 
+  // Commentary on each sale, by result, for the ticker
+  const [commentary, setCommentary] = useState<Record<number, string>>({});
+  // After a sale the voice waits a moment for its commentary, holding back the next player's
+  // introduction, so the room hears the sale, the comment, then the next lot, in that order
+  const awaiting = useRef<{ seq: number; held: string[]; timer: number } | null>(null);
+  const release = useCallback((line?: string) => {
+    const wait = awaiting.current;
+    if (!wait) return;
+    window.clearTimeout(wait.timer);
+    awaiting.current = null;
+    if (line) voice.current.say(line);
+    for (const held of wait.held) voice.current.say(held);
+  }, []);
+  const onCommentary = useCallback(
+    ({ seq, line }: SaleCommentary) => {
+      setCommentary((current) => ({ ...current, [seq]: line }));
+      setAnnouncement(line);
+      if (awaiting.current?.seq === seq) release(line);
+    },
+    [release],
+  );
+
   const onResult = useCallback(
     (outcome: LiveResult) => {
       setResult(outcome);
@@ -150,16 +177,22 @@ export function RoomPage() {
           `Sold! ${outcome.name} to ${buyer?.name ?? 'a team'} for ${spokenMoney(outcome.price ?? 0, currency)}.`,
           { interrupt: true },
         );
+        release();
+        awaiting.current = {
+          seq: outcome.seq,
+          held: [],
+          timer: window.setTimeout(() => release(), COMMENTARY_WAIT_MS),
+        };
       } else {
         sound.current.unsold();
         voice.current.say(`${outcome.name} goes unsold.`, { interrupt: true });
       }
       void queryClient.invalidateQueries({ queryKey: keys.auction(orgId, auctionId) });
     },
-    [queryClient, orgId, auctionId, currency],
+    [queryClient, orgId, auctionId, currency, release],
   );
 
-  const room = useLiveRoom(orgId, auctionId, onResult);
+  const room = useLiveRoom(orgId, auctionId, onResult, onCommentary);
   const { snapshot, biddableTeamIds, canRun, connection, serverNow } = room;
   const lot = snapshot?.lot ?? null;
   const inPlay = useTeamsInPlay(auction, snapshot);
@@ -215,9 +248,9 @@ export function RoomPage() {
       });
       // Queued, not cut in: the next player comes up straight after the hammer, so this
       // follows the "Sold!" line rather than drowning it
-      voice.current.say(
-        `Lot ${lot.lot}. ${lot.name}, ${playerRoleLabels[lot.role]}. Opening at ${spokenMoney(lot.basePrice, currency)}.`,
-      );
+      const intro = `Lot ${lot.lot}. ${lot.name}, ${playerRoleLabels[lot.role]}. Opening at ${spokenMoney(lot.basePrice, currency)}.`;
+      if (awaiting.current) awaiting.current.held.push(intro);
+      else voice.current.say(intro);
       return;
     }
     if (!lot.leaderId || (before.leader === lot.leaderId && before.price === lot.price)) return;
@@ -479,6 +512,18 @@ export function RoomPage() {
         onSet={armAutoBid}
       />
     ) : null;
+  // Only for a team this person owns and that is bidding in the room
+  const myStanding = myTeam ? snapshot?.teams[myTeam.id] : undefined;
+  const scout =
+    myTeam && lot && myStanding ? (
+      <ScoutNote
+        orgId={orgId}
+        auctionId={auctionId}
+        franchiseId={myTeam.id}
+        playerId={lot.playerId}
+        squadSize={myStanding.squad}
+      />
+    ) : null;
 
   const teams = (
     <TeamsPanel
@@ -647,6 +692,7 @@ export function RoomPage() {
                 {/* Pinned to the bottom of a phone screen, so a team owner never scrolls to bid */}
                 {paddle && <div className="sticky bottom-17 z-20 lg:hidden">{paddle}</div>}
                 {autoBid && <div className="lg:hidden">{autoBid}</div>}
+                {scout && <div className="lg:hidden">{scout}</div>}
               </>
             ) : (
               <BetweenLots
@@ -692,6 +738,7 @@ export function RoomPage() {
                   </RailHeading>
                   {paddle}
                   {autoBid}
+                  {scout}
                 </section>
               )}
               {snapshot && (
@@ -717,6 +764,7 @@ export function RoomPage() {
             lot={lot}
             report={report.data}
             recent={recent.length > 0 ? recent : snapshot.lastResult ? [snapshot.lastResult] : []}
+            commentary={commentary}
             teams={inPlay}
             remainingLots={snapshot.remainingLots}
           />

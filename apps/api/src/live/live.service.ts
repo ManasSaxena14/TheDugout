@@ -26,6 +26,7 @@ import type { Env } from '../config/env.js';
 import { DatabaseService, type Transaction } from '../database/database.service.js';
 import { auctions, franchises, players, teamSheets } from '../database/schema.js';
 import { MetricsService } from '../metrics/metrics.service.js';
+import { CommentaryService } from '../insights/commentary.service.js';
 import { EventLogService } from './event-log.service.js';
 import { type BidFormat, type BidInput, OpenFormat, SealedFormat } from './formats.js';
 import { applyResult, revertResult } from './live-effects.js';
@@ -63,6 +64,7 @@ export class LiveService {
     private readonly eventLog: EventLogService,
     private readonly worker: PersistenceWorker,
     private readonly metrics: MetricsService,
+    private readonly commentary: CommentaryService,
     @Inject(ENV) private readonly env: Env,
   ) {
     this.formats = {
@@ -494,6 +496,10 @@ export class LiveService {
       await this.remainingLots(orgId, auctionId),
     );
     this.hub.emit(auctionId, 'live:result', { result, snapshot });
+    // Written after the room has the result, so the sale is never held up by it
+    void this.commentary.forSale(orgId, auctionId, result).then((line) => {
+      if (line) this.hub.emit(auctionId, 'live:commentary', line);
+    });
   }
 
   private async broadcastSnapshot(orgId: string, auctionId: string): Promise<LiveSnapshot> {

@@ -15,6 +15,10 @@ export const rateLimitPolicies = {
   // Room links are opened by everyone in a league, often from one network
   'room:ip': { capacity: 60, refillMs: 15 * MINUTE, key: 'ip' },
   'guest:ip': { capacity: 5, refillMs: HOUR, key: 'ip' },
+  // Each of these calls Groq, which has its own limits on a free key
+  'assist:user': { capacity: 40, refillMs: HOUR, key: 'user' },
+  // An owner's note for every lot of a long auction
+  'hint:user': { capacity: 300, refillMs: HOUR, key: 'user' },
 } as const satisfies Record<string, RateLimitPolicy>;
 
 export type RateLimitPolicyName = keyof typeof rateLimitPolicies;

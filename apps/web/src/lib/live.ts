@@ -8,6 +8,7 @@ import {
   type LiveResult,
   type LiveSealEvent,
   type LiveSnapshot,
+  type SaleCommentary,
 } from '@hammerxi/shared';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
@@ -47,6 +48,8 @@ export function useLiveRoom(
   orgId: string,
   auctionId: string,
   onResult: (result: LiveResult) => void,
+  // A line of commentary about a sale, which arrives a moment after the sale itself
+  onCommentary?: (commentary: SaleCommentary) => void,
 ) {
   const [state, setState] = useState<RoomState>({
     connection: 'connecting',
@@ -60,8 +63,10 @@ export function useLiveRoom(
   const seqRef = useRef(-1);
   const offsetRef = useRef(0);
   const resultRef = useRef(onResult);
+  const commentaryRef = useRef(onCommentary);
   useLayoutEffect(() => {
     resultRef.current = onResult;
+    commentaryRef.current = onCommentary;
   });
 
   useEffect(() => {
@@ -196,6 +201,9 @@ export function useLiveRoom(
         accept(snapshot);
         resultRef.current(result);
       },
+    );
+    socket.on('live:commentary', (commentary: SaleCommentary) =>
+      commentaryRef.current?.(commentary),
     );
     socket.on('live:bid', (event: LiveBidEvent) => {
       if (event.seq <= seqRef.current) return;

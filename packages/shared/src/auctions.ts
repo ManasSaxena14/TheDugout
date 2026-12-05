@@ -313,6 +313,9 @@ export const createAuctionRequestSchema = z.object({
       overseasMax: z.number().int().min(0).max(40).nullable().optional(),
     })
     .optional(),
+  // Only without a preset: the rules and the teams of a room set up from scratch
+  rules: auctionRulesSchema.optional(),
+  teams: z.lazy(() => z.array(franchiseInputSchema).max(20)).optional(),
 });
 
 export const updateAuctionRequestSchema = z.object({

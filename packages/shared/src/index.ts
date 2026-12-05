@@ -8,3 +8,4 @@ export * from './live.js';
 export * from './teamsheets.js';
 export * from './lot-order.js';
 export * from './squads.js';
+export * from './insights.js';

@@ -262,3 +262,10 @@ export const auctionSnapshots = pgTable('auction_snapshots', {
   state: jsonb('state').$type<Record<string, unknown>>().notNull(),
   createdAt: timestamptz('created_at').notNull().defaultNow(),
 });
+
+export const auctionReviews = pgTable('auction_reviews', {
+  auctionId: uuid('auction_id').primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  review: jsonb('review').$type<Record<string, unknown>>().notNull(),
+  createdAt: timestamptz('created_at').notNull().defaultNow(),
+});

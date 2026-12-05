@@ -1,11 +1,13 @@
 import {
   type AuctionDetail,
   type AuctionPreset,
+  bidClockOptions,
   can,
   createAuctionRequestSchema,
   createOrganizationRequestSchema,
   formatMoney,
   type OrganizationDetail,
+  type RoomPlan,
 } from '@hammerxi/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
@@ -18,6 +20,8 @@ import {
   OverseasStepper,
   Switch,
 } from '../../components/auctions/ControlRoom';
+import { DescribeRoom } from '../../components/auctions/DescribeRoom';
+import { ScratchRoomFields } from '../../components/auctions/ScratchRoom';
 import { Button } from '../../components/ui/Button';
 import { CompetitionLogo } from '../../components/ui/CompetitionLogo';
 import { Crest } from '../../components/ui/Crest';
@@ -30,6 +34,7 @@ import { auctionPath, usePresetCatalogue } from '../../lib/auctions';
 import { useCurrentUser } from '../../lib/auth';
 import { cn } from '../../lib/cn';
 import { defaultChoices, type RoomChoices } from '../../lib/room-choices';
+import { applyPlan, defaultScratch, scratchBody } from '../../lib/scratch-room';
 import { useOrganizations } from '../../lib/organizations';
 import { keys } from '../../lib/query';
 import { useTitle } from '../../lib/useTitle';
@@ -150,6 +155,7 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
   const [choices, setChoices] = useState<RoomChoices | null>(() =>
     preset ? defaultChoices(preset) : null,
   );
+  const [scratch, setScratch] = useState(defaultScratch);
   const [name, setName] = useState<string | null>(null);
   const [leagueId, setLeagueId] = useState<string | null>(null);
   const [leagueName, setLeagueName] = useState('');
@@ -166,6 +172,39 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
   const firstName = user?.displayName.split(' ')[0] ?? 'My';
   const update = (patch: Partial<RoomChoices>) =>
     setChoices((current) => (current ? { ...current, ...patch } : current));
+
+  // A described room fills whichever form this page shows; the clock snaps to a choice it offers
+  function fillFromPlan(plan: RoomPlan) {
+    const seconds =
+      plan.bidSeconds === undefined
+        ? undefined
+        : [...bidClockOptions].sort(
+            (a, b) => Math.abs(a - plan.bidSeconds!) - Math.abs(b - plan.bidSeconds!),
+          )[0];
+    const snapped = { ...plan, bidSeconds: seconds };
+    if (plan.name) setName(plan.name);
+    if (!preset) {
+      setScratch((current) => applyPlan(current, snapped));
+      return;
+    }
+    const nextMode = preset.modes.find((item) => item.mode === plan.mode);
+    setChoices((current) => {
+      if (!current) return current;
+      const limit = nextMode?.squadMax ?? squadLimit;
+      return {
+        ...current,
+        ...(nextMode ? { mode: nextMode.mode } : {}),
+        ...(plan.franchiseCode !== undefined ? { franchiseCode: plan.franchiseCode } : {}),
+        ...(seconds !== undefined ? { bidSeconds: seconds } : {}),
+        ...(plan.unsoldReturn !== undefined ? { unsoldReturn: plan.unsoldReturn } : {}),
+        ...(plan.hideUpcoming !== undefined ? { hideUpcoming: plan.hideUpcoming } : {}),
+        ...(plan.overseasMax !== undefined
+          ? { overseasMax: plan.overseasMax === null ? null : Math.min(plan.overseasMax, limit) }
+          : {}),
+      };
+    });
+    if (nextMode && !plan.name) setName(null);
+  }
 
   const create = useMutation({
     mutationFn: async (input: { league: string; leagueName: string; body: object }) => {
@@ -229,7 +268,7 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
               overseasMax: choices.overseasMax,
             },
           }
-        : {}),
+        : scratchBody(scratch)),
     });
     if (parsed) create.mutate({ league, leagueName: resolvedLeague, body: parsed });
   }
@@ -270,6 +309,15 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
         className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] xl:gap-10"
       >
         <div className="flex min-w-0 flex-col gap-10">
+          <DescribeRoom
+            presetId={preset?.id}
+            placeholder={
+              preset
+                ? `Mini auction, I'll run ${preset.teams[0]?.name ?? 'a team'}, 15 second clock`
+                : '8 teams, ₹100 Cr purse, 18 players each, 15 second clock'
+            }
+            onPlan={fillFromPlan}
+          />
           {preset && choices && (
             <>
               <FranchisePicker
@@ -293,12 +341,7 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
               />
             </>
           )}
-          {!preset && (
-            <Notice tone="info">
-              An empty auction starts with default rules. Add teams and import players in the setup
-              room.
-            </Notice>
-          )}
+          {!preset && <ScratchRoomFields plan={scratch} onChange={setScratch} errors={fields} />}
         </div>
 
         <aside className="glass flex flex-col gap-6 rounded-sheet p-5 sm:p-6 lg:sticky lg:top-24">

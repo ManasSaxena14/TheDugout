@@ -190,6 +190,16 @@ const columnAliases: Record<string, string> = {
   headshot: 'imageUrl',
 };
 
+// The field a header names, or null for a column the import does not read
+export const columnFor = (header: string): string | null =>
+  columnAliases[slug(header).replace(/-/g, '_')] ?? null;
+
+// The role a cell names in this sport, or undefined when the import would not know it
+export function roleFor(value: string, sport: Sport): PlayerRole | undefined {
+  const alias = roleAliases[value.toLowerCase().replace(/\s+/g, '')];
+  return (alias && sportAliases[sport]?.[alias]) ?? alias;
+}
+
 // Turns a players file into validated rows. Problems are reported per row instead of failing the
 // whole file, so an organiser can fix the few bad lines and import again.
 export function parsePlayers(
@@ -203,7 +213,7 @@ export function parsePlayers(
   const [header, ...lines] = parseCsv(csv.replace(/^\uFEFF/, ''));
   if (!header) return { rows: [], errors: [{ row: 1, message: 'The file has no header row' }] };
 
-  const columns = header.map((cell) => columnAliases[slug(cell).replace(/-/g, '_')] ?? null);
+  const columns = header.map(columnFor);
   for (const required of ['name', 'role', 'country', 'basePrice']) {
     if (!columns.includes(required)) {
       return { rows: [], errors: [{ row: 1, message: `Missing a "${required}" column` }] };
@@ -227,8 +237,7 @@ export function parsePlayers(
       if (column) record[column] = (cells[i] ?? '').trim();
     });
 
-    const alias = roleAliases[(record.role ?? '').toLowerCase().replace(/\s+/g, '')];
-    const role = (alias && sportAliases[sport]?.[alias]) ?? alias;
+    const role = roleFor(record.role ?? '', sport);
     const basePrice = parsePrice(record.basePrice ?? '');
     const capped = parseFlag(record.capped);
     const country = record.country ?? '';

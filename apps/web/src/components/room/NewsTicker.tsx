@@ -40,12 +40,15 @@ export function NewsTicker({
   lot,
   report,
   recent,
+  commentary,
   teams,
   remainingLots,
 }: {
   lot: LiveLot | null;
   report: AuctionReport | undefined;
   recent: LiveResult[];
+  // Lines of commentary on sales, by result
+  commentary?: Record<number, string>;
   teams: FranchiseSummary[];
   remainingLots: number;
 }) {
@@ -69,6 +72,7 @@ export function NewsTicker({
     }
     for (const result of recent.slice(0, 4)) {
       const buyer = result.franchiseId ? teamsById.get(result.franchiseId) : undefined;
+      const call = commentary?.[result.seq];
       list.push(
         result.type === 'sold'
           ? {
@@ -88,6 +92,16 @@ export function NewsTicker({
               player: { name: result.name, imageUrl: result.imageUrl ?? null },
             },
       );
+      if (call && result.type === 'sold') {
+        list.push({
+          key: `call-${result.seq}`,
+          label: 'The call',
+          tone: 'ice',
+          title: buyer?.name ?? result.name,
+          detail: call,
+          team: buyer,
+        });
+      }
     }
     const [record, second] = report?.topBuys ?? [];
     if (record) {
@@ -157,7 +171,7 @@ export function NewsTicker({
       });
     }
     return list;
-  }, [lot, recent, report, teamsById, money, remainingLots]);
+  }, [lot, recent, commentary, report, teamsById, money, remainingLots]);
 
   if (stories.length === 0) return null;
   // Two copies side by side: the track slides one copy's width and starts again seamlessly

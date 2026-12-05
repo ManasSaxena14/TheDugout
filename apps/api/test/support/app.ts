@@ -37,6 +37,8 @@ export async function startTestApp(
     // Lots come up only when a test asks, unless it turns the automatic flow on itself
     LIVE_AUTO_NEXT: 'false',
     REDIS_KEY_PREFIX: `test:${randomBytes(4).toString('hex')}:`,
+    // Tests never call Groq; they check the plain fallbacks, which say the same facts
+    GROQ_API_KEY: '',
     ...overrides,
   });
   const app = await createApp(env);

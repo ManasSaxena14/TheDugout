@@ -231,7 +231,9 @@ export class AuctionsService {
         });
       }
     }
-    const rules = roomRules(preset?.rules ?? defaultAuctionRules, mode, input.settings);
+    // A room from scratch may bring its own rules; a ready-made league always uses its own
+    const base = preset?.rules ?? (input.rules ? { ...input.rules } : defaultAuctionRules);
+    const rules = roomRules(base, mode, input.settings);
     const pool = preset ? samplePool(preset.players, mode?.poolSize ?? null) : [];
 
     const auctionId = await this.tenant(actor, async (tx) => {
@@ -270,6 +272,10 @@ export class AuctionsService {
         }
         await this.insertPlayers(tx, auction, pool, 1);
         await arrangeLots(tx, auction.id, sport);
+      } else {
+        for (const team of input.teams ?? []) {
+          await this.insertFranchise(tx, auction, { ...team, logoUrl: team.logoUrl ?? null });
+        }
       }
       await this.audit.record(tx, {
         action: 'auction.created',

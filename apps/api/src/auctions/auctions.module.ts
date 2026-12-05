@@ -21,6 +21,6 @@ import { TeamSheetsService } from './team-sheets.service.js';
     TeamSheetsService,
     OrganizationGuard,
   ],
-  exports: [AuctionCache],
+  exports: [AuctionCache, PresetsService],
 })
 export class AuctionsModule {}

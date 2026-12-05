@@ -34,6 +34,8 @@ describe('loadEnv', () => {
       LIVE_RETRY_IDLE_MS: 3000,
       LIVE_MAX_DELIVERIES: 5,
       LIVE_SNAPSHOT_EVERY: 50,
+      GROQ_MODEL: 'openai/gpt-oss-120b',
+      GROQ_FAST_MODEL: 'openai/gpt-oss-20b',
     });
   });
 

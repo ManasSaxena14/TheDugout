@@ -8,6 +8,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Download, Plane, Printer } from 'lucide-react';
 import { useState } from 'react';
+import { AuctionReview } from '../../components/results/AuctionReview';
 import { Button } from '../../components/ui/Button';
 import { Crest } from '../../components/ui/Crest';
 import { Notice } from '../../components/ui/Notice';
@@ -110,6 +111,10 @@ export function ResultsPage() {
         ))}
       </dl>
 
+      {auction.status === 'completed' && data.totals.sold > 0 && (
+        <AuctionReview path={path} teamsById={teamsById} />
+      )}
+
       <section aria-labelledby="spend-heading" className="flex flex-col gap-4">
         <h2 id="spend-heading" className="shout text-h3">
           Purse used
@@ -147,7 +152,9 @@ export function ResultsPage() {
                   />
                   <div className="relative min-w-0">
                     <p className="truncate font-semibold text-chalk">{player.name}</p>
-                    <p className="shout text-body text-paddle tabular">{money(player.price ?? 0)}</p>
+                    <p className="shout text-body text-paddle tabular">
+                      {money(player.price ?? 0)}
+                    </p>
                     {team && <p className="truncate text-small text-haze">{team.name}</p>}
                   </div>
                 </li>

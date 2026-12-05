@@ -8,9 +8,10 @@ import {
   rolesBySport,
   type Sport,
   type PlayerSummary,
+  type TidyResult,
 } from '@hammerxi/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { FileUp, Plus, Search, Upload } from 'lucide-react';
+import { ArrowRight, FileUp, Plus, Search, Sparkles, Upload } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useDeferredValue, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { SelectField, TextField } from '../../components/ui/Field';
@@ -120,6 +121,19 @@ function ImportPlayers() {
   const [result, setResult] = useState<ImportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // A tidied copy of the sheet, waiting for the organiser to accept it before anything is imported
+  const [tidied, setTidied] = useState<TidyResult | null>(null);
+  const tidy = useMutation({
+    mutationFn: () =>
+      api<TidyResult>('POST', `${auctionPath(orgId, auction.id)}/players/import/tidy`, { csv }),
+    onSuccess: (outcome) => {
+      setTidied(outcome);
+      setError(null);
+    },
+    onError: (failure) =>
+      setError(failure instanceof ApiError ? failure.message : 'Could not tidy the sheet'),
+  });
+
   const run = useMutation({
     mutationFn: () =>
       api<ImportResult>('POST', `${auctionPath(orgId, auction.id)}/players/import`, { csv }),
@@ -143,6 +157,7 @@ function ImportPlayers() {
     setFileName(file.name);
     setCsv(await file.text());
     setResult(null);
+    setTidied(null);
   }
 
   return (
@@ -173,6 +188,7 @@ function ImportPlayers() {
             setCsv(event.target.value);
             setFileName(null);
             setResult(null);
+            setTidied(null);
           }}
           rows={6}
           placeholder={SAMPLE_CSV[auction.sport]}
@@ -213,16 +229,108 @@ function ImportPlayers() {
         </div>
       )}
 
-      <Button
-        size="lg"
-        disabled={!csv.trim()}
-        loading={run.isPending}
-        onClick={() => run.mutate()}
-        icon={<Upload className="size-5" aria-hidden />}
-      >
-        Import players
-      </Button>
+      {tidied && (
+        <TidyReview
+          result={tidied}
+          onAccept={() => {
+            setCsv(tidied.csv);
+            setFileName((name) => (name ? `${name} (tidied)` : name));
+            setTidied(null);
+            setResult(null);
+            notify('Sheet tidied. Check it, then import.');
+          }}
+          onDismiss={() => setTidied(null)}
+        />
+      )}
+
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button
+          size="lg"
+          className="sm:flex-1"
+          disabled={!csv.trim()}
+          loading={run.isPending}
+          onClick={() => run.mutate()}
+          icon={<Upload className="size-5" aria-hidden />}
+        >
+          Import players
+        </Button>
+        <Button
+          size="lg"
+          variant="secondary"
+          disabled={!csv.trim() || tidy.isPending}
+          loading={tidy.isPending}
+          onClick={() => tidy.mutate()}
+          icon={<Sparkles className="size-5" aria-hidden />}
+        >
+          Tidy this sheet
+        </Button>
+      </div>
     </div>
+  );
+}
+
+// What tidying would change, for the organiser to accept or leave. Nothing is imported from here.
+function TidyReview({
+  result,
+  onAccept,
+  onDismiss,
+}: {
+  result: TidyResult;
+  onAccept: () => void;
+  onDismiss: () => void;
+}) {
+  const kinds = { column: 'Column', role: 'Role', price: 'Price' } as const;
+  if (result.changes.length === 0) {
+    return (
+      <Notice tone={result.unmatched.length ? 'danger' : 'info'}>
+        {result.unmatched.length ? (
+          <span className="flex flex-col gap-2">
+            Could not tidy this sheet on its own. Fix these by hand:
+            <span className="text-small">{result.unmatched.join(' · ')}</span>
+          </span>
+        ) : (
+          'This sheet already reads cleanly. Import it as it is.'
+        )}
+      </Notice>
+    );
+  }
+  return (
+    <section
+      aria-label="Suggested changes to the sheet"
+      className="flex flex-col gap-4 rounded-card bg-pit p-4 shadow-[inset_0_0_0_1px_var(--color-rail-strong)] motion-safe:animate-[rise_220ms_var(--ease-snap)]"
+    >
+      <p className="font-semibold text-chalk">
+        {result.changes.length} {result.changes.length === 1 ? 'change' : 'changes'} to check
+      </p>
+      <ul className="flex max-h-56 flex-col gap-1.5 overflow-y-auto text-small">
+        {result.changes.map((change) => (
+          <li key={`${change.kind}-${change.from}`} className="flex flex-wrap items-center gap-2">
+            <span className="tag w-16 shrink-0 text-haze">{kinds[change.kind]}</span>
+            <span className="font-mono text-mist">{change.from}</span>
+            <ArrowRight aria-hidden className="size-3.5 text-haze" />
+            <span className="font-semibold text-chalk">{change.to}</span>
+            {change.kind !== 'column' && (
+              <span className="text-haze tabular">
+                {change.count} {change.count === 1 ? 'row' : 'rows'}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {result.unmatched.length > 0 && (
+        <p className="text-small text-flare">
+          Still to fix by hand: {result.unmatched.join(' · ')}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={onAccept}>
+          Use the tidied sheet
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onDismiss}>
+          Keep mine
+        </Button>
+      </div>
+    </section>
   );
 }
 

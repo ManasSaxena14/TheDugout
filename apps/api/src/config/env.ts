@@ -73,6 +73,15 @@ const envSchema = databaseEnvSchema
     LIVE_RETRY_IDLE_MS: z.coerce.number().int().min(20).max(120_000).default(3000),
     LIVE_MAX_DELIVERIES: z.coerce.number().int().min(1).max(50).default(5),
     LIVE_SNAPSHOT_EVERY: z.coerce.number().int().min(5).max(10_000).default(50),
+    // Groq writes the report cards, the story of the auction, sale commentary and owners' notes,
+    // and tidies uploaded sheets. Without a key every one of them falls back to plain sentences.
+    GROQ_API_KEY: z
+      .string()
+      .optional()
+      .transform((value) => value?.trim() || undefined),
+    GROQ_MODEL: z.string().min(1).default('openai/gpt-oss-120b'),
+    // For the lines written while bidding goes on, where a quick answer matters more
+    GROQ_FAST_MODEL: z.string().min(1).default('openai/gpt-oss-20b'),
   })
   .superRefine((env, ctx) => {
     const fail = (path: string, message: string) =>
