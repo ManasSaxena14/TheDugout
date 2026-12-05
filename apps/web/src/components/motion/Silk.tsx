@@ -5,7 +5,8 @@ import { prefersReducedMotion } from './motion';
 // Light falling across dark silk, like the drapes behind an auctioneer's rostrum. A fragment shader
 // on a reduced-resolution canvas: the folds are soft by nature, so the GPU only shades a
 // fraction of the pixels. Capped at 30 frames a second, paused off screen or in a hidden tab,
-// and drawn once, still, for anyone who prefers reduced motion.
+// and drawn once, still, for anyone who prefers reduced motion. With a mouse, a third light
+// follows the pointer across the folds, easing after it like a spotlight operator would.
 
 const VERTEX = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 
@@ -17,6 +18,7 @@ uniform vec3 a;
 uniform vec3 b;
 uniform vec3 base;
 uniform float k;
+uniform vec3 m;
 
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){
@@ -45,6 +47,8 @@ void main(){
   col+=a*fold*fold*lampA*lampA*.42;
   col+=b*fold*fold*lampB*lampB*.16;
   col+=mix(a,vec3(1.,.93,.86),.55)*crest*(lampA*lampA*1.1+lampB*lampB*.5);
+  float lampM=smoothstep(.5,0.,distance(uv*vec2(r.x/r.y,1.),m.xy*vec2(r.x/r.y,1.)))*m.z;
+  col+=mix(b,vec3(1.),.35)*(fold*fold*.14+crest*.85)*lampM;
   col=mix(base,col,k);
   gl_FragColor=vec4(col,1.);
 }`;
@@ -101,9 +105,10 @@ export function Silk({
     gl.uniform3fv(uniform('a'), rgb('--color-paddle', [1, 0.24, 0.35]));
     gl.uniform3fv(uniform('b'), rgb('--color-ice', [0.93, 0.84, 0.66]));
     gl.uniform3fv(uniform('base'), rgb('--color-void', [0.035, 0.027, 0.047]));
-    gl.uniform1f(uniform('k'), strength);
     const size = uniform('r');
     const time = uniform('t');
+    const pointer = uniform('m');
+    const strengthAt = uniform('k');
 
     const resize = () => {
       const scale = 0.5 * Math.min(window.devicePixelRatio, 1.5);
@@ -115,19 +120,45 @@ export function Silk({
 
     // A random start, so two screens side by side never show the same fold
     const offset = Math.random() * 400;
+    // The light eases toward the pointer and fades in or out as the pointer enters or leaves
+    const aim = { x: 0.7, y: 0.6, on: 0 };
+    const lamp = { x: 0.7, y: 0.6, on: 0 };
+    // The silk itself comes up from dark over the first second, like house lights
+    const born = performance.now();
+    const still = prefersReducedMotion();
     const draw = (now: number) => {
+      lamp.x += (aim.x - lamp.x) * 0.08;
+      lamp.y += (aim.y - lamp.y) * 0.08;
+      lamp.on += (aim.on - lamp.on) * 0.06;
+      const rise = still ? 1 : Math.min(1, (now - born) / 1400);
+      gl.uniform1f(strengthAt, strength * (1 - (1 - rise) ** 3));
+      gl.uniform3f(pointer, lamp.x, lamp.y, lamp.on);
       gl.uniform1f(time, offset + now / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
     resize();
-    draw(0);
+    draw(born);
     const sizer = new ResizeObserver(() => {
       resize();
       draw(performance.now());
     });
     sizer.observe(element);
-    if (prefersReducedMotion()) return () => sizer.disconnect();
+    if (still) return () => sizer.disconnect();
+
+    const track = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const rect = element.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = 1 - (event.clientY - rect.top) / rect.height;
+      const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+      aim.on = inside ? 1 : 0;
+      if (inside) {
+        aim.x = x;
+        aim.y = y;
+      }
+    };
+    window.addEventListener('pointermove', track, { passive: true });
 
     let frame = 0;
     let last = 0;
@@ -155,6 +186,7 @@ export function Silk({
       sizer.disconnect();
       watcher.disconnect();
       document.removeEventListener('visibilitychange', run);
+      window.removeEventListener('pointermove', track);
     };
   }, [strength]);
 

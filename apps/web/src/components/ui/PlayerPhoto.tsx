@@ -55,8 +55,12 @@ export function PlayerPhoto({
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(imageUrl)}
+          // Fades in once decoded, so a face never pops in half-drawn
+          onLoad={(event) => {
+            event.currentTarget.dataset.loaded = '';
+          }}
           style={focusOf(imageUrl)}
-          className="size-full object-cover object-top"
+          className="size-full object-cover object-top opacity-0 transition-opacity duration-500 ease-snap data-loaded:opacity-100 motion-reduce:opacity-100"
         />
       ) : (
         <span aria-hidden className="shout text-[36cqw] leading-none text-mist">

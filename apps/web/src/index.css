@@ -82,6 +82,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Full-bleed hero light reaches past the content column; clip it rather than let the page
+     scroll sideways. Clip, not hidden, so sticky headers and columns keep working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-void font-sans text-body text-chalk;
     letter-spacing: -0.003em;
@@ -443,5 +450,24 @@
   to {
     opacity: 0;
     transform: scale(1.05);
+  }
+}
+
+/* A raised paddle drifting up off the hero lot and fading, one per bid */
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.8);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -120px) scale(0.94);
   }
 }

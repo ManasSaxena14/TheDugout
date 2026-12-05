@@ -10,6 +10,7 @@ import { useShowcase } from '../../components/home/showcase';
 import { CountUp } from '../../components/motion/CountUp';
 import { Silk } from '../../components/motion/Silk';
 import { Headline, Word } from '../../components/motion/Headline';
+import { Magnetic } from '../../components/motion/Magnetic';
 import { Tilt } from '../../components/motion/Tilt';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
@@ -127,22 +128,24 @@ export function HomePage() {
             <Word>Pick</Word> <Word>an</Word> <Word>auction.</Word> <Word>Bring</Word>{' '}
             <Word>the</Word> <Word>hammer.</Word>
           </Headline>
-          <p className="mt-5 max-w-xl text-lead text-mist">
+          <p data-hero className="mt-5 max-w-xl text-lead text-mist">
             Pick a league, invite your friends with one link and hand any empty team to a bot. Every
             bid lands on every screen at once, and the voice calls the price.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div data-hero className="mt-8 flex flex-wrap items-center gap-3">
             {featured.length > 0 && (
-              <Link
-                to="/auctions/new"
-                className="sheen shout group inline-flex h-13 items-center gap-3 rounded-control bg-paddle px-6 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,translate,scale,rotate,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
-              >
-                <Gavel
-                  aria-hidden
-                  className="size-5 transition-transform duration-200 ease-spring group-hover:-rotate-12"
-                />
-                Pick a league
-              </Link>
+              <Magnetic>
+                <Link
+                  to="/auctions/new"
+                  className="sheen shout group inline-flex h-13 items-center gap-3 rounded-control bg-paddle px-6 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,translate,scale,rotate,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
+                >
+                  <Gavel
+                    aria-hidden
+                    className="size-5 transition-transform duration-200 ease-spring group-hover:-rotate-12"
+                  />
+                  Pick a league
+                </Link>
+              </Magnetic>
             )}
             <Link
               to="/auctions/new?preset=scratch"
@@ -152,7 +155,7 @@ export function HomePage() {
             </Link>
           </div>
           {featured.length > 0 && (
-            <dl className="stagger mt-10 grid max-w-md grid-cols-3 gap-4">
+            <dl data-hero className="mt-10 grid max-w-md grid-cols-3 gap-4">
               {[
                 ['Players', playerTotal],
                 ['Leagues', featured.length],
@@ -169,7 +172,7 @@ export function HomePage() {
           )}
         </div>
 
-        <div className="relative">
+        <div data-hero className="relative">
           <div className="relative z-10">
             {show.reel.length > 1 ? (
               <LiveLotTeaser reel={show.reel} onLot={show.onLot} onSold={show.onSold} />

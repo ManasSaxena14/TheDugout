@@ -30,6 +30,7 @@ import { useAuthGate } from '../../components/landing/auth-gate-context';
 import { CountUp } from '../../components/motion/CountUp';
 import { Silk } from '../../components/motion/Silk';
 import { Headline, Word } from '../../components/motion/Headline';
+import { Magnetic } from '../../components/motion/Magnetic';
 import { prefersReducedMotion } from '../../components/motion/motion';
 import { Tilt } from '../../components/motion/Tilt';
 import { RollingPrice } from '../../components/room/RollingPrice';
@@ -194,22 +195,24 @@ function Landing() {
               <Headline className="text-[clamp(2.75rem,6.6vw,5.5rem)] leading-[0.9] [overflow-wrap:break-word]">
                 <Word>The</Word> <Word>hammer</Word> <Word>falls</Word> <Word>live.</Word>
               </Headline>
-              <p className="mt-6 max-w-md text-lead text-mist">
+              <p data-hero className="mt-6 max-w-md text-lead text-mist">
                 Pick a league, share one link and run the room. Every bid lands on every screen at
                 the same instant, with a voice auctioneer calling the price.
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => gate.open('/auctions/new', 'Start your auction')}
-                  className={primary}
-                >
-                  <Gavel
-                    aria-hidden
-                    className="size-5 transition-transform duration-200 ease-spring group-hover:-rotate-12"
-                  />
-                  Start an auction
-                </button>
+              <div data-hero className="mt-9 flex flex-wrap items-center gap-3">
+                <Magnetic>
+                  <button
+                    type="button"
+                    onClick={() => gate.open('/auctions/new', 'Start your auction')}
+                    className={primary}
+                  >
+                    <Gavel
+                      aria-hidden
+                      className="size-5 transition-transform duration-200 ease-spring group-hover:-rotate-12"
+                    />
+                    Start an auction
+                  </button>
+                </Magnetic>
                 <button
                   type="button"
                   onClick={() => void gate.guest('/')}
@@ -222,7 +225,7 @@ function Landing() {
               </div>
             </div>
 
-            <div className="relative min-w-0">
+            <div data-hero className="relative min-w-0">
               <div className="relative z-10">
                 {show.reel.length > 1 ? (
                   <LiveLotTeaser reel={show.reel} onLot={show.onLot} onSold={show.onSold} />
