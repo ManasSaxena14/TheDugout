@@ -1,4 +1,4 @@
-import { formatMoney, type LiveResult, liveTiming, playerRoleLabels } from '@hammerxi/shared';
+import { formatMoney, type LiveResult, liveTiming, playerRoleLabels } from '@leagueforge/shared';
 import { Lock, Maximize2 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';

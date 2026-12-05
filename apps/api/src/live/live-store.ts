@@ -8,7 +8,7 @@ import type {
   LiveSnapshot,
   LiveTeam,
   PauseReason,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import type { Redis } from 'ioredis';
 import { RedisService } from '../redis/redis.service.js';
 import { BID, CLOSE, END, OPEN, PAUSE, SEAL, UNDO } from './scripts.js';

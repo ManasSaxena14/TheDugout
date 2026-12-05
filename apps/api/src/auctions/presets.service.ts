@@ -18,7 +18,7 @@ import {
   megaSquadRange,
   sideSizes,
   type Sport,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { z } from 'zod';
 import { type PlayerRow, parsePlayers } from './player-csv.js';
 

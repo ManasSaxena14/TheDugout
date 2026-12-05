@@ -1,4 +1,4 @@
-import { type Currency, CRORE, LAKH } from '@hammerxi/shared';
+import { type Currency, CRORE, LAKH } from '@leagueforge/shared';
 
 const trim = (value: number) => String(Number(value.toFixed(2)));
 

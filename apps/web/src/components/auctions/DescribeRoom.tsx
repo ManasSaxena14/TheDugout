@@ -1,4 +1,4 @@
-import type { RoomAssist, RoomPlan } from '@hammerxi/shared';
+import type { RoomAssist, RoomPlan } from '@leagueforge/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Check, Sparkles } from 'lucide-react';
 import { useId, useState } from 'react';

@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import type { AuctionDetail, LiveSnapshot } from '@hammerxi/shared';
+import type { AuctionDetail, LiveSnapshot } from '@leagueforge/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveStore } from '../src/live/live-store.js';
 import { LiveService } from '../src/live/live.service.js';

@@ -13,7 +13,7 @@ import {
   type Sport,
   suggestedSheet,
   teamsInPlay,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { and, asc, count, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { AuctionCache } from '../auctions/auction-cache.js';
 import { arrangeLots, shouldArrange } from '../auctions/arrange-lots.js';

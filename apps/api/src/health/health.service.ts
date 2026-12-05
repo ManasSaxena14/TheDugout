@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import type { DependencyHealth, DependencyName, ReadinessReport } from '@hammerxi/shared';
+import type { DependencyHealth, DependencyName, ReadinessReport } from '@leagueforge/shared';
 import { withTimeout } from '../common/with-timeout.js';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';

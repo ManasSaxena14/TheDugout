@@ -1,4 +1,9 @@
-import type { AuctionPreset, PresetCatalogue, PresetCrest, ShowcasePlayer } from '@hammerxi/shared';
+import type {
+  AuctionPreset,
+  PresetCatalogue,
+  PresetCrest,
+  ShowcasePlayer,
+} from '@leagueforge/shared';
 import { useCallback, useMemo, useState } from 'react';
 
 export interface ReelEntry {

@@ -12,6 +12,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { EmailModule } from './email/email.module.js';
 import { HealthModule } from './health/health.module.js';
 import { InsightsModule } from './insights/insights.module.js';
+import { TournamentsModule } from './tournaments/tournaments.module.js';
 import { LifecycleModule } from './lifecycle/lifecycle.module.js';
 import { LiveModule } from './live/live.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
@@ -42,6 +43,7 @@ export class AppModule {
         AuctionsModule,
         LiveModule,
         InsightsModule,
+        TournamentsModule,
         HealthModule,
       ],
       providers: [

@@ -6,7 +6,7 @@ import {
   type LiveSnapshot,
   nextBid,
   type ReconcileReport,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import fc from 'fast-check';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveStore } from '../src/live/live-store.js';

@@ -1,4 +1,4 @@
-import type { AuctionReport, FranchiseSummary, LiveLot, LiveResult } from '@hammerxi/shared';
+import type { AuctionReport, FranchiseSummary, LiveLot, LiveResult } from '@leagueforge/shared';
 import { Gavel } from 'lucide-react';
 import { useMemo } from 'react';
 import { cn } from '../../lib/cn';

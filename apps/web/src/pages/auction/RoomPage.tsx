@@ -13,7 +13,7 @@ import {
   playerRoleLabels,
   sideNames,
   teamsInPlay,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,

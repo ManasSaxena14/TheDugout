@@ -1,4 +1,4 @@
-import { type CurrentUser, updateProfileRequestSchema } from '@hammerxi/shared';
+import { type CurrentUser, updateProfileRequestSchema } from '@leagueforge/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BadgeCheck, MailWarning } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';

@@ -6,7 +6,7 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
-import { liveEventTypes, type LiveEventType } from '@hammerxi/shared';
+import { liveEventTypes, type LiveEventType } from '@leagueforge/shared';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import { DatabaseService } from '../database/database.service.js';

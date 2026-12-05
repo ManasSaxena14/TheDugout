@@ -5,7 +5,7 @@ import {
   playerRoleLabels,
   type PlayerStats,
   squadAdvice,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { and, eq, min } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Actor } from '../auctions/auctions.service.js';

@@ -1,4 +1,4 @@
-import { type AuditEventSummary, type Role, roleLabels } from '@hammerxi/shared';
+import { type AuditEventSummary, type Role, roleLabels } from '@leagueforge/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Button } from '../../components/ui/Button';
 import { Notice } from '../../components/ui/Notice';

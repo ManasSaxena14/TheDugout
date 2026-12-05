@@ -26,6 +26,6 @@ import { PersistenceWorker } from './persistence.worker.js';
     LiveGateway,
     OrganizationGuard,
   ],
-  exports: [LiveService],
+  exports: [LiveService, LiveHub],
 })
 export class LiveModule {}

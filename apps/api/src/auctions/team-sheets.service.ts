@@ -10,7 +10,7 @@ import {
   type TeamSheet,
   type TeamSheetView,
   type teamSheetRequestSchema,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { and, asc, eq } from 'drizzle-orm';
 import type { z } from 'zod';
 import { AppError, notFound } from '../common/app-error.js';

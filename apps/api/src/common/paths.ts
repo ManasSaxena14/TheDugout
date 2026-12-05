@@ -12,7 +12,8 @@ function findRoot(): string {
     if (existsSync(manifest)) {
       try {
         if (
-          (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: string }).name === '@hammerxi/api'
+          (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: string }).name ===
+          '@leagueforge/api'
         ) {
           return dir;
         }

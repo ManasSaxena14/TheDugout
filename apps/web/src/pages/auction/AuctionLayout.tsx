@@ -1,4 +1,4 @@
-import { type AuctionDetail, can, formatMoney } from '@hammerxi/shared';
+import { type AuctionDetail, can, formatMoney } from '@leagueforge/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Copy, Gavel, LockOpen, Play, Share2 } from 'lucide-react';
 import { useState } from 'react';
@@ -285,12 +285,16 @@ export function AuctionLayout() {
                   { to: 'lineups', label: 'Line-ups' },
                   { to: 'results', label: 'Overview' },
                   { to: 'rating', label: 'AI rating' },
+                  ...(data.tournament || canManage
+                    ? [{ to: 'tournament', label: 'Tournament' }]
+                    : []),
                 ]
               : [
                   { to: '', label: 'Teams', end: true },
                   { to: 'players', label: 'Players' },
                   { to: 'rules', label: 'Rules' },
                   ...(data.status === 'draft' ? [] : [{ to: 'results', label: 'Results' }]),
+                  ...(data.tournament ? [{ to: 'tournament', label: 'Tournament' }] : []),
                 ]
           }
         />

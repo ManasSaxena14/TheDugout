@@ -3,7 +3,7 @@ import {
   bidClockOptions,
   formatMoney,
   type PresetMode,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { Check, Minus, Plus } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { cn } from '../../lib/cn';
@@ -159,7 +159,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function SelectedMark({ on, className }: { on: boolean; className?: string }) {
+export function SelectedMark({ on, className }: { on: boolean; className?: string }) {
   return (
     <span
       aria-hidden

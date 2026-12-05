@@ -1,4 +1,4 @@
-import { emailOnlySchema, PASSWORD_MIN_LENGTH, resetPasswordSchema } from '@hammerxi/shared';
+import { emailOnlySchema, PASSWORD_MIN_LENGTH, resetPasswordSchema } from '@leagueforge/shared';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { AuthLayout } from '../../components/layout/AuthLayout';

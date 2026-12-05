@@ -1,4 +1,4 @@
-import type { AuctionPreset, PresetMode } from '@hammerxi/shared';
+import type { AuctionPreset, PresetMode } from '@leagueforge/shared';
 
 export interface RoomChoices {
   franchiseCode: string | null;

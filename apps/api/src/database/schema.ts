@@ -11,7 +11,7 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { Role } from '@hammerxi/shared';
+import type { Role } from '@leagueforge/shared';
 import { sql } from 'drizzle-orm';
 
 const citext = customType<{ data: string }>({ dataType: () => 'citext' });
@@ -268,4 +268,52 @@ export const auctionReviews = pgTable('auction_reviews', {
   organizationId: uuid('organization_id').notNull(),
   review: jsonb('review').$type<Record<string, unknown>>().notNull(),
   createdAt: timestamptz('created_at').notNull().defaultNow(),
+});
+
+export const tournaments = pgTable('tournaments', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').notNull(),
+  auctionId: uuid('auction_id').notNull(),
+  format: text('format', { enum: ['league', 'knockout', 'league_knockout'] }).notNull(),
+  plan: jsonb('plan').$type<Record<string, unknown>>().notNull(),
+  status: text('status', { enum: ['planned', 'scheduled', 'live', 'completed'] })
+    .notNull()
+    .default('planned'),
+  createdAt: timestamptz('created_at').notNull().defaultNow(),
+  updatedAt: timestamptz('updated_at').notNull().defaultNow(),
+});
+
+export const matches = pgTable('matches', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').notNull(),
+  tournamentId: uuid('tournament_id').notNull(),
+  number: integer('number').notNull(),
+  stage: text('stage', { enum: ['league', 'playoff'] }).notNull(),
+  round: integer('round').notNull(),
+  roundLabel: text('round_label').notNull(),
+  homeFranchiseId: uuid('home_franchise_id'),
+  awayFranchiseId: uuid('away_franchise_id'),
+  homeSource: jsonb('home_source').$type<Record<string, number>>(),
+  awaySource: jsonb('away_source').$type<Record<string, number>>(),
+  scheduledAt: timestamptz('scheduled_at'),
+  venue: text('venue'),
+  status: text('status', { enum: ['scheduled', 'live', 'completed', 'abandoned'] })
+    .notNull()
+    .default('scheduled'),
+  result: jsonb('result').$type<Record<string, unknown>>(),
+  seq: integer('seq').notNull().default(0),
+  createdAt: timestamptz('created_at').notNull().defaultNow(),
+  updatedAt: timestamptz('updated_at').notNull().defaultNow(),
+});
+
+export const matchEvents = pgTable('match_events', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  organizationId: uuid('organization_id').notNull(),
+  matchId: uuid('match_id').notNull(),
+  seq: integer('seq').notNull(),
+  clientId: uuid('client_id').notNull(),
+  type: text('type').notNull(),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+  recordedBy: uuid('recorded_by'),
+  recordedAt: timestamptz('recorded_at').notNull().defaultNow(),
 });

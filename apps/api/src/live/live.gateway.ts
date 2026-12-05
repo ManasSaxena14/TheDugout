@@ -19,7 +19,7 @@ import {
   joinRequestSchema,
   LIVE_SOCKET_PATH,
   teamsInPlay,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { and, eq } from 'drizzle-orm';
 import type { Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';

@@ -3,7 +3,7 @@ import {
   type LiveSnapshot,
   type PlayerSummary,
   playerRoleLabels,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { Hourglass, PauseCircle, Trophy, WifiOff } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';

@@ -6,7 +6,7 @@ import type { Env } from '../config/env.js';
 const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 
 // Every prompt starts from this: the model is handed the facts and only puts them into words
-const HOUSE_RULES = `You write for HammerXI, a live sports player auction.
+const HOUSE_RULES = `You write for LeagueForge, a live sports player auction.
 Use only the facts in the user message. Never invent statistics, prices, ratings or events.
 Write plain, confident British English, like a broadcast commentator. No emoji, no hashtags.
 Always answer with a single JSON object in exactly the shape asked for.`;

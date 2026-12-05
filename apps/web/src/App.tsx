@@ -100,6 +100,14 @@ const router = createBrowserRouter([
                 ...page(() => import('./pages/auction/LineupsPage'), 'LineupsPage'),
               },
               {
+                path: 'tournament',
+                ...page(() => import('./pages/auction/TournamentPage'), 'TournamentPage'),
+              },
+              {
+                path: 'tournament/matches/:matchId',
+                ...page(() => import('./pages/auction/MatchPage'), 'MatchPage'),
+              },
+              {
                 path: 'rating',
                 ...page(() => import('./pages/auction/RatingPage'), 'RatingPage'),
               },

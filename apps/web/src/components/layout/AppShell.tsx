@@ -1,4 +1,4 @@
-import type { CurrentUser } from '@hammerxi/shared';
+import type { CurrentUser } from '@leagueforge/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Activity, ChevronDown, LogOut, MailWarning, Plus, UserRound } from 'lucide-react';
 import {
@@ -62,7 +62,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
           <Link
             to="/"
             className="rounded-control text-body focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paddle sm:text-lead"
-            aria-label="HammerXI home"
+            aria-label="LeagueForge home"
           >
             <Wordmark />
           </Link>

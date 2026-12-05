@@ -1,4 +1,4 @@
-import type { CurrentUser } from '@hammerxi/shared';
+import type { CurrentUser } from '@leagueforge/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './api';

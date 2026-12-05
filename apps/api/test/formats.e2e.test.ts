@@ -5,7 +5,7 @@ import {
   type IncrementBand,
   type LiveSnapshot,
   nextBid,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveService } from '../src/live/live.service.js';
 import { RedisService } from '../src/redis/redis.service.js';

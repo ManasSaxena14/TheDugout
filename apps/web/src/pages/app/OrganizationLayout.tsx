@@ -1,4 +1,4 @@
-import { can } from '@hammerxi/shared';
+import { can } from '@leagueforge/shared';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { Notice } from '../../components/ui/Notice';
 import { Paddle } from '../../components/ui/Paddle';

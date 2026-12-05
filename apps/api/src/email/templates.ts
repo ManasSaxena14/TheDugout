@@ -26,7 +26,7 @@ function compose(options: {
     '',
     footer,
     '',
-    'HammerXI',
+    'LeagueForge',
   ].join('\n');
 
   const paragraph = (line: string) =>
@@ -47,9 +47,9 @@ ${paragraph(greeting)}${lines.map(paragraph).join('')}${button}
 export const templates = {
   invitation: (organization: string, inviter: string, role: string, url: string) =>
     compose({
-      subject: `${inviter} invited you to ${organization} on HammerXI`,
+      subject: `${inviter} invited you to ${organization} on LeagueForge`,
       greeting: 'Hello,',
-      lines: [`${inviter} invited you to join ${organization} on HammerXI as ${role}.`],
+      lines: [`${inviter} invited you to join ${organization} on LeagueForge as ${role}.`],
       action: { label: 'View invitation', url },
       footer: 'The invitation expires in 7 days. If you were not expecting it, ignore this email.',
     }),

@@ -1,13 +1,13 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { GUEST_EMAIL_DOMAIN, type GuestSession } from '@hammerxi/shared';
+import { GUEST_EMAIL_DOMAIN, type GuestSession, isGuestEmail } from '@leagueforge/shared';
 import { jwtVerify, SignJWT } from 'jose';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import type { VerifiedIdentity } from './neon-token.verifier.js';
 
-export const GUEST_ISSUER = 'hammerxi-guest';
-const AUDIENCE = 'hammerxi';
+export const GUEST_ISSUER = 'leagueforge-guest';
+const AUDIENCE = 'leagueforge';
 const LIFETIME_SECONDS = 12 * 60 * 60;
 
 // Guest sessions let someone try the product without an account. The API signs them itself with
@@ -64,7 +64,7 @@ export class GuestTokens {
         clockTolerance: 5,
       });
       const email = typeof payload.email === 'string' ? payload.email : '';
-      if (!payload.sub || !email.endsWith(`@${GUEST_EMAIL_DOMAIN}`)) return null;
+      if (!payload.sub || !isGuestEmail(email)) return null;
       return {
         userId: payload.sub.toLowerCase(),
         email,

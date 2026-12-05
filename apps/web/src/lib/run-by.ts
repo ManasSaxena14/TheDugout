@@ -1,4 +1,4 @@
-import type { FranchiseSummary } from '@hammerxi/shared';
+import type { FranchiseSummary } from '@leagueforge/shared';
 
 // Who bids for a team in the room: its owner, a bot, or the auctioneer calling bids for it
 export const runBy = (team: Pick<FranchiseSummary, 'owner' | 'bot'>) =>

@@ -6,7 +6,7 @@ import {
   type PlayerRole,
   playerRoleLabels,
   rolesBySport,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';

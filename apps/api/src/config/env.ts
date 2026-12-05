@@ -1,5 +1,5 @@
 import { hostname } from 'node:os';
-import { liveTiming } from '@hammerxi/shared';
+import { liveTiming } from '@leagueforge/shared';
 import { z } from 'zod';
 
 const connectionUrl = (protocols: string[]) =>
@@ -58,7 +58,7 @@ const envSchema = databaseEnvSchema
 
     EMAIL_TRANSPORT: z.enum(['log', 'smtp', 'memory']).default('log'),
     SMTP_URL: connectionUrl(['smtp', 'smtps']).optional(),
-    EMAIL_FROM: z.string().min(3).default('HammerXI <no-reply@hammerxi.local>'),
+    EMAIL_FROM: z.string().min(3).default('LeagueForge <no-reply@leagueforge.local>'),
     EMAIL_POLL_INTERVAL_MS: z.coerce.number().int().min(20).max(60_000).default(2000),
     // How long a lot stays open, and how much time a bid leaves on the clock
     LIVE_OPEN_MS: z.coerce.number().int().min(200).max(300_000).default(liveTiming.openMs),

@@ -1,5 +1,5 @@
 {
-  "name": "hammerxi",
+  "name": "leagueforge",
   "version": "0.1.0",
   "private": true,
   "description": "Real-time, multi-sport player auction platform",
@@ -13,23 +13,23 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "npm run build:shared && concurrently --kill-others --names shared,api,web \"npm run dev -w @hammerxi/shared\" \"npm run dev -w @hammerxi/api\" \"npm run dev -w @hammerxi/web\"",
+    "dev": "npm run build:shared && concurrently --kill-others --names shared,api,web \"npm run dev -w @leagueforge/shared\" \"npm run dev -w @leagueforge/api\" \"npm run dev -w @leagueforge/web\"",
     "build": "npm run build --workspaces",
-    "build:shared": "npm run build -w @hammerxi/shared",
-    "start": "npm start -w @hammerxi/api",
+    "build:shared": "npm run build -w @leagueforge/shared",
+    "start": "npm start -w @leagueforge/api",
     "cluster": "node scripts/cluster.mjs",
     "cluster:smoke": "node scripts/cluster-smoke.mjs",
     "demo": "node scripts/demo.mjs",
     "load:bids": "node scripts/load/bid-storm.mjs",
     "load:http": "node scripts/load/k6.mjs",
-    "db:migrate": "npm run build:shared && npm run db:migrate -w @hammerxi/api",
+    "db:migrate": "npm run build:shared && npm run db:migrate -w @leagueforge/api",
     "lint": "npm run build:shared && eslint .",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces",
     "test": "npm run build:shared && npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
-    "dev:auth": "npm run dev:auth -w @hammerxi/api"
+    "dev:auth": "npm run dev:auth -w @leagueforge/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

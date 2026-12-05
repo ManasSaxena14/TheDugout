@@ -14,7 +14,7 @@ import {
   suggestedOrder,
   type TeamSheet,
   type TeamSheetView,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowLeft, ArrowUp, Check, GripVertical, Sparkles } from 'lucide-react';
 import { createContext, type DragEvent, use, useMemo, useState } from 'react';

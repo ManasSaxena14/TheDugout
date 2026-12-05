@@ -6,7 +6,7 @@ import {
   playerRoleLabels,
   type PresetCrest,
   type ShowcasePlayer,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';

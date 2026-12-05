@@ -5,7 +5,7 @@ import {
   type ReviewPick,
   type TeamGrade,
   type TeamReview,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Check, CircleAlert, TrendingDown, TrendingUp } from 'lucide-react';
 import { api } from '../../lib/api';

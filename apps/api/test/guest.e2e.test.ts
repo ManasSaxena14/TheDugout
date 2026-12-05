@@ -1,4 +1,4 @@
-import type { AuctionDetail, CurrentUser, GuestSession } from '@hammerxi/shared';
+import type { AuctionDetail, CurrentUser, GuestSession } from '@leagueforge/shared';
 import { SignJWT } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { APP_ORIGIN, Browser, startTestApp, type TestApp } from './support/app.js';
@@ -51,11 +51,11 @@ describe('guest access', () => {
   });
 
   it('refuses a guest token signed with any other key', async () => {
-    const forged = await new SignJWT({ email: 'guest-x@guest.hammerxi.invalid', name: 'Guest' })
+    const forged = await new SignJWT({ email: 'guest-x@guest.leagueforge.invalid', name: 'Guest' })
       .setProtectedHeader({ alg: 'HS256' })
       .setSubject('6f1c7a52-0000-4000-8000-000000000000')
-      .setIssuer('hammerxi-guest')
-      .setAudience('hammerxi')
+      .setIssuer('leagueforge-guest')
+      .setAudience('leagueforge')
       .setExpirationTime('1h')
       .sign(new TextEncoder().encode('a-different-secret-of-enough-length!!'));
     const response = await new Browser(t.app, forged).get('/api/me');

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { type LiveLot, type LiveTeam, nextBid } from '@hammerxi/shared';
+import { type LiveLot, type LiveTeam, nextBid } from '@leagueforge/shared';
 import { type BotRoom, LiveStore } from './live-store.js';
 import { LiveService } from './live.service.js';
 

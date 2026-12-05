@@ -3,7 +3,7 @@
 # Neon Auth URL are entered in the Render dashboard (sync: false keeps them out of this file).
 services:
   - type: web
-    name: hammerxi
+    name: leagueforge
     runtime: node
     plan: free
     region: singapore

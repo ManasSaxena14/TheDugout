@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { CurrentUser } from '@hammerxi/shared';
+import type { CurrentUser } from '@leagueforge/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { VerifiedIdentity } from '../auth/neon-token.verifier.js';
 import { DatabaseService } from '../database/database.service.js';

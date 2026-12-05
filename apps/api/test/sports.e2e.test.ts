@@ -1,4 +1,4 @@
-import type { AuctionDetail, ImportResult, PlayerSummary } from '@hammerxi/shared';
+import type { AuctionDetail, ImportResult, PlayerSummary } from '@leagueforge/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signUp, startTestApp, type TestApp } from './support/app.js';
 

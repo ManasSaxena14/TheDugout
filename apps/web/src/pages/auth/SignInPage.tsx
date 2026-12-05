@@ -1,4 +1,4 @@
-import { signInSchema } from '@hammerxi/shared';
+import { signInSchema } from '@leagueforge/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';

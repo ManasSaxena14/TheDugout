@@ -57,8 +57,11 @@ export interface CurrentUser {
 }
 
 // Guests get an address on a reserved domain that can never receive mail
-export const GUEST_EMAIL_DOMAIN = 'guest.hammerxi.invalid';
-export const isGuestEmail = (email: string) => email.endsWith(`@${GUEST_EMAIL_DOMAIN}`);
+export const GUEST_EMAIL_DOMAIN = 'guest.leagueforge.invalid';
+// Guests made before the rename keep their old address, and are still guests
+const LEGACY_GUEST_DOMAIN = 'guest.hammerxi.invalid';
+export const isGuestEmail = (email: string) =>
+  email.endsWith(`@${GUEST_EMAIL_DOMAIN}`) || email.endsWith(`@${LEGACY_GUEST_DOMAIN}`);
 
 export interface GuestSession {
   token: string;

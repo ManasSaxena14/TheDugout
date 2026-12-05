@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
-import { roomAssistRequestSchema, tidyPlayersRequestSchema } from '@hammerxi/shared';
+import { roomAssistRequestSchema, tidyPlayersRequestSchema } from '@leagueforge/shared';
 import { z } from 'zod';
 import type { Actor } from '../auctions/auctions.service.js';
 import { Auth, Membership } from '../common/decorators.js';

@@ -1,4 +1,4 @@
-import { createOrganizationRequestSchema, type OrganizationDetail } from '@hammerxi/shared';
+import { createOrganizationRequestSchema, type OrganizationDetail } from '@leagueforge/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Gavel, Plus } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';

@@ -1,4 +1,4 @@
-import { joinRoomRequestSchema, type RoomPreview } from '@hammerxi/shared';
+import { joinRoomRequestSchema, type RoomPreview } from '@leagueforge/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
@@ -75,7 +75,7 @@ export function JoinRoomPage() {
           to="/"
           className="mt-6 block text-small text-paddle underline-offset-4 hover:underline"
         >
-          Go to HammerXI
+          Go to LeagueForge
         </Link>
       </AuthLayout>
     );

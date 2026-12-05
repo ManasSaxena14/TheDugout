@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   can,
+  planFor,
   playerRoleLabels,
   rolesBySport,
   type Sport,
@@ -21,7 +22,7 @@ import {
   playerStatuses,
   type PlayerSummary,
   type PresetMode,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { and, asc, count, eq, gt, ilike, inArray, lt, ne, sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import type {
@@ -31,13 +32,20 @@ import type {
   playerListQuerySchema,
   updateFranchiseRequestSchema,
   updatePlayerRequestSchema,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { AuditService } from '../audit/audit.service.js';
 import { AppError, notFound } from '../common/app-error.js';
 import type { ClientInfo } from '../common/decorators.js';
 import type { MembershipContext } from '../common/request-context.js';
 import { DatabaseService, type Transaction } from '../database/database.service.js';
-import { auctions, franchises, memberships, players, users } from '../database/schema.js';
+import {
+  auctions,
+  franchises,
+  memberships,
+  players,
+  tournaments,
+  users,
+} from '../database/schema.js';
 import { AuctionCache } from './auction-cache.js';
 import { movePurse, purseBalances } from './ledger.js';
 import { type PlayerRow, parsePlayers } from './player-csv.js';
@@ -290,6 +298,14 @@ export class AuctionsService {
         for (const team of input.teams ?? []) {
           await this.insertFranchise(tx, auction, { ...team, logoUrl: team.logoUrl ?? null });
         }
+      }
+      if (input.tournament) {
+        await tx.insert(tournaments).values({
+          organizationId: actor.orgId,
+          auctionId: auction.id,
+          format: input.tournament.format,
+          plan: planFor(sport, input.tournament),
+        });
       }
       await this.audit.record(tx, {
         action: 'auction.created',
@@ -1010,8 +1026,14 @@ export class AuctionsService {
       overseasCount: squadBy.get(franchise.id)?.overseas ?? 0,
     }));
 
+    const [tournament] = await tx
+      .select({ id: tournaments.id, status: tournaments.status })
+      .from(tournaments)
+      .where(eq(tournaments.auctionId, auction.id));
+
     return {
       ...this.toSummary(auction, teams.length, total),
+      tournament: tournament ?? null,
       rules: rulesOf(auction),
       version: auction.version,
       joinCode: auction.joinCode,

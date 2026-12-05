@@ -1,4 +1,4 @@
-import type { AuctionPreset, PresetStar } from '@hammerxi/shared';
+import type { AuctionPreset, PresetStar } from '@leagueforge/shared';
 import { ArrowRight, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';

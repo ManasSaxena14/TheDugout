@@ -6,7 +6,7 @@ import {
   type PlayerStats,
   type SaleCommentary,
   squadAdvice,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { purseBalances } from '../auctions/ledger.js';

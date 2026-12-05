@@ -1,4 +1,4 @@
-# HammerXI
+# LeagueForge
 
 Real-time player auction platform for any sport, built with TypeScript, React, NestJS, PostgreSQL and
 Redis. Cricket and football are built in; the engine, rules and formats are the same for every sport.
@@ -287,7 +287,7 @@ failing, and the event backlog between Redis and PostgreSQL under 500 events.
   request latency by route template, live connections, lots closed, events persisted and dead
   lettered, and the event backlog. Labels are bounded sets, never IDs. In production it needs
   `METRICS_TOKEN` as a bearer token, and is off without one
-- **Dashboard and alerts:** `deploy/grafana/hammerxi-dashboard.json` imports into Grafana (Grafana
+- **Dashboard and alerts:** `deploy/grafana/leagueforge-dashboard.json` imports into Grafana (Grafana
   Cloud Free works); `deploy/prometheus/alerts.yml` has the alert rules, each with what to check first
 - **Logs:** JSON from Pino, each line with the node and request ID; the same ID is returned in the
   `X-Request-ID` header and in every error body
@@ -322,7 +322,7 @@ possible:
   time a suspended free database needs to wake, so the first request does not fail
 - The web app repeats a read through the few seconds a waking or redeploying server answers 502 to
   504, and never repeats a write
-- `.github/workflows/keep-warm.yml` pings the service every 5 minutes once the `HAMMERXI_URL`
+- `.github/workflows/keep-warm.yml` pings the service every 5 minutes once the `LEAGUEFORGE_URL`
   repository variable is set (Settings, Secrets and variables, Actions, Variables), so it does not
   sleep; one always-on service fits the free hours. GitHub can run a scheduled job late, so for a
   second safety net point a free uptime monitor such as UptimeRobot at `/api/health/live` every 5
@@ -365,8 +365,8 @@ brew services start redis
 Row-level security does not apply to superusers, so create a dedicated role for the app:
 
 ```bash
-psql -d postgres -c "CREATE ROLE hammerxi LOGIN PASSWORD 'choose-a-password'"
-createdb --owner=hammerxi hammerxi
+psql -d postgres -c "CREATE ROLE leagueforge LOGIN PASSWORD 'choose-a-password'"
+createdb --owner=leagueforge leagueforge
 ```
 
 ### Setup
@@ -376,7 +376,7 @@ npm ci
 cp .env.example .env
 ```
 
-In `.env`, set `DATABASE_URL` to use the `hammerxi` role. Then choose how people sign in.
+In `.env`, set `DATABASE_URL` to use the `leagueforge` role. Then choose how people sign in.
 
 ### Sign-in with Neon Auth
 
@@ -435,7 +435,7 @@ in, so the sign-in provider accepts it.
 | `APP_ORIGIN`                                     | No         | `http://localhost:5173` | Origin of the web app                                                                                |
 | `EMAIL_TRANSPORT`                                | No         | `log`                   | `log` or `smtp` (`smtp` in production)                                                               |
 | `SMTP_URL`                                       | With smtp  |                         | `smtp://` or `smtps://` URL                                                                          |
-| `EMAIL_FROM`                                     | No         | `HammerXI <no-reply@…>` | Sender address                                                                                       |
+| `EMAIL_FROM`                                     | No         | `LeagueForge <no-reply@…>` | Sender address                                                                                       |
 | `REDIS_KEY_PREFIX`                               | No         | `hx:`                   | Namespace for keys on a shared Redis                                                                 |
 | `TRUST_PROXY`                                    | No         | `false`                 | Read client IPs from `X-Forwarded-For`                                                               |
 | `HOST` / `PORT`                                  | No         | `127.0.0.1` / `4000`    | API address                                                                                          |
@@ -513,7 +513,7 @@ synthesises its own fanfare.
 - Player details from [Wikidata](https://www.wikidata.org), under CC0
 - Player photos are linked from [Wikimedia Commons](https://commons.wikimedia.org); each preset's
   `photo-credits.json` lists the author and licence of every photo
-- Team and league logos are linked from Wikipedia and belong to their owners. HammerXI is not
+- Team and league logos are linked from Wikipedia and belong to their owners. LeagueForge is not
   affiliated with any league or team
 
 ## Scripts

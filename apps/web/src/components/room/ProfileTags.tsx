@@ -1,4 +1,4 @@
-import type { PlayerRole, PlayerStats } from '@hammerxi/shared';
+import type { PlayerRole, PlayerStats } from '@leagueforge/shared';
 import { cn } from '../../lib/cn';
 import { profileTags } from '../../lib/profile';
 

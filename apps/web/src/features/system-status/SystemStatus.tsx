@@ -1,4 +1,4 @@
-import { dependencyNames, type DependencyName } from '@hammerxi/shared';
+import { dependencyNames, type DependencyName } from '@leagueforge/shared';
 import { cn } from '../../lib/cn';
 import { useReadiness, type ReadinessState } from './useReadiness';
 

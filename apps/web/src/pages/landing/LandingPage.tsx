@@ -4,7 +4,7 @@ import {
   nextBid,
   type PresetCrest,
   type UpcomingAuction,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Bot, Gavel, Lock, Mic, MonitorPlay, Radio, UserRound, WifiOff, Zap } from 'lucide-react';

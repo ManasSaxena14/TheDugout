@@ -1,4 +1,4 @@
-import type { Advice } from '@hammerxi/shared';
+import type { Advice } from '@leagueforge/shared';
 
 // What a piece of advice is about, whatever the count in it: "No wicket-keepers yet: ..",
 // "Only 1 wicket-keepers: .." and "2 wicket-keepers" are all about wicket-keepers

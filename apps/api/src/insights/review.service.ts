@@ -7,7 +7,7 @@ import {
   type PlayerStats,
   type ReviewPick,
   type TeamReview,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { and, asc, count, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Actor } from '../auctions/auctions.service.js';

@@ -9,7 +9,7 @@ import {
   type Sport,
   type PlayerSummary,
   type TidyResult,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, FileUp, Plus, Search, Sparkles, Upload } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useDeferredValue, useState } from 'react';

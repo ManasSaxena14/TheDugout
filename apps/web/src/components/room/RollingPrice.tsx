@@ -1,5 +1,5 @@
 import { useMoney } from '../../lib/money';
-import {} from '@hammerxi/shared';
+import {} from '@leagueforge/shared';
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../motion/motion';

@@ -1,3 +1,4 @@
+import { tournamentPlanSchema, type TournamentStatus } from './tournaments.js';
 import { z } from 'zod';
 
 // Money is held in whole rupees. 1 lakh = 100,000; 1 crore = 10,000,000.
@@ -316,6 +317,8 @@ export const createAuctionRequestSchema = z.object({
   // Only without a preset: the rules and the teams of a room set up from scratch
   rules: auctionRulesSchema.optional(),
   teams: z.lazy(() => z.array(franchiseInputSchema).max(20)).optional(),
+  // Auction and tournament: the teams the auction builds then play this tournament
+  tournament: tournamentPlanSchema.optional(),
 });
 
 export const updateAuctionRequestSchema = z.object({
@@ -472,6 +475,8 @@ export interface AuctionDetail extends AuctionSummary {
   joinCode: string;
   franchises: FranchiseSummary[];
   pool: PoolStats;
+  // Set when the auction is followed by a tournament
+  tournament: { id: string; status: TournamentStatus } | null;
 }
 
 export interface PlayerSummary {

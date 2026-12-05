@@ -1,4 +1,4 @@
-import { can, type MemberSummary, updateOrganizationRequestSchema } from '@hammerxi/shared';
+import { can, type MemberSummary, updateOrganizationRequestSchema } from '@leagueforge/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { useNavigate } from 'react-router';

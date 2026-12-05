@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { AuctionDetail, LineupsView, LiveSnapshot, TeamSheetView } from '@hammerxi/shared';
+import type { AuctionDetail, LineupsView, LiveSnapshot, TeamSheetView } from '@leagueforge/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveService } from '../src/live/live.service.js';
 import { signUp, startTestApp, type TestApp } from './support/app.js';

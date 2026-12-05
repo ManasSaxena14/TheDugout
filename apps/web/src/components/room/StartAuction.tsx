@@ -1,4 +1,4 @@
-import { type AuctionDetail } from '@hammerxi/shared';
+import { type AuctionDetail } from '@leagueforge/shared';
 import { Bot, Play, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '../../lib/cn';

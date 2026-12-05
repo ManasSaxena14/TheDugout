@@ -1,4 +1,4 @@
-import type { UpcomingAuction } from '@hammerxi/shared';
+import type { UpcomingAuction } from '@leagueforge/shared';
 import { Lock } from 'lucide-react';
 
 // A league that has been announced but cannot be started yet

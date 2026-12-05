@@ -1,4 +1,4 @@
-import { type InvitationPreview, type OrganizationSummary, roleLabels } from '@hammerxi/shared';
+import { type InvitationPreview, type OrganizationSummary, roleLabels } from '@leagueforge/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
 import { AuthLayout } from '../../components/layout/AuthLayout';
@@ -68,8 +68,11 @@ export function InvitationPage() {
             ? preview.error.message
             : 'This invitation link is incomplete. Open the newest email you received.'}
         </Notice>
-        <Link to="/" className="mt-6 block text-small text-paddle underline-offset-4 hover:underline">
-          Go to HammerXI
+        <Link
+          to="/"
+          className="mt-6 block text-small text-paddle underline-offset-4 hover:underline"
+        >
+          Go to LeagueForge
         </Link>
       </AuthLayout>
     );

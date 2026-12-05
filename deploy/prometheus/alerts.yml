@@ -1,6 +1,6 @@
 # Alerts on the service level objectives, for Prometheus or Grafana Cloud alerting
 groups:
-  - name: hammerxi
+  - name: leagueforge
     rules:
       - alert: BidLatencyHigh
         # Objective: 99% of bids judged within 50 ms
@@ -40,7 +40,7 @@ groups:
           runbook: Inspect the dead-letter stream for the auction and replay it after fixing the cause
 
       - alert: NodeNotReady
-        expr: up{job="hammerxi"} == 0
+        expr: up{job="leagueforge"} == 0
         for: 1m
         labels: { severity: page }
         annotations:

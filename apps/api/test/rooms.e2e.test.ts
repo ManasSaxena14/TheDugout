@@ -1,4 +1,4 @@
-import type { AuctionDetail, RoomPreview } from '@hammerxi/shared';
+import type { AuctionDetail, RoomPreview } from '@leagueforge/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Browser, signUp, startTestApp, type TestApp } from './support/app.js';
 

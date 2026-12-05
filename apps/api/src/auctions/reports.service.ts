@@ -4,7 +4,7 @@ import {
   playerRoles,
   type PlayerRole,
   type ReportPlayer,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { and, asc, count, eq } from 'drizzle-orm';
 import { notFound } from '../common/app-error.js';
 import { DatabaseService } from '../database/database.service.js';

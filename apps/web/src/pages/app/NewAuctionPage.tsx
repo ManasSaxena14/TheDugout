@@ -8,7 +8,7 @@ import {
   formatMoney,
   type OrganizationDetail,
   type RoomPlan,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { type FormEvent, useRef, useState } from 'react';
@@ -35,6 +35,8 @@ import { useCurrentUser } from '../../lib/auth';
 import { cn } from '../../lib/cn';
 import { defaultChoices, type RoomChoices } from '../../lib/room-choices';
 import { applyPlan, defaultScratch, scratchBody } from '../../lib/scratch-room';
+import { defaultPlan, type RunKind } from '../../lib/tournament';
+import { TournamentChoice } from '../../components/auctions/TournamentChoice';
 import { useOrganizations } from '../../lib/organizations';
 import { keys } from '../../lib/query';
 import { useTitle } from '../../lib/useTitle';
@@ -156,6 +158,9 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
     preset ? defaultChoices(preset) : null,
   );
   const [scratch, setScratch] = useState(defaultScratch);
+  const [kind, setKind] = useState<RunKind>('auction');
+  const sport = preset?.sport ?? scratch.sport;
+  const [plan, setPlan] = useState(() => defaultPlan(sport));
   const [name, setName] = useState<string | null>(null);
   const [leagueId, setLeagueId] = useState<string | null>(null);
   const [leagueName, setLeagueName] = useState('');
@@ -269,6 +274,7 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
             },
           }
         : scratchBody(scratch)),
+      ...(kind === 'tournament' ? { tournament: plan } : {}),
     });
     if (parsed) create.mutate({ league, leagueName: resolvedLeague, body: parsed });
   }
@@ -309,6 +315,13 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
         className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] xl:gap-10"
       >
         <div className="flex min-w-0 flex-col gap-10">
+          <TournamentChoice
+            kind={kind}
+            onKind={setKind}
+            plan={plan}
+            onPlan={setPlan}
+            sport={sport}
+          />
           <DescribeRoom
             presetId={preset?.id}
             placeholder={
@@ -447,7 +460,7 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
             loading={create.isPending}
             icon={<Plus className="size-5" aria-hidden />}
           >
-            Create room
+            {kind === 'tournament' ? 'Create auction and tournament' : 'Create room'}
           </Button>
           <p className="-mt-2 text-caption text-haze">
             Invite people from the setup room. Teams nobody runs can take floor bids from the

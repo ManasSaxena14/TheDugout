@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { AuctionDetail } from '@hammerxi/shared';
+import type { AuctionDetail } from '@leagueforge/shared';
 import { RedisService } from '../redis/redis.service.js';
 
 const TTL_SECONDS = 300;

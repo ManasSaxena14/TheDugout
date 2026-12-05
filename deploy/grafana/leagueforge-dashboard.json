@@ -1,6 +1,6 @@
 {
-  "title": "HammerXI",
-  "uid": "hammerxi",
+  "title": "LeagueForge",
+  "uid": "leagueforge",
   "schemaVersion": 39,
   "version": 1,
   "time": {
@@ -8,7 +8,7 @@
     "to": "now"
   },
   "refresh": "10s",
-  "tags": ["hammerxi"],
+  "tags": ["leagueforge"],
   "templating": {
     "list": [
       {

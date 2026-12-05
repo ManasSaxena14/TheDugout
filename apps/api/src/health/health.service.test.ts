@@ -1,12 +1,12 @@
 import { Logger } from '@nestjs/common';
-import { readinessReportSchema } from '@hammerxi/shared';
+import { readinessReportSchema } from '@leagueforge/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadEnv } from '../config/env.js';
 import type { Lifecycle } from '../lifecycle/lifecycle.service.js';
 import { HealthService, type HealthIndicators } from './health.service.js';
 
 const env = loadEnv({
-  DATABASE_URL: 'postgresql://localhost:5432/hammerxi',
+  DATABASE_URL: 'postgresql://localhost:5432/leagueforge',
   REDIS_URL: 'redis://localhost:6379',
   NEON_AUTH_URL: 'https://ep-test.neonauth.example.com/neondb/auth',
   DEPENDENCY_TIMEOUT_MS: '100',

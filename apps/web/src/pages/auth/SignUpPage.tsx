@@ -1,4 +1,4 @@
-import { PASSWORD_MIN_LENGTH, signUpSchema } from '@hammerxi/shared';
+import { PASSWORD_MIN_LENGTH, signUpSchema } from '@leagueforge/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -84,7 +84,10 @@ export function SignUpPage() {
       </form>
       <p className="mt-8 text-small text-haze">
         Already in?{' '}
-        <Link to="/sign-in" className="font-semibold text-paddle underline-offset-4 hover:underline">
+        <Link
+          to="/sign-in"
+          className="font-semibold text-paddle underline-offset-4 hover:underline"
+        >
           Sign in
         </Link>
       </p>

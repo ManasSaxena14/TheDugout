@@ -5,7 +5,7 @@ import {
   type PlayerRole,
   type PlayerSummary,
   playerRoleLabels,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';

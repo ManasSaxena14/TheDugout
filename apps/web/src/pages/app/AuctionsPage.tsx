@@ -1,4 +1,9 @@
-import { type AuctionDetail, can, createAuctionRequestSchema, formatMoney } from '@hammerxi/shared';
+import {
+  type AuctionDetail,
+  can,
+  createAuctionRequestSchema,
+  formatMoney,
+} from '@leagueforge/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Check, Gavel, Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';

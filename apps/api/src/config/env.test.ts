@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { InvalidEnvError, loadEnv } from './env.js';
 
 const valid = {
-  DATABASE_URL: 'postgresql://localhost:5432/hammerxi',
+  DATABASE_URL: 'postgresql://localhost:5432/leagueforge',
   REDIS_URL: 'redis://localhost:6379',
   NEON_AUTH_URL: 'https://ep-test.neonauth.example.com/neondb/auth',
 };
@@ -24,7 +24,7 @@ describe('loadEnv', () => {
       SHUTDOWN_TIMEOUT_MS: 15_000,
       APP_ORIGIN: 'http://localhost:5173',
       EMAIL_TRANSPORT: 'log',
-      EMAIL_FROM: 'HammerXI <no-reply@hammerxi.local>',
+      EMAIL_FROM: 'LeagueForge <no-reply@leagueforge.local>',
       EMAIL_POLL_INTERVAL_MS: 2000,
       LIVE_OPEN_MS: 15_000,
       LIVE_EXTEND_MS: 10_000,
@@ -79,8 +79,8 @@ describe('loadEnv', () => {
   });
 
   it('normalises the app origin', () => {
-    expect(loadEnv({ ...valid, APP_ORIGIN: 'https://hammerxi.app/path/' }).APP_ORIGIN).toBe(
-      'https://hammerxi.app',
+    expect(loadEnv({ ...valid, APP_ORIGIN: 'https://leagueforge.app/path/' }).APP_ORIGIN).toBe(
+      'https://leagueforge.app',
     );
   });
 

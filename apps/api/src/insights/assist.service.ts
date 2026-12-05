@@ -8,7 +8,7 @@ import {
   type RoomPlan,
   roomPlanSchema,
   sports,
-} from '@hammerxi/shared';
+} from '@leagueforge/shared';
 import { z } from 'zod';
 import { notFound } from '../common/app-error.js';
 import { PresetsService } from '../auctions/presets.service.js';

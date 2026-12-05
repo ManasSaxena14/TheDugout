@@ -1,5 +1,5 @@
 import { Controller, Get, Header, HttpStatus, Inject, Res } from '@nestjs/common';
-import type { LivenessReport, ReadinessReport } from '@hammerxi/shared';
+import type { LivenessReport, ReadinessReport } from '@leagueforge/shared';
 import type { FastifyReply } from 'fastify';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';

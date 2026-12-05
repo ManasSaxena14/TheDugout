@@ -1,4 +1,4 @@
-import { startRequestSchema } from '@hammerxi/shared';
+import { startRequestSchema } from '@leagueforge/shared';
 import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { Auth, Membership } from '../common/decorators.js';
