@@ -139,7 +139,7 @@ function ShareRoom({ auction }: { auction: AuctionDetail }) {
             value={link}
             aria-label="Room link"
             onFocus={(event) => event.currentTarget.select()}
-            className="h-13 w-full rounded-control bg-pit px-4 font-mono text-small text-chalk shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] focus-visible:shadow-[inset_0_0_0_2px_var(--color-gold)] focus-visible:outline-none"
+            className="h-13 w-full rounded-control bg-pit px-4 font-mono text-small text-chalk shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] focus-visible:shadow-[inset_0_0_0_2px_var(--color-paddle)] focus-visible:outline-none"
           />
           <div className="grid gap-2 sm:grid-cols-2">
             <Button
@@ -196,7 +196,7 @@ export function AuctionLayout() {
         <Notice tone="danger">
           {missing ? 'This auction does not exist.' : 'Could not load this auction.'}
         </Notice>
-        <Link to={`/orgs/${orgId}/auctions`} className="text-small text-gold hover:underline">
+        <Link to={`/orgs/${orgId}/auctions`} className="text-small text-paddle hover:underline">
           Back to auctions
         </Link>
       </div>
@@ -228,7 +228,7 @@ export function AuctionLayout() {
         <div className="min-w-0">
           <div className="flex items-center gap-3">
             <StatusPill status={data.status} />
-            <span className="tag text-coral">
+            <span className="tag text-ice">
               Squads {data.rules.squadMin}–{data.rules.squadMax}
             </span>
           </div>
@@ -249,7 +249,7 @@ export function AuctionLayout() {
           {data.status !== 'draft' && (
             <Link
               to="room"
-              className="sheen shout inline-flex h-11 items-center gap-2 rounded-control bg-coral px-5 text-small text-coral-ink shadow-[0_6px_0_var(--color-coral-deep)] transition-[transform,box-shadow] duration-150 ease-snap hover:brightness-110 active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-coral-deep)]"
+              className="sheen shout inline-flex h-11 items-center gap-2 rounded-control bg-ice px-5 text-small text-ice-ink shadow-[0_6px_0_var(--color-ice-deep)] transition-[transform,box-shadow] duration-150 ease-snap hover:brightness-110 active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-ice-deep)]"
             >
               <Gavel className="size-4" aria-hidden />
               {data.status === 'live' ? 'Enter live room' : 'Open room'}
@@ -262,7 +262,7 @@ export function AuctionLayout() {
         {stats.map(([label, value]) => (
           <div key={label} className="glass spotlight relative rounded-card px-5 py-4">
             <dt className="tag text-haze">{label}</dt>
-            <dd className="shout mt-2 text-h3 whitespace-nowrap text-gold tabular sm:text-h2">
+            <dd className="shout mt-2 text-h3 whitespace-nowrap text-paddle tabular sm:text-h2">
               {value}
             </dd>
           </div>

@@ -88,7 +88,7 @@ function LeaguePicker({ presets }: { presets: AuctionPreset[] }) {
                   <span className="shout block text-body leading-tight">{preset.name}</span>
                   <span
                     className="tag mt-1 block"
-                    style={{ color: preset.featured?.accent ?? 'var(--color-coral)' }}
+                    style={{ color: preset.featured?.accent ?? 'var(--color-ice)' }}
                   >
                     {preset.franchiseCount} teams · {preset.playerCount} players
                   </span>
@@ -104,7 +104,7 @@ function LeaguePicker({ presets }: { presets: AuctionPreset[] }) {
                   ))}
                 </span>
                 <ArrowRight
-                  className="size-5 text-mist transition-transform duration-200 ease-snap group-hover:translate-x-1 group-hover:text-gold"
+                  className="size-5 text-mist transition-transform duration-200 ease-snap group-hover:translate-x-1 group-hover:text-paddle"
                   aria-hidden
                 />
               </span>
@@ -251,7 +251,7 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
             />
           )}
           <div className="min-w-0">
-            <p className="tag text-coral">Control room</p>
+            <p className="tag text-ice">Control room</p>
             <h1 className="shout mt-1 text-[clamp(1.75rem,5vw,3rem)] leading-[0.92]">
               {preset?.name ?? 'Create your auction'}
             </h1>

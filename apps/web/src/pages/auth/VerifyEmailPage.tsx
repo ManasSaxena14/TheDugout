@@ -61,7 +61,7 @@ export function VerifyEmailPage() {
     return (
       <AuthLayout title="Verify your email">
         <Notice tone="danger">This link is missing an email address.</Notice>
-        <Link to="/sign-in" className="mt-6 block text-small font-semibold text-gold">
+        <Link to="/sign-in" className="mt-6 block text-small font-semibold text-paddle">
           Go to sign in
         </Link>
       </AuthLayout>
@@ -89,7 +89,7 @@ export function VerifyEmailPage() {
         <button
           type="button"
           onClick={() => void send()}
-          className="font-semibold text-gold underline-offset-4 hover:underline"
+          className="font-semibold text-paddle underline-offset-4 hover:underline"
         >
           Send a new code
         </button>

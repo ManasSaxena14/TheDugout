@@ -147,7 +147,7 @@ export function ResultsPage() {
                   />
                   <div className="relative min-w-0">
                     <p className="truncate font-semibold text-chalk">{player.name}</p>
-                    <p className="shout text-body text-gold tabular">{money(player.price ?? 0)}</p>
+                    <p className="shout text-body text-paddle tabular">{money(player.price ?? 0)}</p>
                     {team && <p className="truncate text-small text-haze">{team.name}</p>}
                   </div>
                 </li>
@@ -256,7 +256,7 @@ function SquadCard({ team }: { team: ReportTeam }) {
               <span className="min-w-0 truncate text-chalk">
                 {player.name}
                 {player.overseas && (
-                  <Plane className="ml-1.5 inline size-3 text-coral" aria-label="Overseas" />
+                  <Plane className="ml-1.5 inline size-3 text-ice" aria-label="Overseas" />
                 )}
               </span>
               <span className="shrink-0 text-mist tabular">{money(player.price ?? 0)}</span>

@@ -105,7 +105,7 @@ export function LineupsPage() {
         {mine && !mine.sheet.confirmedAt && auction.status === 'completed' && (
           <Link
             to={`/orgs/${orgId}/auctions/${auction.id}/teams/${mine.sheet.franchiseId}`}
-            className="inline-flex h-11 items-center gap-2 rounded-control bg-gold px-5 text-body font-semibold text-gold-ink transition-[transform,background-color] duration-150 hover:bg-gold-bright active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="inline-flex h-11 items-center gap-2 rounded-control bg-paddle px-5 text-body font-semibold text-paddle-ink transition-[transform,background-color] duration-150 hover:bg-paddle-bright active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
           >
             Pick your side
           </Link>
@@ -163,7 +163,7 @@ function LineupCard({
           className={cn(
             'tag inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-bold',
             confirmed
-              ? 'bg-gold text-gold-ink'
+              ? 'bg-paddle text-paddle-ink'
               : 'text-haze shadow-[inset_0_0_0_1px_var(--color-rail)]',
           )}
         >
@@ -178,7 +178,7 @@ function LineupCard({
 
       <div className={cn('flex flex-1 flex-col gap-3 px-4 pb-4', !confirmed && 'opacity-70')}>
         <p className="flex items-baseline justify-between gap-2 border-y border-rail py-2">
-          <span className="tag font-bold text-gold">
+          <span className="tag font-bold text-paddle">
             {sheet.formation || (sport === 'cricket' && view.squad.length >= sideSizes.cricket)
               ? sideNames[sport]
               : 'Squad'}
@@ -227,7 +227,7 @@ function Mark({ children, vice }: { children: string; vice?: boolean }) {
     <span
       className={cn(
         'inline-flex h-5 shrink-0 items-center rounded-full px-1.5 font-mono text-caption font-semibold',
-        vice ? 'bg-coral/20 text-coral' : 'bg-gold text-gold-ink',
+        vice ? 'bg-ice/20 text-ice' : 'bg-paddle text-paddle-ink',
       )}
       title={vice ? 'Vice-captain' : 'Captain'}
     >

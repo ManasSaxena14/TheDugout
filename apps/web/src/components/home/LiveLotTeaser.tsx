@@ -187,7 +187,7 @@ function Reel({
 
   const leader = current?.team;
   const currency = lot.league.currency;
-  const tint = leader?.primaryColor ?? lot.league.featured?.accent ?? '#f2b33d';
+  const tint = leader?.primaryColor ?? lot.league.featured?.accent ?? '#ecd5a8';
 
   return (
     <MoneyContext value={currency}>
@@ -205,10 +205,10 @@ function Reel({
           }}
         >
           <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-small font-bold text-gold-ink">
+            <span className="inline-flex items-center gap-2 rounded-full bg-paddle px-3 py-1 text-small font-bold text-paddle-ink">
               <span className="relative flex size-2">
-                <span className="absolute inset-0 motion-safe:animate-ping rounded-full bg-gold-ink/60" />
-                <span className="relative size-2 rounded-full bg-gold-ink" />
+                <span className="absolute inset-0 motion-safe:animate-ping rounded-full bg-paddle-ink/60" />
+                <span className="relative size-2 rounded-full bg-paddle-ink" />
               </span>
               Live
             </span>
@@ -269,7 +269,7 @@ function Reel({
                 cy="26"
                 r={RADIUS}
                 fill="none"
-                stroke={sold ? 'var(--color-coral)' : 'var(--color-gold)'}
+                stroke={sold ? 'var(--color-ice)' : 'var(--color-paddle)'}
                 strokeWidth="5"
                 strokeLinecap="round"
                 strokeDasharray={CIRCUMFERENCE}
@@ -281,7 +281,7 @@ function Reel({
               </p>
               <RollingPrice
                 value={price}
-                className="shout mt-0.5 text-[clamp(1.75rem,4vw,2.5rem)] leading-none text-gold tabular"
+                className="shout mt-0.5 text-[clamp(1.75rem,4vw,2.5rem)] leading-none text-paddle tabular"
               />
             </div>
             <div className="flex h-12 items-center gap-2">
@@ -316,7 +316,7 @@ function Reel({
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-void/40">
               <div
                 ref={stamp}
-                className="flex items-center gap-3 rounded-card border-4 border-coral bg-void/85 px-6 py-3 text-coral shadow-[0_20px_60px_-20px_color-mix(in_oklab,var(--color-coral)_70%,transparent)]"
+                className="flex items-center gap-3 rounded-card border-4 border-ice bg-void/85 px-6 py-3 text-ice shadow-[0_20px_60px_-20px_color-mix(in_oklab,var(--color-ice)_70%,transparent)]"
               >
                 <span className="shout text-[clamp(2rem,5vw,3rem)] leading-none">Sold</span>
                 <Crest franchise={leader} className="size-10" />

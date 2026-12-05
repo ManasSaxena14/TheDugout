@@ -84,7 +84,7 @@ export function SignUpPage() {
       </form>
       <p className="mt-8 text-small text-haze">
         Already in?{' '}
-        <Link to="/sign-in" className="font-semibold text-gold underline-offset-4 hover:underline">
+        <Link to="/sign-in" className="font-semibold text-paddle underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

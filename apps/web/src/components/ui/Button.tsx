@@ -2,21 +2,21 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import { Spinner } from './Spinner';
 
-type Variant = 'primary' | 'coral' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'ice' | 'secondary' | 'ghost' | 'danger';
 type Size = 'lg' | 'md' | 'sm';
 
 // Primary buttons sit on a hard ledge and sink into it when pressed
 const variants: Record<Variant, string> = {
   primary:
-    'bg-gold text-gold-ink shadow-[0_6px_0_var(--color-gold-deep)] enabled:hover:bg-gold-bright enabled:active:translate-y-[5px] enabled:active:shadow-[0_1px_0_var(--color-gold-deep)] disabled:opacity-50',
-  coral:
-    'bg-coral text-coral-ink shadow-[0_6px_0_var(--color-coral-deep)] enabled:hover:brightness-110 enabled:active:translate-y-[5px] enabled:active:shadow-[0_1px_0_var(--color-coral-deep)] disabled:opacity-50',
+    'bg-paddle text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] enabled:hover:bg-paddle-bright enabled:active:translate-y-[5px] enabled:active:shadow-[0_1px_0_var(--color-paddle-deep)] disabled:opacity-50',
+  ice:
+    'bg-ice text-ice-ink shadow-[0_6px_0_var(--color-ice-deep)] enabled:hover:brightness-110 enabled:active:translate-y-[5px] enabled:active:shadow-[0_1px_0_var(--color-ice-deep)] disabled:opacity-50',
   secondary:
     'bg-stand text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] enabled:hover:bg-tier enabled:active:scale-[0.97] disabled:text-smoke',
   ghost:
     'text-mist enabled:hover:bg-stand enabled:hover:text-chalk enabled:active:scale-[0.97] disabled:text-smoke',
   danger:
-    'bg-flare-deep text-flare shadow-[inset_0_0_0_1px_rgb(255_90_78/0.4)] enabled:hover:bg-flare enabled:hover:text-void enabled:active:scale-[0.97] disabled:opacity-50',
+    'bg-flare-deep text-flare shadow-[inset_0_0_0_1px_rgb(255_160_64/0.4)] enabled:hover:bg-flare enabled:hover:text-void enabled:active:scale-[0.97] disabled:opacity-50',
 };
 
 const sizes: Record<Size, string> = {
@@ -50,7 +50,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-control whitespace-nowrap select-none',
-        (variant === 'primary' || variant === 'coral') && 'sheen',
+        (variant === 'primary' || variant === 'ice') && 'sheen',
         'transition-[background-color,color,transform,box-shadow,filter] duration-150 ease-snap',
         'disabled:cursor-not-allowed',
         variants[variant],

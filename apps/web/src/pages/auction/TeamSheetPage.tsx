@@ -114,7 +114,7 @@ export function TeamSheetPage() {
             <Link
               to={`/orgs/${orgId}/auctions/${auction.id}`}
               aria-label="Back to teams"
-              className="rounded-full p-2 text-haze transition-colors hover:bg-stand hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold"
+              className="rounded-full p-2 text-haze transition-colors hover:bg-stand hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
             >
               <ArrowLeft className="size-5" aria-hidden />
             </Link>
@@ -168,7 +168,7 @@ export function TeamSheetPage() {
                   } and captain, then press Confirm side.`}
               <Link
                 to={`/orgs/${orgId}/auctions/${auction.id}/lineups`}
-                className="font-semibold text-gold underline-offset-4 hover:underline"
+                className="font-semibold text-paddle underline-offset-4 hover:underline"
               >
                 Every line-up
               </Link>
@@ -266,7 +266,7 @@ function CaptainPicker({
               : { [key]: next },
           );
         }}
-        className="h-11 min-w-0 rounded-control bg-pit px-3 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] focus-visible:outline-2 focus-visible:outline-gold disabled:text-mist"
+        className="h-11 min-w-0 rounded-control bg-pit px-3 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] focus-visible:outline-2 focus-visible:outline-paddle disabled:text-mist"
       >
         <option value="">Not chosen</option>
         {eligible.map((p) => (
@@ -313,7 +313,7 @@ function LeaderMark({ playerId }: { playerId: string }) {
       className={cn(
         'inline-flex h-5 shrink-0 items-center rounded-full px-1.5 font-mono text-caption font-semibold',
         'motion-safe:animate-[pop_var(--duration-state)_var(--ease-spring)]',
-        mark === 'C' ? 'bg-gold text-gold-ink' : 'bg-coral/20 text-coral',
+        mark === 'C' ? 'bg-paddle text-paddle-ink' : 'bg-ice/20 text-ice',
       )}
     >
       <span aria-hidden>{mark}</span>
@@ -435,7 +435,7 @@ function BattingOrder({
                     onClick={() => move(index, index - 1)}
                     disabled={index === 0}
                     aria-label={`Move ${player.name} up`}
-                    className="rounded-control p-2 text-haze transition-colors hover:bg-stand hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold disabled:opacity-30"
+                    className="rounded-control p-2 text-haze transition-colors hover:bg-stand hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle disabled:opacity-30"
                   >
                     <ArrowUp className="size-4" aria-hidden />
                   </button>
@@ -444,7 +444,7 @@ function BattingOrder({
                     onClick={() => move(index, index + 1)}
                     disabled={index === order.length - 1}
                     aria-label={`Move ${player.name} down`}
-                    className="rounded-control p-2 text-haze transition-colors hover:bg-stand hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold disabled:opacity-30"
+                    className="rounded-control p-2 text-haze transition-colors hover:bg-stand hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle disabled:opacity-30"
                   >
                     <ArrowDown className="size-4" aria-hidden />
                   </button>
@@ -462,7 +462,7 @@ function BattingOrder({
 function SideRule({ label, count, bench }: { label: string; count: number; bench?: boolean }) {
   return (
     <li role="presentation" className={cn('flex items-center gap-3 px-1', bench ? 'mt-4' : '')}>
-      <span className={cn('tag font-bold', bench ? 'text-haze' : 'text-gold')}>{label}</span>
+      <span className={cn('tag font-bold', bench ? 'text-haze' : 'text-paddle')}>{label}</span>
       <span className="tag text-haze tabular">{count}</span>
       <span aria-hidden className="h-px flex-1 bg-rail" />
     </li>
@@ -527,9 +527,9 @@ function FootballSheet({
               disabled={!editable}
               onClick={() => pickFormation(id)}
               className={cn(
-                'rounded-full px-3.5 py-2 text-small font-bold tabular transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                'rounded-full px-3.5 py-2 text-small font-bold tabular transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle',
                 formation === id
-                  ? 'bg-gold text-gold-ink'
+                  ? 'bg-paddle text-paddle-ink'
                   : 'bg-deck text-mist shadow-[inset_0_0_0_1px_var(--color-rail)] enabled:hover:text-chalk',
                 !editable && formation !== id && 'opacity-50',
               )}
@@ -552,10 +552,10 @@ function FootballSheet({
             className={cn(
               'relative mx-auto w-full max-w-xl overflow-hidden rounded-sheet shadow-[inset_0_0_0_1px_var(--color-rail-strong)]',
               kabaddi
-                ? 'aspect-[4/3] bg-[color-mix(in_oklab,var(--color-coral)_9%,var(--color-deck))]'
+                ? 'aspect-[4/3] bg-[color-mix(in_oklab,var(--color-ice)_9%,var(--color-deck))]'
                 : court
                   ? 'aspect-[5/4] bg-[color-mix(in_oklab,var(--color-chalk)_6%,var(--color-deck))]'
-                  : 'aspect-[3/4] bg-[color-mix(in_oklab,var(--color-gold)_8%,var(--color-deck))]',
+                  : 'aspect-[3/4] bg-[color-mix(in_oklab,var(--color-paddle)_8%,var(--color-deck))]',
             )}
           >
             {court ? (
@@ -579,7 +579,7 @@ function FootballSheet({
                 />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute top-[9%] left-1/2 size-5 -translate-x-1/2 rounded-full border-2 border-coral/60"
+                  className="pointer-events-none absolute top-[9%] left-1/2 size-5 -translate-x-1/2 rounded-full border-2 border-ice/60"
                 />
               </>
             ) : kabaddi ? (
@@ -587,19 +587,19 @@ function FootballSheet({
                 {/* One half of a kabaddi mat: the midline at the top, then the baulk and bonus lines */}
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-3 rounded-[1.25rem] border-2 border-coral/25"
+                  className="pointer-events-none absolute inset-3 rounded-[1.25rem] border-2 border-ice/25"
                 />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-3 top-3 border-t-4 border-coral/40"
+                  className="pointer-events-none absolute inset-x-3 top-3 border-t-4 border-ice/40"
                 />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-3 top-[30%] border-t-2 border-dashed border-coral/25"
+                  className="pointer-events-none absolute inset-x-3 top-[30%] border-t-2 border-dashed border-ice/25"
                 />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-3 top-[45%] border-t-2 border-coral/20"
+                  className="pointer-events-none absolute inset-x-3 top-[45%] border-t-2 border-ice/20"
                 />
               </>
             ) : (
@@ -607,23 +607,23 @@ function FootballSheet({
                 {/* Pitch markings: halfway line, centre circle and both boxes */}
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-3 rounded-[1.25rem] border-2 border-gold/20"
+                  className="pointer-events-none absolute inset-3 rounded-[1.25rem] border-2 border-paddle/20"
                 />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-3 top-1/2 border-t-2 border-gold/20"
+                  className="pointer-events-none absolute inset-x-3 top-1/2 border-t-2 border-paddle/20"
                 />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-1/2 size-28 -translate-1/2 rounded-full border-2 border-gold/20"
+                  className="pointer-events-none absolute top-1/2 left-1/2 size-28 -translate-1/2 rounded-full border-2 border-paddle/20"
                 />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute bottom-3 left-1/2 h-[16%] w-[52%] -translate-x-1/2 border-2 border-b-0 border-gold/20"
+                  className="pointer-events-none absolute bottom-3 left-1/2 h-[16%] w-[52%] -translate-x-1/2 border-2 border-b-0 border-paddle/20"
                 />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute top-3 left-1/2 h-[16%] w-[52%] -translate-x-1/2 border-2 border-t-0 border-gold/20"
+                  className="pointer-events-none absolute top-3 left-1/2 h-[16%] w-[52%] -translate-x-1/2 border-2 border-t-0 border-paddle/20"
                 />
               </>
             )}
@@ -639,7 +639,7 @@ function FootballSheet({
                   <div
                     className={cn(
                       'relative rounded-full p-0.5',
-                      player ? (wrongKind ? 'bg-coral' : 'bg-gold') : 'bg-stand',
+                      player ? (wrongKind ? 'bg-ice' : 'bg-paddle') : 'bg-stand',
                     )}
                   >
                     {player ? (
@@ -671,7 +671,7 @@ function FootballSheet({
                       slotsNext[slot.key] = id;
                       onChange({ slots: slotsNext });
                     }}
-                    className="w-full max-w-full truncate rounded-full bg-void/85 px-2 py-1 text-center text-[0.7rem] font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] focus-visible:outline-2 focus-visible:outline-gold disabled:appearance-none disabled:opacity-100 sm:text-small"
+                    className="w-full max-w-full truncate rounded-full bg-void/85 px-2 py-1 text-center text-[0.7rem] font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] focus-visible:outline-2 focus-visible:outline-paddle disabled:appearance-none disabled:opacity-100 sm:text-small"
                   >
                     <option value="">{slot.label}</option>
                     {outfield.map((p) => (
@@ -712,7 +712,7 @@ function FootballSheet({
                   value={sheet.headCoachId ?? ''}
                   disabled={!editable}
                   onChange={(event) => onChange({ headCoachId: event.target.value || null })}
-                  className="h-11 rounded-control bg-pit px-3 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] focus-visible:outline-2 focus-visible:outline-gold"
+                  className="h-11 rounded-control bg-pit px-3 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] focus-visible:outline-2 focus-visible:outline-paddle"
                 >
                   <option value="">No head coach</option>
                   {coaches.map((p) => (

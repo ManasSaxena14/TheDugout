@@ -25,7 +25,7 @@ export function SystemStatus() {
           aria-hidden
           className={cn(
             'size-2.5 rounded-full',
-            state.kind === 'loading' ? 'bg-fog' : healthy ? 'bg-gold' : 'bg-leather',
+            state.kind === 'loading' ? 'bg-fog' : healthy ? 'bg-paddle' : 'bg-leather',
           )}
         />
         {summarize(state)}
@@ -45,7 +45,7 @@ export function SystemStatus() {
                   <span
                     className={cn(
                       'font-mono text-small tabular',
-                      status === 'up' ? 'text-gold' : 'text-flare',
+                      status === 'up' ? 'text-paddle' : 'text-flare',
                     )}
                   >
                     {status === 'up' ? `Up · ${latencyMs} ms` : 'Down'}

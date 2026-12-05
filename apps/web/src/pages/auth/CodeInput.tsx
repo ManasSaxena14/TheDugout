@@ -49,8 +49,8 @@ export function CodeInput({
               }
             }}
             className={cn(
-              'shout h-16 w-full rounded-control bg-pit text-center text-h2 text-gold tabular',
-              'shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] focus-visible:shadow-[inset_0_0_0_2px_var(--color-gold)] focus-visible:outline-none',
+              'shout h-16 w-full rounded-control bg-pit text-center text-h2 text-paddle tabular',
+              'shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] focus-visible:shadow-[inset_0_0_0_2px_var(--color-paddle)] focus-visible:outline-none',
               error && 'shadow-[inset_0_0_0_2px_var(--color-flare)]',
             )}
           />

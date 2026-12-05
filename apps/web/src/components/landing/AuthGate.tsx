@@ -64,13 +64,13 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
         <div className="flex flex-col gap-3">
           <Link
             to={withNext('/sign-up', target?.next ?? '/')}
-            className="sheen shout flex h-14 items-center justify-between rounded-control bg-gold px-5 text-body text-gold-ink shadow-[0_5px_0_var(--color-gold-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:translate-y-[4px] active:shadow-[0_1px_0_var(--color-gold-deep)]"
+            className="sheen shout flex h-14 items-center justify-between rounded-control bg-paddle px-5 text-body text-paddle-ink shadow-[0_5px_0_var(--color-paddle-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[4px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
           >
             Create an account <ArrowRight aria-hidden className="size-5" />
           </Link>
           <Link
             to={withNext('/sign-in', target?.next ?? '/')}
-            className="flex h-14 items-center justify-between rounded-control px-5 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-colors duration-150 hover:bg-stand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold"
+            className="flex h-14 items-center justify-between rounded-control px-5 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-colors duration-150 hover:bg-stand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle"
           >
             I have an account, sign in <ArrowRight aria-hidden className="size-5" />
           </Link>

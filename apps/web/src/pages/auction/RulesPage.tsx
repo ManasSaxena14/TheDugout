@@ -407,7 +407,7 @@ export function RulesPage() {
       </fieldset>
 
       <aside className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
-        <div className="rounded-card bg-gold p-6 text-gold-ink">
+        <div className="rounded-card bg-paddle p-6 text-paddle-ink">
           <p className="tag">How bidding climbs</p>
           {preview ? (
             <>
@@ -418,7 +418,7 @@ export function RulesPage() {
                 {preview.big.map(([from, to]) => (
                   <li
                     key={from}
-                    className="flex justify-between gap-4 border-t border-gold-ink/15 pt-1.5 tabular"
+                    className="flex justify-between gap-4 border-t border-paddle-ink/15 pt-1.5 tabular"
                   >
                     <span>After {money(from!)}</span>
                     <span>next {money(to!)}</span>

@@ -71,7 +71,7 @@ export function JoinRoomPage() {
             ? room.error.message
             : 'Could not open this room. Check your connection and try again.'}
         </Notice>
-        <Link to="/" className="mt-6 block text-small text-gold underline-offset-4 hover:underline">
+        <Link to="/" className="mt-6 block text-small text-paddle underline-offset-4 hover:underline">
           Go to HammerXI
         </Link>
       </AuthLayout>
@@ -134,11 +134,11 @@ export function JoinRoomPage() {
                     className={cn(
                       'relative flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-card px-2 py-3 text-center',
                       'transition-[box-shadow,background-color,transform] duration-150 ease-snap',
-                      'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold',
+                      'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-paddle',
                       taken
                         ? 'cursor-not-allowed opacity-45 shadow-[inset_0_0_0_1px_var(--color-rail)]'
                         : selected
-                          ? 'cursor-pointer bg-gold/10 shadow-[inset_0_0_0_2px_var(--color-gold)] active:scale-[0.97]'
+                          ? 'cursor-pointer bg-paddle/10 shadow-[inset_0_0_0_2px_var(--color-paddle)] active:scale-[0.97]'
                           : 'cursor-pointer bg-deck shadow-[inset_0_0_0_1px_var(--color-rail)] hover:bg-stand active:scale-[0.97]',
                     )}
                   >
@@ -157,7 +157,7 @@ export function JoinRoomPage() {
                       {team.owner ? team.owner : 'Open'}
                     </span>
                     {selected && (
-                      <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-gold text-gold-ink">
+                      <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-paddle text-paddle-ink">
                         <Check className="size-3.5" aria-hidden />
                       </span>
                     )}
@@ -188,7 +188,7 @@ export function JoinRoomPage() {
               No account needed: you join as a guest for the day.{' '}
               <Link
                 to={`/sign-in?next=${encodeURIComponent(`/join/${code}`)}`}
-                className="text-gold underline-offset-4 hover:underline"
+                className="text-paddle underline-offset-4 hover:underline"
               >
                 Sign in instead
               </Link>

@@ -7,11 +7,11 @@ import { cn } from '../../lib/cn';
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={cn('size-[1.5em] shrink-0', className)}>
-      <rect width="64" height="64" rx="16" fill="var(--color-gold)" />
+      <rect width="64" height="64" rx="16" fill="var(--color-paddle)" />
       <g className="origin-[32px_56px] rotate-[14deg] transition-transform duration-200 ease-spring group-hover/logo:rotate-[4deg] motion-reduce:transition-none">
-        <rect x="29" y="38" width="6" height="20" rx="3" fill="var(--color-gold-ink)" />
-        <circle cx="32" cy="25" r="17" fill="var(--color-gold-ink)" />
-        <g fill="none" stroke="var(--color-gold)" strokeWidth="4.4">
+        <rect x="29" y="38" width="6" height="20" rx="3" fill="var(--color-paddle-ink)" />
+        <circle cx="32" cy="25" r="17" fill="var(--color-paddle-ink)" />
+        <g fill="none" stroke="var(--color-paddle)" strokeWidth="4.4">
           <path d="M22.5 18.5l11 13M33.5 18.5l-11 13" />
           <path d="M40 18.5v13" />
         </g>
@@ -31,7 +31,7 @@ export function Wordmark({ className }: { className?: string }) {
     >
       <LogoMark />
       <span>
-        Hammer<span className="text-gold">XI</span>
+        Hammer<span className="text-paddle">XI</span>
       </span>
     </span>
   );

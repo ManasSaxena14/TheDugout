@@ -81,10 +81,10 @@ const connectionNotice: Partial<Record<Connection, string>> = {
 
 function statusOf(snapshot: LiveSnapshot | null): [string, string] {
   if (!snapshot) return ['Not started', 'bg-stand text-mist'];
-  if (snapshot.phase === 'bidding') return ['Live', 'bg-gold text-gold-ink'];
+  if (snapshot.phase === 'bidding') return ['Live', 'bg-ice text-ice-ink'];
   if (snapshot.phase === 'paused') return ['Paused', 'bg-chalk text-void'];
   if (snapshot.phase === 'ended') return ['Finished', 'bg-stand text-mist'];
-  return ['Between lots', 'bg-coral text-coral-ink'];
+  return ['Between lots', 'bg-ice text-ice-ink'];
 }
 
 // The room keeps a little memory of its own: which teams take part, what each lot has drawn and
@@ -408,8 +408,8 @@ export function RoomPage() {
               disabled={!canBid}
               className={cn(
                 'sheen shout relative flex min-h-28 w-full flex-col items-center justify-center gap-1 rounded-sheet px-5 py-4 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-[transform,box-shadow,background-color,opacity] duration-150 ease-snap sm:min-h-32',
-                'bg-gold text-gold-ink shadow-[0_10px_0_var(--color-gold-deep),0_30px_60px_-20px_rgb(242_179_61/0.45)] enabled:hover:bg-gold-bright enabled:active:translate-y-[9px] enabled:active:shadow-[0_1px_0_var(--color-gold-deep)]',
-                'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold',
+                'bg-paddle text-paddle-ink shadow-[0_10px_0_var(--color-paddle-deep),0_30px_60px_-20px_rgb(255_61_90/0.45)] enabled:hover:bg-paddle-bright enabled:active:translate-y-[9px] enabled:active:shadow-[0_1px_0_var(--color-paddle-deep)]',
+                'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paddle',
                 'disabled:cursor-not-allowed disabled:bg-stand disabled:text-smoke disabled:shadow-none',
               )}
             >
@@ -495,7 +495,7 @@ export function RoomPage() {
           <Link
             to={`/orgs/${orgId}/auctions/${auctionId}`}
             aria-label="Back to setup"
-            className="flex size-10 shrink-0 items-center justify-center rounded-control text-haze shadow-[inset_0_0_0_1px_var(--color-rail)] transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold"
+            className="flex size-10 shrink-0 items-center justify-center rounded-control text-haze shadow-[inset_0_0_0_1px_var(--color-rail)] transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
           >
             <ArrowLeft className="size-4" aria-hidden />
           </Link>
@@ -644,7 +644,7 @@ export function RoomPage() {
                     {myTeam && myTeam.squadSize > 0 && (
                       <Link
                         to={`/orgs/${orgId}/auctions/${auctionId}/teams/${myTeam.id}`}
-                        className="inline-flex h-12 items-center gap-2 rounded-control bg-gold px-5 text-body font-semibold text-gold-ink transition-[transform,background-color] duration-150 hover:bg-gold-bright active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                        className="inline-flex h-12 items-center gap-2 rounded-control bg-paddle px-5 text-body font-semibold text-paddle-ink transition-[transform,background-color] duration-150 hover:bg-paddle-bright active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
                       >
                         <Shirt className="size-5" aria-hidden />
                         Pick your {sideNames[auction.sport]} and captain
@@ -652,7 +652,7 @@ export function RoomPage() {
                     )}
                     <Link
                       to={`/orgs/${orgId}/auctions/${auctionId}/lineups`}
-                      className="inline-flex h-12 items-center gap-2 rounded-control px-5 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-colors hover:bg-stand focus-visible:outline-2 focus-visible:outline-gold"
+                      className="inline-flex h-12 items-center gap-2 rounded-control px-5 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-colors hover:bg-stand focus-visible:outline-2 focus-visible:outline-paddle"
                     >
                       <Users className="size-5" aria-hidden />
                       Every team&apos;s line-up
@@ -748,7 +748,7 @@ export function RoomPage() {
 }
 
 const barLink =
-  'inline-flex h-10 items-center gap-2 rounded-control px-3 text-small font-semibold text-haze shadow-[inset_0_0_0_1px_var(--color-rail)] transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold';
+  'inline-flex h-10 items-center gap-2 rounded-control px-3 text-small font-semibold text-haze shadow-[inset_0_0_0_1px_var(--color-rail)] transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle';
 
 function ToggleButton({
   on,
@@ -770,7 +770,7 @@ function ToggleButton({
       aria-pressed={on}
       className={cn(
         barLink,
-        on && 'bg-gold/10 text-gold shadow-[inset_0_0_0_1px_var(--color-gold)] hover:text-gold',
+        on && 'bg-paddle/10 text-paddle shadow-[inset_0_0_0_1px_var(--color-paddle)] hover:text-paddle',
       )}
     >
       {on ? <On className="size-4" aria-hidden /> : <Off className="size-4" aria-hidden />}
@@ -804,8 +804,8 @@ function PriceDesk({
       {sealed ? (
         <div className="min-w-0">
           <p className="tag text-haze">Sealed bids</p>
-          <p className="shout mt-1 flex items-center gap-4 text-[clamp(2.75rem,7vw,5rem)] leading-none text-gold tabular">
-            <Lock className="size-[0.7em] text-gold/60" aria-hidden />
+          <p className="shout mt-1 flex items-center gap-4 text-[clamp(2.75rem,7vw,5rem)] leading-none text-ice tabular">
+            <Lock className="size-[0.7em] text-ice/60" aria-hidden />
             <span key={lot.sealedCount} className="animate-[pop_300ms_var(--ease-spring)]">
               {lot.sealedCount ?? 0}
             </span>
@@ -821,7 +821,7 @@ function PriceDesk({
             <p className="tag text-haze">{leader ? 'Highest bid' : 'Opening at'}</p>
             <RollingPrice
               value={lot.price}
-              className="shout mt-1 text-[clamp(2.5rem,6vw,4.5rem)] leading-none text-gold tabular"
+              className="shout mt-1 text-[clamp(2.5rem,6vw,4.5rem)] leading-none text-ice tabular"
             />
           </div>
           <div className="flex min-h-11 items-center gap-3">
@@ -901,7 +901,7 @@ function AuctioneerControls({
         </Button>
         <Button
           size="sm"
-          variant="coral"
+          variant="ice"
           disabled={!lot?.leaderId}
           loading={busy === 'sold'}
           onClick={() => void onCommand('sold')}
@@ -976,7 +976,7 @@ function NotStarted({
   const owned = inPlay.filter((team) => team.owner).length;
   return (
     <div className="flex flex-col items-start gap-5 rounded-sheet bg-deck p-6 shadow-[inset_0_0_0_1px_var(--color-rail-strong)] sm:p-8">
-      <span className="flex size-14 items-center justify-center rounded-full bg-gold text-gold-ink">
+      <span className="flex size-14 items-center justify-center rounded-full bg-ice text-ice-ink">
         <Gavel className="size-7" aria-hidden />
       </span>
       <h2 className="shout text-h2">

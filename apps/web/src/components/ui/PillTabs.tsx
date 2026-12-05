@@ -8,7 +8,7 @@ export interface PillTab {
   end?: boolean;
 }
 
-// Route tabs with a gold pill that slides to the active tab instead of jumping
+// Route tabs with a paddle pill that slides to the active tab instead of jumping
 export function PillTabs({ label, tabs }: { label: string; tabs: PillTab[] }) {
   const nav = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
@@ -42,7 +42,7 @@ export function PillTabs({ label, tabs }: { label: string; tabs: PillTab[] }) {
         <span
           aria-hidden
           className={cn(
-            'absolute top-1.5 bottom-1.5 left-0 rounded-full bg-gold shadow-[0_0_24px_rgb(212_255_58/0.35)]',
+            'absolute top-1.5 bottom-1.5 left-0 rounded-full bg-paddle shadow-[0_0_24px_rgb(255_61_90/0.35)]',
             pill.ready &&
               'transition-[transform,width] duration-[420ms] ease-[cubic-bezier(0.34,1.3,0.64,1)]',
           )}
@@ -57,7 +57,7 @@ export function PillTabs({ label, tabs }: { label: string; tabs: PillTab[] }) {
           className={({ isActive }) =>
             cn(
               'relative z-10 rounded-full px-5 py-2.5 text-small font-bold whitespace-nowrap transition-colors duration-200 ease-snap',
-              isActive ? 'text-gold-ink' : 'text-mist hover:text-chalk',
+              isActive ? 'text-paddle-ink' : 'text-mist hover:text-chalk',
             )
           }
         >

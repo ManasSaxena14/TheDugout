@@ -8,7 +8,7 @@ import { SportField } from '../ui/SportField';
 
 // A ready-made auction on the home page: its teams, its size and one click to start it
 export function FeaturedCard({ preset }: { preset: AuctionPreset }) {
-  const accent = preset.featured?.accent ?? '#f2b33d';
+  const accent = preset.featured?.accent ?? '#ecd5a8';
   return (
     <Tilt max={5} className="h-full">
       <Link

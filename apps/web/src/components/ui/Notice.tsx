@@ -5,11 +5,11 @@ type Tone = 'info' | 'success' | 'danger';
 
 const tones: Record<Tone, string> = {
   info: 'shadow-[inset_0_0_0_1px_var(--color-rail-strong)] text-mist',
-  success: 'shadow-[inset_0_0_0_1px_rgb(242_179_61/0.45)] text-chalk',
-  danger: 'shadow-[inset_0_0_0_1px_rgb(255_90_78/0.5)] text-chalk',
+  success: 'shadow-[inset_0_0_0_1px_rgb(236_213_168/0.45)] text-chalk',
+  danger: 'shadow-[inset_0_0_0_1px_rgb(255_160_64/0.5)] text-chalk',
 };
 
-const markers: Record<Tone, string> = { info: 'bg-mist', success: 'bg-gold', danger: 'bg-flare' };
+const markers: Record<Tone, string> = { info: 'bg-mist', success: 'bg-ice', danger: 'bg-flare' };
 
 export function Notice({
   tone = 'info',

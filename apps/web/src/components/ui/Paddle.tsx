@@ -1,16 +1,16 @@
 import { type Role, roleLabels } from '@hammerxi/shared/roles';
 import { cn } from '../../lib/cn';
 
-// Each role is a sticker: owners shout in gold, organisers in coral, the rest stay quieter
+// Each role is a sticker: owners shout in paddle, organisers in ice, the rest stay quieter
 const tone: Record<Role, string> = {
-  owner: 'bg-gold text-gold-ink',
-  organiser: 'bg-coral text-coral-ink',
+  owner: 'bg-paddle text-paddle-ink',
+  organiser: 'bg-ice text-ice-ink',
   auctioneer: 'bg-chalk text-void',
   team_owner: 'bg-tier text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)]',
   viewer: 'text-mist shadow-[inset_0_0_0_1px_var(--color-rail-strong)]',
 };
 
-// `inverse` is for stickers that sit on a gold or coral surface, where the role colours would vanish
+// `inverse` is for stickers that sit on a paddle or ice surface, where the role colours would vanish
 export function Paddle({
   role,
   inverse = false,

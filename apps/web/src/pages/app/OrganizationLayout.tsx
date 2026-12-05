@@ -30,7 +30,7 @@ export function OrganizationLayout() {
             ? 'This organisation does not exist, or you are not a member of it.'
             : 'Could not load this organisation.'}
         </Notice>
-        <Link to="/" className="text-small text-gold underline-offset-4 hover:underline">
+        <Link to="/" className="text-small text-paddle underline-offset-4 hover:underline">
           Back to your organisations
         </Link>
       </div>
@@ -49,7 +49,7 @@ export function OrganizationLayout() {
     <div>
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <p className="tag truncate text-coral">League · {org.slug}</p>
+          <p className="tag truncate text-ice">League · {org.slug}</p>
           <h1
             lang="en"
             className="shout mt-3 text-[clamp(1.75rem,7vw,4.25rem)] leading-[0.92] break-words hyphens-auto"
@@ -59,7 +59,7 @@ export function OrganizationLayout() {
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <span className="glass flex h-11 items-center gap-2 rounded-full px-4 text-small font-semibold">
-            <span className="shout text-gold tabular">{org.memberCount}</span>
+            <span className="shout text-paddle tabular">{org.memberCount}</span>
             {org.memberCount === 1 ? 'member' : 'members'}
           </span>
           <Paddle role={org.role} className="h-11 px-4" />

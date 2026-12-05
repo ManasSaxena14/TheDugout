@@ -154,9 +154,9 @@ export function PlayerListSheet({
                 aria-checked={filter === option.id}
                 onClick={() => setFilter(option.id)}
                 className={cn(
-                  'min-h-10 rounded-full px-3.5 text-small font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-gold',
+                  'min-h-10 rounded-full px-3.5 text-small font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-paddle',
                   filter === option.id
-                    ? 'bg-gold text-gold-ink'
+                    ? 'bg-paddle text-paddle-ink'
                     : 'text-haze shadow-[inset_0_0_0_1px_var(--color-rail)] hover:text-chalk',
                 )}
               >
@@ -172,7 +172,7 @@ export function PlayerListSheet({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Find a player"
-              className="h-10 w-full rounded-control bg-stand pr-3 pl-9 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail)] placeholder:text-haze focus-visible:outline-2 focus-visible:outline-gold sm:w-56"
+              className="h-10 w-full rounded-control bg-stand pr-3 pl-9 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail)] placeholder:text-haze focus-visible:outline-2 focus-visible:outline-paddle sm:w-56"
             />
           </label>
         </div>
@@ -182,7 +182,7 @@ export function PlayerListSheet({
             <Spinner />
           </div>
         ) : pool.isError ? (
-          <p className="py-6 text-body text-coral">
+          <p className="py-6 text-body text-ice">
             The list could not be loaded. Close and try again.
           </p>
         ) : groups.length === 0 ? (
@@ -192,7 +192,7 @@ export function PlayerListSheet({
             {groups.map((group, index) => (
               <section key={`${group.name}-${index}`} aria-label={group.name}>
                 <h3 className="tag sticky -top-6 z-10 flex items-baseline justify-between bg-deck py-2 text-haze sm:-top-8">
-                  <span className={group.name.startsWith('Marquee') ? 'text-gold' : undefined}>
+                  <span className={group.name.startsWith('Marquee') ? 'text-paddle' : undefined}>
                     {group.name}
                   </span>
                   <span className="tabular">{group.players.length}</span>
@@ -207,7 +207,7 @@ export function PlayerListSheet({
                         key={player.id}
                         className={cn(
                           'flex items-center gap-3 rounded-card bg-stand/60 px-3 py-2 shadow-[inset_0_0_0_1px_var(--color-rail)]',
-                          live && 'shadow-[inset_0_0_0_1px_var(--color-coral)]',
+                          live && 'shadow-[inset_0_0_0_1px_var(--color-ice)]',
                           player.status === 'unsold' && 'opacity-70',
                         )}
                       >
@@ -232,11 +232,11 @@ export function PlayerListSheet({
                         <RatingBadge rating={player.rating} className="max-sm:hidden" />
                         <div className="flex w-28 shrink-0 items-center justify-end gap-2 text-right sm:w-36">
                           {live ? (
-                            <span className="tag font-bold text-coral">On the block</span>
+                            <span className="tag font-bold text-ice">On the block</span>
                           ) : player.status === 'sold' ? (
                             <>
                               {buyer && <Crest franchise={buyer} className="size-6 shrink-0" />}
-                              <span className="text-small font-semibold text-gold tabular">
+                              <span className="text-small font-semibold text-paddle tabular">
                                 {sale ? money(sale.price) : 'Sold'}
                               </span>
                             </>

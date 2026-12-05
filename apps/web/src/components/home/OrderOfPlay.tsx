@@ -72,7 +72,7 @@ export function OrderOfPlay({
                 className={cn(
                   'flex w-[15.5rem] shrink-0 items-center gap-3 rounded-card p-3 transition-[background-color,box-shadow] duration-300 sm:w-[17rem]',
                   live
-                    ? 'bg-gold/10 shadow-[inset_0_0_0_2px_var(--color-gold)]'
+                    ? 'bg-paddle/10 shadow-[inset_0_0_0_2px_var(--color-paddle)]'
                     : 'bg-deck shadow-[inset_0_0_0_1px_var(--color-rail)]',
                 )}
               >
@@ -96,10 +96,10 @@ export function OrderOfPlay({
                       <span className="truncate">{sale.team.code}</span>
                     </p>
                   ) : live ? (
-                    <p className="flex items-center gap-1.5 text-small text-gold">
+                    <p className="flex items-center gap-1.5 text-small text-paddle">
                       <span aria-hidden className="relative flex size-1.5">
-                        <span className="absolute inset-0 rounded-full bg-gold motion-safe:animate-ping" />
-                        <span className="relative size-1.5 rounded-full bg-gold" />
+                        <span className="absolute inset-0 rounded-full bg-paddle motion-safe:animate-ping" />
+                        <span className="relative size-1.5 rounded-full bg-paddle" />
                       </span>
                       On the block
                     </p>

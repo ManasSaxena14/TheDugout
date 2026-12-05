@@ -28,8 +28,8 @@ const initials = (name: string) =>
 const navItem = ({ isActive }: { isActive: boolean }) =>
   cn(
     'relative inline-flex h-10 items-center gap-1.5 rounded-control px-3 text-small font-semibold transition-colors duration-150',
-    'hover:bg-stand hover:text-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold data-[state=open]:bg-stand data-[state=open]:text-chalk',
-    'after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-gold after:opacity-0 after:transition-opacity',
+    'hover:bg-stand hover:text-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle data-[state=open]:bg-stand data-[state=open]:text-chalk',
+    'after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-paddle after:opacity-0 after:transition-opacity',
     isActive ? 'text-chalk after:opacity-100' : 'text-mist',
   );
 
@@ -52,7 +52,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
     <div className="min-h-dvh">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:font-bold focus:text-gold-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-paddle focus:px-4 focus:py-2 focus:font-bold focus:text-paddle-ink"
       >
         Skip to content
       </a>
@@ -61,7 +61,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
         <div className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 sm:gap-6 sm:px-8 lg:px-12">
           <Link
             to="/"
-            className="rounded-control text-body focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:text-lead"
+            className="rounded-control text-body focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paddle sm:text-lead"
             aria-label="HammerXI home"
           >
             <Wordmark />
@@ -103,7 +103,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
             <Link
               to="/auctions/new"
               aria-label="Create auction"
-              className="inline-flex h-11 items-center gap-2 rounded-control bg-gold px-3 text-small font-bold text-gold-ink transition-[transform,background-color] duration-150 ease-snap hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.97] sm:px-4"
+              className="inline-flex h-11 items-center gap-2 rounded-control bg-paddle px-3 text-small font-bold text-paddle-ink transition-[transform,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle active:scale-[0.97] sm:px-4"
             >
               <Plus aria-hidden className="size-4" />
               <span aria-hidden className="max-sm:hidden">
@@ -113,7 +113,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
             {!user.emailVerified && !user.guest && (
               <Link
                 to={`/verify-email?email=${encodeURIComponent(user.email)}&optional=1`}
-                className="tag hidden h-9 items-center gap-1.5 rounded-full bg-coral px-3 font-bold text-coral-ink sm:inline-flex"
+                className="tag hidden h-9 items-center gap-1.5 rounded-full bg-ice px-3 font-bold text-ice-ink sm:inline-flex"
               >
                 <MailWarning aria-hidden className="size-3.5" /> Verify email
               </Link>
@@ -121,7 +121,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
             <Menu>
               <MenuTrigger
                 aria-label={`Account menu for ${user.displayName}`}
-                className="flex size-11 items-center justify-center rounded-full bg-stand text-small font-bold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,transform] duration-150 ease-snap hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-95"
+                className="flex size-11 items-center justify-center rounded-full bg-stand text-small font-bold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,transform] duration-150 ease-snap hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle active:scale-95"
               >
                 {initials(user.displayName)}
               </MenuTrigger>

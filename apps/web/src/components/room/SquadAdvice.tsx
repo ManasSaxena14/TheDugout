@@ -55,8 +55,8 @@ export function SquadAdvice({
       className="flex flex-col gap-3 rounded-control bg-pit/60 p-3 shadow-[inset_0_0_0_1px_var(--color-rail)] motion-safe:animate-[rise_220ms_var(--ease-snap)]"
     >
       <p className="flex items-center gap-2">
-        <Lightbulb className="size-4 text-gold" aria-hidden />
-        <span className="tag font-bold text-gold">Squad advice</span>
+        <Lightbulb className="size-4 text-paddle" aria-hidden />
+        <span className="tag font-bold text-paddle">Squad advice</span>
       </p>
       {places > 0 && (
         <p className="text-small text-mist tabular">
@@ -69,7 +69,7 @@ export function SquadAdvice({
         <ul className="flex flex-col gap-2">
           {needs.map((item) => (
             <li key={item.text} className="flex gap-2 text-small text-chalk">
-              <CircleAlert className="mt-0.5 size-4 shrink-0 text-coral" aria-hidden />
+              <CircleAlert className="mt-0.5 size-4 shrink-0 text-ice" aria-hidden />
               <span>{item.text}</span>
             </li>
           ))}
@@ -79,7 +79,7 @@ export function SquadAdvice({
         <ul className="flex flex-col gap-1.5 border-t border-rail pt-2.5">
           {covered.map((item) => (
             <li key={item.text} className="flex gap-2 text-small text-haze">
-              <Check className="mt-0.5 size-4 shrink-0 text-gold/70" aria-hidden />
+              <Check className="mt-0.5 size-4 shrink-0 text-paddle/70" aria-hidden />
               <span>{item.text}</span>
             </li>
           ))}

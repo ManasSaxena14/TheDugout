@@ -61,7 +61,7 @@ export function ProjectorPage() {
       <div
         className="relative flex min-h-dvh flex-col overflow-hidden bg-void px-[4vw] py-[3vh] text-chalk"
         style={{
-          backgroundImage: `radial-gradient(70% 90% at 85% 0%, ${leader?.primaryColor ?? '#f2b33d'}22, transparent 60%)`,
+          backgroundImage: `radial-gradient(70% 90% at 85% 0%, ${leader?.primaryColor ?? '#ecd5a8'}22, transparent 60%)`,
         }}
       >
         <header className="flex items-center justify-between gap-6">
@@ -80,7 +80,7 @@ export function ProjectorPage() {
             <span
               className={cn(
                 'tag rounded-full px-4 py-2 text-[0.9vw]',
-                room.connection === 'live' ? 'bg-gold text-gold-ink' : 'bg-flare-deep text-flare',
+                room.connection === 'live' ? 'bg-paddle text-paddle-ink' : 'bg-flare-deep text-flare',
               )}
             >
               {room.connection === 'live'
@@ -95,7 +95,7 @@ export function ProjectorPage() {
             <button
               type="button"
               onClick={() => void document.documentElement.requestFullscreen?.()}
-              className="rounded-control p-2 text-haze transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold"
+              className="rounded-control p-2 text-haze transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
               aria-label="Full screen"
             >
               <Maximize2 className="size-5" aria-hidden />
@@ -117,7 +117,7 @@ export function ProjectorPage() {
                   className="size-[22vw] max-h-[52vh] max-w-[52vh] shrink-0 rounded-[2vw] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)]"
                 />
                 <div className="min-w-0">
-                  <p className="tag text-[1vw] text-coral">
+                  <p className="tag text-[1vw] text-ice">
                     Lot {lot.lot}
                     {lot.setName ? ` · ${lot.setName}` : ''}
                   </p>
@@ -149,8 +149,8 @@ export function ProjectorPage() {
                 {sealed ? (
                   <div>
                     <p className="tag text-[1vw] text-haze">Sealed bids</p>
-                    <p className="shout mt-[1vh] flex items-center justify-end gap-[1.5vw] text-[9vw] leading-none text-gold tabular">
-                      <Lock className="size-[5vw] text-gold/50" aria-hidden />
+                    <p className="shout mt-[1vh] flex items-center justify-end gap-[1.5vw] text-[9vw] leading-none text-paddle tabular">
+                      <Lock className="size-[5vw] text-paddle/50" aria-hidden />
                       <span
                         key={lot.sealedCount}
                         className="animate-[pop_300ms_var(--ease-spring)]"
@@ -167,7 +167,7 @@ export function ProjectorPage() {
                     </p>
                     <RollingPrice
                       value={lot.price}
-                      className="shout mt-[1vh] block text-[9vw] leading-none text-gold tabular"
+                      className="shout mt-[1vh] block text-[9vw] leading-none text-paddle tabular"
                     />
                     <div className="mt-[2vh] flex h-[5vw] items-center justify-end gap-[1vw]">
                       {leader ? (
@@ -189,7 +189,7 @@ export function ProjectorPage() {
             </>
           ) : (
             <section className="col-span-2 flex flex-col items-center justify-center gap-[3vh] text-center">
-              <p className="tag text-[1.1vw] text-coral">
+              <p className="tag text-[1.1vw] text-ice">
                 {snapshot.phase === 'ended' ? 'Auction complete' : 'Between lots'}
               </p>
               <h1 className="shout text-[5vw] leading-[0.95]">
@@ -202,7 +202,7 @@ export function ProjectorPage() {
                     : 'Next player coming up'}
               </h1>
               {last?.type === 'sold' && last.price != null && snapshot.phase !== 'ended' && (
-                <p className="shout text-[3vw] text-gold tabular">{money(last.price)}</p>
+                <p className="shout text-[3vw] text-paddle tabular">{money(last.price)}</p>
               )}
             </section>
           )}
@@ -221,13 +221,13 @@ export function ProjectorPage() {
                   className={cn(
                     'flex min-w-0 flex-col items-center gap-[0.8vh] rounded-[1vw] bg-deck px-2 py-[1.4vh] transition-[box-shadow,transform] duration-300 ease-snap',
                     leading
-                      ? '-translate-y-[0.6vh] shadow-[inset_0_0_0_2px_var(--color-gold)]'
+                      ? '-translate-y-[0.6vh] shadow-[inset_0_0_0_2px_var(--color-paddle)]'
                       : 'shadow-[inset_0_0_0_1px_var(--color-rail)]',
                   )}
                 >
                   <Crest franchise={team} className="size-[2.6vw]" />
                   <span className="shout text-[0.9vw]">{team.code}</span>
-                  <span className="text-[0.95vw] font-semibold text-gold tabular">
+                  <span className="text-[0.95vw] font-semibold text-paddle tabular">
                     {money(live?.purse ?? 0)}
                   </span>
                   <span className="text-[0.75vw] text-haze tabular">

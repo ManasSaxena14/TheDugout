@@ -39,7 +39,7 @@ const control = (error?: string) =>
     'h-13 w-full rounded-control bg-pit px-4 text-lead text-chalk placeholder:text-smoke',
     'shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] transition-shadow duration-150',
     'hover:shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.28)]',
-    'focus-visible:shadow-[inset_0_0_0_2px_var(--color-gold),0_0_0_4px_rgb(212_255_58/0.14)] focus-visible:outline-none',
+    'focus-visible:shadow-[inset_0_0_0_2px_var(--color-paddle),0_0_0_4px_rgb(255_61_90/0.14)] focus-visible:outline-none',
     'disabled:cursor-not-allowed disabled:text-haze',
     error && 'shadow-[inset_0_0_0_2px_var(--color-flare)]',
   );

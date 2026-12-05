@@ -27,7 +27,7 @@ export function RailHeading({
 }) {
   return (
     <div className="flex min-h-6 items-center gap-2.5">
-      {index && <span className="font-mono text-caption text-gold/70 tabular">{index}</span>}
+      {index && <span className="font-mono text-caption text-ice/70 tabular">{index}</span>}
       <h2 id={id} className="tag shrink-0 font-bold text-mist">
         {children}
       </h2>
@@ -89,7 +89,7 @@ export function BidTrail({
                   className={cn(
                     'flex items-center gap-3 rounded-card px-3 py-2',
                     i === 0
-                      ? 'bg-gold/10 shadow-[inset_0_0_0_1px_var(--color-gold)] motion-safe:animate-[rise_240ms_var(--ease-snap)]'
+                      ? 'bg-ice/10 shadow-[inset_0_0_0_1px_var(--color-ice)] motion-safe:animate-[rise_240ms_var(--ease-snap)]'
                       : 'bg-deck shadow-[inset_0_0_0_1px_var(--color-rail)]',
                   )}
                 >
@@ -103,7 +103,7 @@ export function BidTrail({
                   <span
                     className={cn(
                       'shout shrink-0 text-body tabular',
-                      i === 0 ? 'text-gold' : 'text-mist',
+                      i === 0 ? 'text-ice' : 'text-mist',
                     )}
                   >
                     {money(bid.price)}
@@ -136,7 +136,7 @@ export function UpNext({
           <button
             type="button"
             onClick={onShowAll}
-            className="tag -my-2 flex min-h-10 items-center rounded-control px-2 font-bold text-gold transition-colors hover:text-gold-bright focus-visible:outline-2 focus-visible:outline-gold"
+            className="tag -my-2 flex min-h-10 items-center rounded-control px-2 font-bold text-paddle transition-colors hover:text-paddle-bright focus-visible:outline-2 focus-visible:outline-paddle"
           >
             All players
           </button>
@@ -210,7 +210,7 @@ export function BetweenLots({
   if (snapshot.phase === 'ended') {
     return (
       <div className="flex flex-col items-start gap-4 rounded-sheet bg-deck p-8 shadow-[inset_0_0_0_1px_var(--color-rail-strong)]">
-        <span className="flex size-14 items-center justify-center rounded-full bg-gold text-gold-ink">
+        <span className="flex size-14 items-center justify-center rounded-full bg-flash text-flash-ink">
           <Trophy className="size-7" aria-hidden />
         </span>
         <h2 className="shout text-h2">That&apos;s a wrap</h2>
@@ -254,7 +254,7 @@ export function BetweenLots({
             className="size-20 rounded-card sm:size-24"
           />
           <div className="min-w-0">
-            <p className={cn('tag', last.type === 'sold' ? 'text-gold' : 'text-coral')}>
+            <p className={cn('tag', last.type === 'sold' ? 'text-flash' : 'text-haze')}>
               {last.type === 'sold' ? 'Sold' : 'Unsold'}
             </p>
             <h2 className="shout mt-1 text-[clamp(1.75rem,4vw,2.75rem)] leading-[0.95] text-balance">
@@ -271,7 +271,7 @@ export function BetweenLots({
         </div>
       ) : (
         <div>
-          <p className="tag text-coral">Floor is open</p>
+          <p className="tag text-ice">Floor is open</p>
           <h2 className="shout mt-1 text-h2">{snapshot.remainingLots} players in the pool</h2>
         </div>
       )}
@@ -289,7 +289,7 @@ export function BetweenLots({
             ) : (
               <>
                 Next player in
-                <span className="shout text-h3 text-gold tabular">{seconds}</span>
+                <span className="shout text-h3 text-ice tabular">{seconds}</span>
                 {seconds === 1 ? 'second' : 'seconds'}
               </>
             )}

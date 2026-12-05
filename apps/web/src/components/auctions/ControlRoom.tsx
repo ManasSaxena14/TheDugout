@@ -31,9 +31,9 @@ export function FranchisePicker({
               className={cn(
                 'group relative flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-card px-2 py-4 text-center',
                 'transition-[box-shadow,background-color,transform] duration-200 ease-snap active:scale-[0.97]',
-                'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-gold',
+                'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-paddle',
                 selected
-                  ? 'bg-gold/10 shadow-[inset_0_0_0_2px_var(--color-gold)]'
+                  ? 'bg-paddle/10 shadow-[inset_0_0_0_2px_var(--color-paddle)]'
                   : 'bg-deck shadow-[inset_0_0_0_1px_var(--color-rail)] hover:bg-stand hover:shadow-[inset_0_0_0_1px_var(--color-rail-strong)]',
               )}
             >
@@ -58,9 +58,9 @@ export function FranchisePicker({
           className={cn(
             'relative flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card px-3 py-4 text-center',
             'transition-[box-shadow,background-color] duration-200 ease-snap',
-            'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-gold',
+            'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-paddle',
             value === null
-              ? 'bg-gold/10 shadow-[inset_0_0_0_2px_var(--color-gold)]'
+              ? 'bg-paddle/10 shadow-[inset_0_0_0_2px_var(--color-paddle)]'
               : 'shadow-[inset_0_0_0_1px_var(--color-rail)] hover:bg-stand',
           )}
         >
@@ -102,9 +102,9 @@ export function FormatPicker({
               className={cn(
                 'spotlight relative flex cursor-pointer flex-col gap-3 rounded-card p-5',
                 'transition-[box-shadow,background-color,transform] duration-200 ease-snap active:scale-[0.98]',
-                'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-gold',
+                'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-paddle',
                 selected
-                  ? 'bg-gold/10 shadow-[inset_0_0_0_2px_var(--color-gold)]'
+                  ? 'bg-paddle/10 shadow-[inset_0_0_0_2px_var(--color-paddle)]'
                   : 'bg-deck shadow-[inset_0_0_0_1px_var(--color-rail)] hover:shadow-[inset_0_0_0_1px_var(--color-rail-strong)]',
               )}
             >
@@ -119,7 +119,7 @@ export function FormatPicker({
                 <span
                   className={cn(
                     'font-display text-[2.75rem] leading-none font-extrabold tabular transition-colors duration-200',
-                    selected ? 'text-gold' : 'text-chalk',
+                    selected ? 'text-paddle' : 'text-chalk',
                   )}
                 >
                   {mode.squadMax}
@@ -165,7 +165,7 @@ function SelectedMark({ on, className }: { on: boolean; className?: string }) {
       aria-hidden
       className={cn(
         'flex size-6 items-center justify-center rounded-full transition-[transform,opacity,background-color] duration-200 ease-spring',
-        on ? 'scale-100 bg-gold text-gold-ink opacity-100' : 'scale-50 bg-stand opacity-0',
+        on ? 'scale-100 bg-paddle text-paddle-ink opacity-100' : 'scale-50 bg-stand opacity-0',
         className,
       )}
     >
@@ -194,9 +194,9 @@ export function ClockChips({
               className={cn(
                 'flex h-11 cursor-pointer items-center justify-center rounded-control text-small font-semibold tabular',
                 'transition-[background-color,color,box-shadow,transform] duration-150 ease-snap active:scale-95',
-                'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold',
+                'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-paddle',
                 selected
-                  ? 'bg-gold text-gold-ink'
+                  ? 'bg-paddle text-paddle-ink'
                   : 'bg-stand text-mist shadow-[inset_0_0_0_1px_var(--color-rail)] hover:text-chalk',
               )}
             >
@@ -250,13 +250,13 @@ export function Switch({
           'relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ease-snap',
           // A wider hit area than the track, so the switch meets the 44px target
           'before:absolute before:-inset-2 before:content-[""]',
-          checked ? 'bg-gold' : 'bg-tier shadow-[inset_0_0_0_1px_var(--color-rail-strong)]',
+          checked ? 'bg-paddle' : 'bg-tier shadow-[inset_0_0_0_1px_var(--color-rail-strong)]',
         )}
       >
         <span
           className={cn(
             'absolute top-1 left-1 size-5 rounded-full transition-transform duration-200 ease-spring',
-            checked ? 'translate-x-5 bg-gold-ink' : 'translate-x-0 bg-mist',
+            checked ? 'translate-x-5 bg-paddle-ink' : 'translate-x-0 bg-mist',
           )}
         />
       </button>
@@ -320,7 +320,7 @@ export function OverseasStepper({
           className={cn(
             'h-11 rounded-control px-4 text-small font-semibold transition-[background-color,color,transform] duration-150 ease-snap active:scale-95',
             value === null
-              ? 'bg-gold text-gold-ink'
+              ? 'bg-paddle text-paddle-ink'
               : 'bg-stand text-mist shadow-[inset_0_0_0_1px_var(--color-rail)] hover:text-chalk',
           )}
         >

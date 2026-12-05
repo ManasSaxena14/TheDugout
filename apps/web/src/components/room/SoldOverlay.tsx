@@ -91,8 +91,8 @@ function Gavel({ className }: { className?: string }) {
       <rect x="54" y="40" width="4" height="74" rx="2" fill="#8a6440" />
       <rect x="26" y="14" width="66" height="34" rx="9" fill="#7a5532" />
       <rect x="26" y="14" width="66" height="12" rx="6" fill="#9c7148" />
-      <rect x="20" y="18" width="10" height="26" rx="4" fill="var(--color-gold)" />
-      <rect x="88" y="18" width="10" height="26" rx="4" fill="var(--color-gold)" />
+      <rect x="20" y="18" width="10" height="26" rx="4" fill="var(--color-flash)" />
+      <rect x="88" y="18" width="10" height="26" rx="4" fill="var(--color-flash)" />
     </svg>
   );
 }
@@ -169,7 +169,7 @@ export function SoldOverlay({
     done.current = onDone;
   });
   const sold = result.type === 'sold' && team;
-  const accent = sold ? team.primaryColor : '#566175';
+  const accent = sold ? team.primaryColor : '#625b63';
   const paid = result.price ?? 0;
 
   useEffect(() => {
@@ -199,7 +199,7 @@ export function SoldOverlay({
       const stop = canvas.current
         ? burst(
             canvas.current,
-            [team.primaryColor, team.secondaryColor, '#f2b33d', '#ffffff'],
+            [team.primaryColor, team.secondaryColor, '#4fe0a6', '#ffffff'],
             STRIKE * 1000,
           )
         : () => undefined;
@@ -460,7 +460,7 @@ export function SoldOverlay({
               />
               <span
                 data-stamp
-                className="shout relative inline-block rounded-2xl bg-gold px-7 py-2 text-[clamp(3.5rem,11vw,7.5rem)] leading-none text-gold-ink shadow-[0_24px_60px_-12px_rgb(0_0_0/0.85)]"
+                className="shout relative inline-block rounded-2xl bg-flash px-7 py-2 text-[clamp(3.5rem,11vw,7.5rem)] leading-none text-flash-ink shadow-[0_24px_60px_-12px_rgb(0_0_0/0.85)]"
               >
                 <Letters word="Sold" />
               </span>
@@ -474,7 +474,7 @@ export function SoldOverlay({
             </p>
             <p
               data-line
-              className="shout mt-2 text-[clamp(2.5rem,7vw,4.5rem)] leading-none text-gold tabular"
+              className="shout mt-2 text-[clamp(2.5rem,7vw,4.5rem)] leading-none text-flash tabular"
             >
               <span ref={price}>{money(paid)}</span>
             </p>

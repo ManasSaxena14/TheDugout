@@ -13,7 +13,7 @@ const SECONDS_PER_STORY = 7;
 interface Story {
   key: string;
   label: string;
-  tone: 'gold' | 'coral' | 'mist';
+  tone: 'flash' | 'ice' | 'mist';
   title: string;
   detail: string;
   player?: { name: string; imageUrl: string | null };
@@ -47,7 +47,7 @@ export function NewsTicker({
       list.push({
         key: `now-${lot.playerId}`,
         label: 'On the block',
-        tone: 'coral',
+        tone: 'ice',
         title: lot.name,
         detail: leader
           ? `${money(lot.price)} · ${leader.name} lead`
@@ -62,7 +62,7 @@ export function NewsTicker({
           ? {
               key: `result-${result.seq}`,
               label: 'Sold',
-              tone: 'gold',
+              tone: 'flash',
               title: result.name,
               detail: `${money(result.price ?? 0)} to ${buyer?.name ?? 'a team'}`,
               player: { name: result.name, imageUrl: result.imageUrl ?? null },
@@ -82,7 +82,7 @@ export function NewsTicker({
       list.push({
         key: `record-${record.id}`,
         label: 'Record buy',
-        tone: 'gold',
+        tone: 'flash',
         title: record.name,
         detail: `${money(record.price ?? 0)} · ${teamsById.get(record.franchiseId)?.name ?? ''}`,
         player: record,
@@ -106,7 +106,7 @@ export function NewsTicker({
       list.push({
         key: `unsold-${player.id}`,
         label: 'Big name unsold',
-        tone: 'coral',
+        tone: 'ice',
         title: player.name,
         detail: `rated ${player.rating}, and nobody bid`,
         player,
@@ -171,10 +171,10 @@ export function NewsTicker({
         <span
           className={cn(
             'tag font-bold',
-            story.tone === 'gold'
-              ? 'text-gold'
-              : story.tone === 'coral'
-                ? 'text-coral'
+            story.tone === 'flash'
+              ? 'text-flash'
+              : story.tone === 'ice'
+                ? 'text-ice'
                 : 'text-haze',
           )}
         >
@@ -191,8 +191,8 @@ export function NewsTicker({
       aria-label="Auction news"
       className="fixed inset-x-0 bottom-0 z-40 flex h-12 items-center border-t border-rail bg-pit/92 backdrop-blur-md"
     >
-      <span className="flex h-full shrink-0 items-center gap-2 bg-coral px-4 text-coral-ink">
-        <span aria-hidden className="size-2 rounded-full bg-coral-ink motion-safe:animate-pulse" />
+      <span className="flex h-full shrink-0 items-center gap-2 bg-ice px-4 text-ice-ink">
+        <span aria-hidden className="size-2 rounded-full bg-ice-ink motion-safe:animate-pulse" />
         <span className="tag font-bold">Live</span>
       </span>
       <div className="group relative h-full min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)] motion-reduce:overflow-x-auto">

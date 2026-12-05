@@ -1,41 +1,44 @@
 @import 'tailwindcss';
 
 /*
-  Gold Room: an auction house under floodlights.
-  Midnight-navy stands, auction gold for anything live or actionable, coral for identity and
-  highlights. Big uppercase display type, chunky press-down buttons, glass panels that tilt.
+  Evening sale: an auction house after the doors close.
+  Obsidian rooms with a plum undertone, ivory for text, crimson lacquer for anything you press or
+  bid, champagne for live prices and data, jade kept for a sale, amber for warnings.
 */
 @theme {
-  --font-display: 'Unbounded Variable', 'Arial Black', sans-serif;
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Variable', 'Arial Black', sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
 
-  /* Stands: one midnight-navy hue, a few points lighter per level */
-  --color-void: #080b12;
-  --color-deck: #0e131d;
-  --color-stand: #151b28;
-  --color-tier: #1e2534;
-  --color-pit: #05070c;
+  /* Rooms: one plum-black hue, a few points lighter per level */
+  --color-pit: #050407;
+  --color-void: #09070c;
+  --color-deck: #110e15;
+  --color-stand: #19151f;
+  --color-tier: #241e2b;
 
-  /* Text, primary to disabled */
-  --color-chalk: #f3f5f9;
-  --color-mist: #b3bccb;
-  --color-haze: #8792a6;
-  --color-smoke: #566175;
+  /* Ivory, primary to disabled */
+  --color-chalk: #f4efe6;
+  --color-mist: #c4bcb2;
+  --color-haze: #958d85;
+  --color-smoke: #625b63;
 
-  --color-rail: rgb(186 200 230 / 0.09);
-  --color-rail-strong: rgb(186 200 230 / 0.18);
+  --color-rail: rgb(244 236 224 / 0.08);
+  --color-rail-strong: rgb(244 236 224 / 0.16);
 
-  /* Auction gold: live, primary actions, focus. Coral: identity and highlights */
-  --color-gold: #f2b33d;
-  --color-gold-bright: #ffd27a;
-  --color-gold-deep: #a8791c;
-  --color-gold-ink: #1a1203;
-  --color-coral: #ff5c7a;
-  --color-coral-deep: #b3264a;
-  --color-coral-ink: #22030c;
-  --color-flare: #ff6b4a;
-  --color-flare-deep: #3d140c;
+  /* Crimson lacquer: bids, primary actions, focus. Champagne: live status, prices and data */
+  --color-paddle: #ff3d5a;
+  --color-paddle-bright: #ff6b81;
+  --color-paddle-deep: #9c1230;
+  --color-paddle-ink: #1a0308;
+  --color-ice: #ecd5a8;
+  --color-ice-deep: #a4824a;
+  --color-ice-ink: #1c1407;
+  /* Jade for a sale, a record, the top rating */
+  --color-flash: #4fe0a6;
+  --color-flash-ink: #03190f;
+  --color-flare: #ffa040;
+  --color-flare-deep: #3a1d06;
 
   --text-caption: 0.6875rem;
   --text-caption--line-height: 1rem;
@@ -57,9 +60,9 @@
   /* Pages run wide so a laptop or projector is filled, with room either side on very large screens */
   --container-page: 100rem;
 
-  --radius-control: 14px;
-  --radius-card: 24px;
-  --radius-sheet: 28px;
+  --radius-control: 12px;
+  --radius-card: 18px;
+  --radius-sheet: 24px;
 
   --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -81,8 +84,7 @@
 
   body {
     @apply bg-void font-sans text-body text-chalk;
-    /* Geist reads a touch loose at UI sizes; a hair of negative tracking tightens it */
-    letter-spacing: -0.006em;
+    letter-spacing: -0.003em;
     font-optical-sizing: auto;
     text-rendering: optimizeLegibility;
   }
@@ -110,13 +112,13 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--color-paddle);
     outline-offset: 3px;
   }
 
   ::selection {
-    background: var(--color-coral);
-    color: var(--color-coral-ink);
+    background: var(--color-ice);
+    color: var(--color-ice-ink);
   }
 }
 
@@ -124,27 +126,32 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Uppercase display type that tightens as it grows */
+/* Display type: Archivo, heavy and tight, at its normal width so names and prices fit their panels */
 @utility shout {
   font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+}
+
+/* Page headlines open the face out wide, the way a sale catalogue sets its cover */
+@utility shout-wide {
+  font-stretch: 118%;
   letter-spacing: -0.035em;
 }
 
+/* Small labels: sentence case, semibold, numbers that line up */
 @utility tag {
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
   font-variant-numeric: tabular-nums;
 }
 
 /* Frosted panel over the stands */
 @utility glass {
-  background: rgb(21 21 31 / 0.72);
+  background: rgb(17 14 21 / 0.72);
   box-shadow:
     inset 0 0 0 1px var(--color-rail),
     inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -164,7 +171,7 @@
     opacity: 0;
     background: radial-gradient(
       26rem circle at var(--mx, 50%) var(--my, 50%),
-      rgb(242 179 61 / 0.11),
+      rgb(236 213 168 / 0.07),
       transparent 60%
     );
     transition: opacity 300ms var(--ease-snap);
@@ -315,49 +322,5 @@
   body {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
-  }
-}
-
-/* Stadium floodlights sweeping behind the landing hero; still for reduced motion */
-.floodlight {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--color-gold) 26%, transparent),
-    transparent 72%
-  );
-  filter: blur(48px);
-  opacity: 0.6;
-  transform: rotate(18deg);
-  animation: floodlight 9s ease-in-out infinite alternate;
-}
-.floodlight-late {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--color-coral) 24%, transparent),
-    transparent 72%
-  );
-  transform: rotate(-18deg);
-  animation-name: floodlight-right;
-  animation-delay: -4.5s;
-}
-@keyframes floodlight {
-  from {
-    transform: rotate(8deg);
-  }
-  to {
-    transform: rotate(28deg);
-  }
-}
-@keyframes floodlight-right {
-  from {
-    transform: rotate(-8deg);
-  }
-  to {
-    transform: rotate(-28deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .floodlight {
-    animation: none;
   }
 }

@@ -56,7 +56,7 @@ export function Countdown({
       aria-label="Time left on this lot"
       className={cn(
         'group relative grid size-32 shrink-0 place-items-center sm:size-36',
-        '[&[data-urgent]_circle.track]:stroke-coral [&[data-urgent]]:animate-[pulse-ring_1s_ease-in-out_infinite]',
+        '[&[data-urgent]_circle.track]:stroke-ice [&[data-urgent]]:animate-[pulse-ring_1s_ease-in-out_infinite]',
       )}
     >
       <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90">
@@ -75,7 +75,7 @@ export function Countdown({
           cy="60"
           r={RADIUS}
           fill="none"
-          stroke="var(--color-gold)"
+          stroke="var(--color-ice)"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
@@ -85,7 +85,7 @@ export function Countdown({
       <div className="relative flex flex-col items-center">
         <span
           ref={label}
-          className="shout text-h1 leading-none tabular group-data-[urgent]:text-coral"
+          className="shout text-h1 leading-none tabular group-data-[urgent]:text-flare"
         >
           –
         </span>

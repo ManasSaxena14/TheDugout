@@ -3,7 +3,7 @@ import { type ElementType, type ReactNode, useLayoutEffect, useRef } from 'react
 import { cn } from '../../lib/cn';
 import { prefersReducedMotion } from './motion';
 
-// Words rise into place one after another. Mark words with <Accent> to colour them.
+// Words rise into place one after another, in the wide cut of the display face
 export function Headline({
   as: Tag = 'h1',
   children,
@@ -32,7 +32,7 @@ export function Headline({
   }, []);
 
   return (
-    <Tag ref={ref} className={cn('shout', className)}>
+    <Tag ref={ref} className={cn('shout shout-wide', className)}>
       {children}
     </Tag>
   );
@@ -40,7 +40,7 @@ export function Headline({
 
 export function Word({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span data-word className={cn('mr-[0.24em] inline-block last:mr-0', className)}>
+    <span data-word className={cn('inline-block', className)}>
       {children}
     </span>
   );

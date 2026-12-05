@@ -120,7 +120,7 @@ export function AccountPage() {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <header className="mb-4">
-        <p className="tag text-coral">Account</p>
+        <p className="tag text-ice">Account</p>
         <h1 className="shout mt-3 text-[clamp(2.25rem,6vw,4rem)] leading-[0.95]">
           {user.displayName}
         </h1>
@@ -136,18 +136,18 @@ export function AccountPage() {
             {user.email}
           </p>
           {user.emailVerified ? (
-            <p className="tag inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 font-bold text-gold-ink">
+            <p className="tag inline-flex w-fit items-center gap-1.5 rounded-full bg-paddle px-3 py-1.5 font-bold text-paddle-ink">
               <BadgeCheck aria-hidden className="size-3.5" /> Verified
             </p>
           ) : (
             <div className="flex flex-col items-start gap-3">
-              <p className="tag inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1.5 font-bold text-coral-ink">
+              <p className="tag inline-flex items-center gap-1.5 rounded-full bg-ice px-3 py-1.5 font-bold text-ice-ink">
                 <MailWarning aria-hidden className="size-3.5" /> Not verified
               </p>
               <p className="text-small text-mist">Verify to accept invitations to leagues.</p>
               <Link
                 to={`/verify-email?email=${encodeURIComponent(user.email)}&next=%2Faccount&optional=1`}
-                className="font-semibold text-gold underline-offset-4 hover:underline"
+                className="font-semibold text-paddle underline-offset-4 hover:underline"
               >
                 Verify with a code
               </Link>

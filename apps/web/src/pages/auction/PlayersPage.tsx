@@ -55,26 +55,26 @@ const roleShort: Record<PlayerRole, string> = {
 };
 
 const roleTint: Record<PlayerRole, string> = {
-  batter: 'bg-gold/15 text-gold',
-  wicket_keeper: 'bg-coral/15 text-coral',
+  batter: 'bg-paddle/15 text-paddle',
+  wicket_keeper: 'bg-ice/15 text-ice',
   all_rounder: 'bg-chalk/10 text-chalk',
-  bowler: 'bg-[#5ab0ff]/15 text-[#8cc8ff]',
-  goalkeeper: 'bg-coral/15 text-coral',
-  defender: 'bg-[#5ab0ff]/15 text-[#8cc8ff]',
+  bowler: 'bg-flash/12 text-flash',
+  goalkeeper: 'bg-ice/15 text-ice',
+  defender: 'bg-flash/12 text-flash',
   midfielder: 'bg-chalk/10 text-chalk',
-  forward: 'bg-gold/15 text-gold',
+  forward: 'bg-paddle/15 text-paddle',
   coach: 'bg-chalk/10 text-mist',
-  raider: 'bg-gold/15 text-gold',
-  kabaddi_defender: 'bg-[#5ab0ff]/15 text-[#8cc8ff]',
+  raider: 'bg-paddle/15 text-paddle',
+  kabaddi_defender: 'bg-flash/12 text-flash',
   kabaddi_all_rounder: 'bg-chalk/10 text-chalk',
-  point_guard: 'bg-gold/15 text-gold',
-  shooting_guard: 'bg-gold/15 text-gold',
+  point_guard: 'bg-paddle/15 text-paddle',
+  shooting_guard: 'bg-paddle/15 text-paddle',
   small_forward: 'bg-chalk/10 text-chalk',
-  power_forward: 'bg-[#5ab0ff]/15 text-[#8cc8ff]',
-  center: 'bg-coral/15 text-coral',
-  powerhouse: 'bg-coral/15 text-coral',
-  high_flyer: 'bg-gold/15 text-gold',
-  technician: 'bg-[#5ab0ff]/15 text-[#8cc8ff]',
+  power_forward: 'bg-flash/12 text-flash',
+  center: 'bg-ice/15 text-ice',
+  powerhouse: 'bg-ice/15 text-ice',
+  high_flyer: 'bg-paddle/15 text-paddle',
+  technician: 'bg-flash/12 text-flash',
   brawler: 'bg-chalk/10 text-chalk',
 };
 
@@ -147,8 +147,8 @@ function ImportPlayers() {
 
   return (
     <div className="flex flex-col gap-5">
-      <label className="flex cursor-pointer flex-col items-center gap-3 rounded-card bg-pit px-6 py-8 text-center shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--color-gold)] has-[:focus-visible]:shadow-[inset_0_0_0_2px_var(--color-gold)]">
-        <span className="flex size-12 items-center justify-center rounded-full bg-gold text-gold-ink">
+      <label className="flex cursor-pointer flex-col items-center gap-3 rounded-card bg-pit px-6 py-8 text-center shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--color-paddle)] has-[:focus-visible]:shadow-[inset_0_0_0_2px_var(--color-paddle)]">
+        <span className="flex size-12 items-center justify-center rounded-full bg-paddle text-paddle-ink">
           <FileUp className="size-6" aria-hidden />
         </span>
         <span className="font-semibold text-chalk">{fileName ?? 'Choose a CSV file'}</span>
@@ -176,7 +176,7 @@ function ImportPlayers() {
           }}
           rows={6}
           placeholder={SAMPLE_CSV[auction.sport]}
-          className="mt-3 w-full rounded-control bg-pit p-3 font-mono text-small text-chalk shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] placeholder:text-smoke focus-visible:shadow-[inset_0_0_0_2px_var(--color-gold)] focus-visible:outline-none"
+          className="mt-3 w-full rounded-control bg-pit p-3 font-mono text-small text-chalk shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] placeholder:text-smoke focus-visible:shadow-[inset_0_0_0_2px_var(--color-paddle)] focus-visible:outline-none"
         />
       </details>
 
@@ -197,7 +197,7 @@ function ImportPlayers() {
             ).map(([label, value]) => (
               <div key={label}>
                 <dt className="tag text-haze">{label}</dt>
-                <dd className="shout mt-1 text-h2 text-gold tabular">{value}</dd>
+                <dd className="shout mt-1 text-h2 text-paddle tabular">{value}</dd>
               </div>
             ))}
           </dl>
@@ -319,7 +319,7 @@ function AddPlayer({ onDone }: { onDone: () => void }) {
         />
       </div>
       <label className="flex items-center gap-3 text-body text-mist">
-        <input type="checkbox" name="capped" className="size-5 accent-gold" />
+        <input type="checkbox" name="capped" className="size-5 accent-paddle" />
         Has played for their country (capped)
       </label>
       {formError && <Notice tone="danger">{formError}</Notice>}
@@ -393,7 +393,7 @@ export function PlayersPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search players"
-              className="h-11 w-full rounded-full bg-pit pr-4 pl-10 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] placeholder:text-smoke focus-visible:shadow-[inset_0_0_0_2px_var(--color-gold)] focus-visible:outline-none"
+              className="h-11 w-full rounded-full bg-pit pr-4 pl-10 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] placeholder:text-smoke focus-visible:shadow-[inset_0_0_0_2px_var(--color-paddle)] focus-visible:outline-none"
             />
           </label>
           {editable && (
@@ -465,7 +465,7 @@ export function PlayersPage() {
                         player.setName ?? 'No set',
                         ...profileTags(player.role, player.stats).slice(0, 2),
                       ].join(' · ')}
-                      {!player.capped && <span className="tag text-coral">Uncapped</span>}
+                      {!player.capped && <span className="tag text-ice">Uncapped</span>}
                       <RatingBadge
                         rating={player.rating}
                         className="size-6 text-caption md:hidden"
@@ -487,13 +487,13 @@ export function PlayersPage() {
                 <span className="col-start-2 flex items-center gap-2 text-small text-mist md:col-start-auto">
                   {player.country}
                   {player.overseas && (
-                    <span className="tag rounded-full bg-coral/15 px-2 py-0.5 text-coral">OS</span>
+                    <span className="tag rounded-full bg-ice/15 px-2 py-0.5 text-ice">OS</span>
                   )}
                 </span>
                 <span className="hidden md:block">
                   <RatingBadge rating={player.rating} className="size-8 text-small" />
                 </span>
-                <span className="shout col-start-3 row-start-2 text-right text-body text-gold tabular md:col-start-auto md:row-start-auto">
+                <span className="shout col-start-3 row-start-2 text-right text-body text-paddle tabular md:col-start-auto md:row-start-auto">
                   {money(player.basePrice)}
                 </span>
               </li>

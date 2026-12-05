@@ -68,7 +68,7 @@ export function InvitationPage() {
             ? preview.error.message
             : 'This invitation link is incomplete. Open the newest email you received.'}
         </Notice>
-        <Link to="/" className="mt-6 block text-small text-gold underline-offset-4 hover:underline">
+        <Link to="/" className="mt-6 block text-small text-paddle underline-offset-4 hover:underline">
           Go to HammerXI
         </Link>
       </AuthLayout>
@@ -125,7 +125,7 @@ export function InvitationPage() {
         <div className="flex flex-col gap-3">
           <Link
             to="/sign-in?next=%2Finvitations"
-            className="flex h-10 items-center justify-center rounded-control bg-gold font-medium text-gold-ink hover:bg-gold-bright"
+            className="flex h-10 items-center justify-center rounded-control bg-paddle font-medium text-paddle-ink hover:bg-paddle-bright"
           >
             Sign in to accept
           </Link>

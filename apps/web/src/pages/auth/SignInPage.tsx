@@ -68,7 +68,7 @@ export function SignInPage() {
               <>
                 {' '}
                 <Link
-                  className="font-semibold text-gold underline-offset-4 hover:underline"
+                  className="font-semibold text-paddle underline-offset-4 hover:underline"
                   to={`/verify-email?email=${encodeURIComponent(unverified)}&next=${encodeURIComponent(next)}`}
                 >
                   Verify now
@@ -107,7 +107,7 @@ export function SignInPage() {
           New here?{' '}
           <Link
             to={`/sign-up${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}
-            className="font-semibold text-gold underline-offset-4 hover:underline"
+            className="font-semibold text-paddle underline-offset-4 hover:underline"
           >
             Create an account
           </Link>

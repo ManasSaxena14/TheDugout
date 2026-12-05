@@ -1,13 +1,14 @@
 import { createOrganizationRequestSchema, type OrganizationDetail } from '@hammerxi/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Gavel, Plus } from 'lucide-react';
-import { type FormEvent, lazy, Suspense, useEffect, useRef } from 'react';
+import {type FormEvent, useEffect, useRef} from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { FeaturedCard, UpcomingCard } from '../../components/auctions/FeaturedCard';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
 import { OrderOfPlay } from '../../components/home/OrderOfPlay';
 import { useShowcase } from '../../components/home/showcase';
 import { CountUp } from '../../components/motion/CountUp';
+import { Silk } from '../../components/motion/Silk';
 import { Headline, Word } from '../../components/motion/Headline';
 import { Tilt } from '../../components/motion/Tilt';
 import { Button } from '../../components/ui/Button';
@@ -25,12 +26,11 @@ import { useOrganizations } from '../../lib/organizations';
 import { keys } from '../../lib/query';
 import { useTitle } from '../../lib/useTitle';
 
-const SportBall = lazy(() => import('../../components/motion/SportBall'));
 
 // Cards cycle through three looks so a grid of leagues never reads as one repeated tile
 const finishes = [
-  'bg-gold text-gold-ink [--muted:rgb(13_18_0/0.62)]',
-  'bg-coral text-coral-ink [--muted:rgb(31_0_17/0.6)]',
+  'bg-paddle text-paddle-ink [--muted:rgb(26_3_8/0.66)]',
+  'bg-ice text-ice-ink [--muted:rgb(28_20_7/0.66)]',
   'glass text-chalk [--muted:var(--color-haze)]',
 ];
 
@@ -116,12 +116,18 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-16">
       <header className="relative grid items-center gap-10 overflow-x-clip lg:overflow-x-visible lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -inset-x-[50vw] -top-40 -bottom-24 -z-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
+        >
+          <Silk strength={0.8} />
+        </div>
         <div className="relative z-10">
-          <p className="tag text-coral">Hey {firstName}</p>
+          <p className="tag text-ice">Hey {firstName}</p>
           <Headline className="mt-4 max-w-3xl text-[clamp(2.5rem,7vw,5.25rem)] leading-[0.9]">
             <Word>Pick</Word> <Word>an</Word> <Word>auction.</Word>{' '}
-            <Word className="text-gold">Bring</Word> <Word className="text-gold">the</Word>{' '}
-            <Word className="text-gold">hammer.</Word>
+            <Word>Bring</Word> <Word>the</Word>{' '}
+            <Word>hammer.</Word>
           </Headline>
           <p className="mt-5 max-w-xl text-lead text-mist">
             Pick a league, invite your friends with one link and hand any empty team to a bot. Every
@@ -131,7 +137,7 @@ export function HomePage() {
             {featured.length > 0 && (
               <Link
                 to="/auctions/new"
-                className="sheen shout group inline-flex h-13 items-center gap-3 rounded-control bg-gold px-6 text-body text-gold-ink shadow-[0_6px_0_var(--color-gold-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-gold-deep)]"
+                className="sheen shout group inline-flex h-13 items-center gap-3 rounded-control bg-paddle px-6 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
               >
                 <Gavel
                   aria-hidden
@@ -142,7 +148,7 @@ export function HomePage() {
             )}
             <Link
               to="/auctions/new?preset=scratch"
-              className="inline-flex h-13 items-center gap-2 rounded-control px-5 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,box-shadow] duration-150 hover:bg-stand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold"
+              className="inline-flex h-13 items-center gap-2 rounded-control px-5 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,box-shadow] duration-150 hover:bg-stand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle"
             >
               <Plus aria-hidden className="size-5" /> Build your own
             </Link>
@@ -166,11 +172,6 @@ export function HomePage() {
         </div>
 
         <div className="relative">
-          <div className="pointer-events-none absolute -top-16 -right-8 z-0 size-36 opacity-90 sm:size-44 lg:-top-20 lg:-right-12 lg:size-52">
-            <Suspense fallback={null}>
-              <SportBall />
-            </Suspense>
-          </div>
           <div className="relative z-10">
             {show.reel.length > 1 ? (
               <LiveLotTeaser reel={show.reel} onLot={show.onLot} onSold={show.onSold} />

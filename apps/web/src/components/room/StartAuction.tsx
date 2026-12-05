@@ -72,7 +72,7 @@ export function StartAuctionSheet({
                 onClick={() =>
                   setBots(bots.length === empty.length ? [] : empty.map((team) => team.id))
                 }
-                className="rounded-control px-2 py-1 text-small font-semibold text-gold transition-colors hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-gold"
+                className="rounded-control px-2 py-1 text-small font-semibold text-paddle transition-colors hover:bg-paddle/10 focus-visible:outline-2 focus-visible:outline-paddle"
               >
                 {bots.length === empty.length ? 'Clear bots' : 'Bots for all'}
               </button>
@@ -89,21 +89,21 @@ export function StartAuctionSheet({
                     aria-label={`Bot for ${team.name}`}
                     onClick={() => toggle(team.id)}
                     className={cn(
-                      'flex min-h-14 items-center gap-3 rounded-card px-3 py-2 text-left transition-[background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-gold',
+                      'flex min-h-14 items-center gap-3 rounded-card px-3 py-2 text-left transition-[background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-paddle',
                       on
-                        ? 'bg-gold/10 shadow-[inset_0_0_0_1.5px_var(--color-gold)]'
+                        ? 'bg-paddle/10 shadow-[inset_0_0_0_1.5px_var(--color-paddle)]'
                         : 'bg-pit/60 shadow-[inset_0_0_0_1px_var(--color-rail)] hover:bg-stand',
                     )}
                   >
                     <Crest franchise={team} className="size-9 shrink-0" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-body font-semibold">{team.name}</span>
-                      <span className={cn('block text-small', on ? 'text-gold' : 'text-haze')}>
+                      <span className={cn('block text-small', on ? 'text-paddle' : 'text-haze')}>
                         {on ? 'Bot bids for this team' : 'Sits out'}
                       </span>
                     </span>
                     <Bot
-                      className={cn('size-5 shrink-0', on ? 'text-gold' : 'text-smoke')}
+                      className={cn('size-5 shrink-0', on ? 'text-paddle' : 'text-smoke')}
                       aria-hidden
                     />
                   </button>

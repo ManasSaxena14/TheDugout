@@ -54,7 +54,7 @@ export function PlayerStage({
         ref={card}
         className="relative overflow-hidden rounded-sheet bg-deck shadow-[inset_0_0_0_1px_var(--color-rail-strong),0_40px_80px_-40px_rgb(0_0_0/0.9)] [transform-style:preserve-3d]"
         style={{
-          backgroundImage: `radial-gradient(90% 120% at 100% 0%, ${accent ?? '#f2b33d'}24, transparent 55%)`,
+          backgroundImage: `radial-gradient(90% 120% at 100% 0%, ${accent ?? '#ecd5a8'}24, transparent 55%)`,
         }}
       >
         {/* The price and the clock lead the panel: they are what the whole room is watching */}
@@ -83,7 +83,7 @@ export function PlayerStage({
               className="absolute top-5 right-5 size-20 sm:size-24 md:hidden"
             />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-md:pr-28">
-              <span className="tag rounded-full bg-coral px-3 py-1 font-bold text-coral-ink tabular">
+              <span className="tag rounded-full bg-ice px-3 py-1 font-bold text-ice-ink tabular">
                 Lot {lot.lot}
               </span>
               {lot.setName && <span className="tag text-haze">{lot.setName}</span>}

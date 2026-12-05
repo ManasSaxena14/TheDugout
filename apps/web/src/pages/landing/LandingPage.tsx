@@ -20,7 +20,7 @@ import {
   WifiOff,
   Zap,
 } from 'lucide-react';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import { Link } from 'react-router';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
 import { OrderOfPlay } from '../../components/home/OrderOfPlay';
@@ -28,6 +28,7 @@ import { useShowcase } from '../../components/home/showcase';
 import { AuthGateProvider } from '../../components/landing/AuthGate';
 import { useAuthGate } from '../../components/landing/auth-gate-context';
 import { CountUp } from '../../components/motion/CountUp';
+import { Silk } from '../../components/motion/Silk';
 import { Headline, Word } from '../../components/motion/Headline';
 import { prefersReducedMotion } from '../../components/motion/motion';
 import { Tilt } from '../../components/motion/Tilt';
@@ -42,13 +43,12 @@ import { SportField } from '../../components/ui/SportField';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SportBall = lazy(() => import('../../components/motion/SportBall'));
 const REPO = 'https://github.com/ManasSaxena14/HammerXI-Realtime-Multi-Sport-Auction-Platform';
 
 const primary =
-  'sheen shout group inline-flex h-14 items-center gap-3 rounded-control bg-gold px-7 text-body text-gold-ink shadow-[0_6px_0_var(--color-gold-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-gold-deep)] disabled:opacity-60';
+  'sheen shout group inline-flex h-14 items-center gap-3 rounded-control bg-paddle px-7 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)] disabled:opacity-60';
 const secondary =
-  'inline-flex h-14 items-center gap-2 rounded-control px-6 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,box-shadow] duration-150 hover:bg-stand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold disabled:opacity-60';
+  'inline-flex h-14 items-center gap-2 rounded-control px-6 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,box-shadow] duration-150 hover:bg-stand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle disabled:opacity-60';
 
 // Runs `active` only while the element is on screen, so loops stop when nobody can see them
 function useOnScreen<T extends Element>() {
@@ -125,7 +125,7 @@ function Landing() {
     <div ref={root} className="relative min-h-dvh overflow-x-clip bg-void">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:font-bold focus:text-gold-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-paddle focus:px-4 focus:py-2 focus:font-bold focus:text-paddle-ink"
       >
         Skip to content
       </a>
@@ -144,7 +144,7 @@ function Landing() {
         >
           <Link
             to="/"
-            className="rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+            className="rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paddle"
           >
             <Wordmark className="text-body sm:text-h3" />
           </Link>
@@ -158,7 +158,7 @@ function Landing() {
               <a
                 key={href}
                 href={href}
-                className="rounded-control px-3 py-2 text-small font-semibold text-mist transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold"
+                className="rounded-control px-3 py-2 text-small font-semibold text-mist transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
               >
                 {label}
               </a>
@@ -167,14 +167,14 @@ function Landing() {
           <div className="flex items-center gap-2">
             <Link
               to="/sign-in"
-              className="rounded-control px-3 py-2 text-small font-semibold whitespace-nowrap text-chalk transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-gold"
+              className="rounded-control px-3 py-2 text-small font-semibold whitespace-nowrap text-chalk transition-colors hover:text-paddle focus-visible:outline-2 focus-visible:outline-paddle"
             >
               Sign in
             </Link>
             <button
               type="button"
               onClick={() => gate.open('/', 'Get started')}
-              className="h-10 rounded-control bg-chalk px-4 text-small font-bold whitespace-nowrap text-void transition-[transform,background-color] duration-150 hover:bg-gold active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="h-10 rounded-control bg-chalk px-4 text-small font-bold whitespace-nowrap text-void transition-[transform,background-color] duration-150 hover:bg-paddle active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
             >
               Get started
             </button>
@@ -186,15 +186,14 @@ function Landing() {
         {/* Hero: the headline, one sentence and the action sit in the first screen at 1280 x 800 */}
         <section className="relative isolate">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-            <span className="floodlight absolute -top-1/3 -left-1/4 h-[140%] w-1/2 origin-top" />
-            <span className="floodlight floodlight-late absolute -top-1/3 -right-1/4 h-[140%] w-1/2 origin-top" />
+            <Silk className="absolute inset-0" />
             <span className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-void" />
           </div>
           <div className="mx-auto grid min-h-[min(100svh,58rem)] max-w-page items-center gap-12 px-5 pt-28 pb-16 sm:px-8 lg:px-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 lg:pt-24">
             <div className="relative z-10 min-w-0">
-              <Headline className="text-[clamp(3rem,8.5vw,6.5rem)] leading-[0.86] [overflow-wrap:break-word]">
-                <Word>The</Word> <Word>hammer</Word> <Word className="text-gold">falls</Word>{' '}
-                <Word className="text-gold">live.</Word>
+              <Headline className="text-[clamp(2.75rem,6.6vw,5.5rem)] leading-[0.9] [overflow-wrap:break-word]">
+                <Word>The</Word> <Word>hammer</Word> <Word>falls</Word>{' '}
+                <Word>live.</Word>
               </Headline>
               <p className="mt-6 max-w-md text-lead text-mist">
                 Pick a league, share one link and run the room. Every bid lands on every screen at
@@ -225,14 +224,6 @@ function Landing() {
             </div>
 
             <div className="relative min-w-0">
-              <div
-                data-parallax
-                className="pointer-events-none absolute -top-16 -right-6 z-0 size-36 sm:size-48 lg:-top-24 lg:-right-14 lg:size-60"
-              >
-                <Suspense fallback={null}>
-                  <SportBall />
-                </Suspense>
-              </div>
               <div className="relative z-10">
                 {show.reel.length > 1 ? (
                   <LiveLotTeaser reel={show.reel} onLot={show.onLot} onSold={show.onSold} />
@@ -257,7 +248,7 @@ function Landing() {
         >
           <div data-reveal className="max-w-2xl">
             <h2 className="shout text-[clamp(2.25rem,5vw,3.75rem)] leading-[0.95]">
-              Pick a league. <span className="text-gold">Open the floor.</span>
+              Pick a league. Open the floor.
             </h2>
             <p className="mt-4 text-lead text-mist">
               Ready-made leagues with real teams, purses and all-time player pools, set and waiting.
@@ -297,7 +288,7 @@ function Landing() {
             data-reveal
             className="shout max-w-3xl text-[clamp(2.25rem,5vw,3.75rem)] leading-[0.95]"
           >
-            Two ways to bid. <span className="text-coral">One clock.</span>
+            Two ways to bid. One clock.
           </h2>
           <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
             <OpenDemo teams={lead?.crests ?? []} />
@@ -308,7 +299,7 @@ function Landing() {
         <section id="room" className="mx-auto max-w-page scroll-mt-24 px-5 py-20 sm:px-8 lg:px-12">
           <div data-reveal className="max-w-2xl">
             <h2 className="shout text-[clamp(2.25rem,5vw,3.75rem)] leading-[0.95]">
-              Everything a real <span className="text-gold">auction room</span> has.
+              Everything a real auction room has.
             </h2>
             <p className="mt-4 text-lead text-mist">
               The paddles, the auctioneer, the big screen and the tension of the last few seconds,
@@ -318,7 +309,7 @@ function Landing() {
           <ul className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {roomFeatures.map((feature) => (
               <li key={feature.title} data-reveal className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-gold/12 text-gold">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-paddle/12 text-paddle">
                   <feature.icon aria-hidden className="size-5" />
                 </span>
                 <div>
@@ -360,10 +351,10 @@ function Landing() {
                 label: 'Requests lost when a server was stopped mid-auction',
               },
             ].map((figure) => (
-              <div key={figure.label} data-reveal className="border-t-2 border-gold pt-5">
+              <div key={figure.label} data-reveal className="border-t-2 border-paddle pt-5">
                 <dd className="shout text-[clamp(3rem,7vw,5rem)] leading-none text-chalk tabular">
                   <CountUp value={figure.value} decimals={figure.decimals} />
-                  {figure.unit && <span className="ml-2 text-h2 text-gold">{figure.unit}</span>}
+                  {figure.unit && <span className="ml-2 text-h2 text-paddle">{figure.unit}</span>}
                 </dd>
                 <dt className="mt-4 max-w-xs text-body text-mist">{figure.label}</dt>
               </div>
@@ -373,7 +364,7 @@ function Landing() {
             Measured on 3 December 2026 on one Apple M3 laptop running the whole stack.{' '}
             <a
               href={`${REPO}#measured-results`}
-              className="text-mist underline underline-offset-4 hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold"
+              className="text-mist underline underline-offset-4 hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
             >
               Method and raw results
             </a>
@@ -381,8 +372,8 @@ function Landing() {
         </section>
 
         <section className="relative isolate overflow-hidden">
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gold" />
-          <div className="mx-auto flex max-w-page flex-col items-start gap-8 px-5 py-24 text-gold-ink sm:px-8 lg:px-12 lg:py-32">
+          <div aria-hidden className="absolute inset-0 -z-10 bg-paddle" />
+          <div className="mx-auto flex max-w-page flex-col items-start gap-8 px-5 py-24 text-paddle-ink sm:px-8 lg:px-12 lg:py-32">
             <h2
               data-reveal
               className="shout max-w-4xl text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.88] [overflow-wrap:break-word]"
@@ -404,7 +395,7 @@ function Landing() {
                 type="button"
                 onClick={() => void gate.guest('/')}
                 disabled={gate.guestPending}
-                className="inline-flex h-14 items-center gap-2 rounded-control px-6 text-body font-semibold shadow-[inset_0_0_0_2px_var(--color-gold-ink)] transition-[background-color] duration-150 hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-void disabled:opacity-60"
+                className="inline-flex h-14 items-center gap-2 rounded-control px-6 text-body font-semibold shadow-[inset_0_0_0_2px_var(--color-paddle-ink)] transition-[background-color] duration-150 hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-void disabled:opacity-60"
               >
                 <UserRound aria-hidden className="size-5" /> Try it as a guest
               </button>
@@ -424,19 +415,19 @@ function Landing() {
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <a
             href={REPO}
-            className="hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold"
+            className="hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
           >
             Source code
           </a>
           <Link
             to="/sign-in"
-            className="hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold"
+            className="hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
           >
             Sign in
           </Link>
           <Link
             to="/sign-up"
-            className="hover:text-chalk focus-visible:outline-2 focus-visible:outline-gold"
+            className="hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
           >
             Create an account
           </Link>
@@ -489,14 +480,14 @@ function LeagueCard({
   wide: boolean;
   onStart: () => void;
 }) {
-  const accent = preset.featured?.accent ?? '#f2b33d';
+  const accent = preset.featured?.accent ?? '#ecd5a8';
   return (
     <div data-reveal className={cn('h-full', wide && 'lg:col-span-2')}>
       <Tilt max={4} className="h-full">
         <button
           type="button"
           onClick={onStart}
-          className="spotlight group relative isolate flex h-full min-h-80 w-full flex-col gap-10 overflow-hidden rounded-sheet bg-deck p-7 text-left transition-transform duration-200 ease-snap active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:p-9"
+          className="spotlight group relative isolate flex h-full min-h-80 w-full flex-col gap-10 overflow-hidden rounded-sheet bg-deck p-7 text-left transition-transform duration-200 ease-snap active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paddle sm:p-9"
           style={{ boxShadow: `inset 0 0 0 1px ${accent}38` }}
         >
           {/* The sport's own markings, in the league's colour, in place of a colour wash */}
@@ -522,7 +513,7 @@ function LeagueCard({
                 {preset.featured?.sport ?? 'Auction'}
               </span>
             </div>
-            <span className="flex size-12 items-center justify-center rounded-full bg-stand transition-transform duration-200 ease-spring group-hover:rotate-45 group-hover:bg-gold group-hover:text-gold-ink">
+            <span className="flex size-12 items-center justify-center rounded-full bg-stand transition-transform duration-200 ease-spring group-hover:rotate-45 group-hover:bg-paddle group-hover:text-paddle-ink">
               <ArrowUpRight aria-hidden className="size-5" />
             </span>
           </div>
@@ -612,7 +603,7 @@ function OpenDemo({ teams }: { teams: PresetCrest[] }) {
       <div className="flex items-end justify-between gap-4">
         <RollingPrice
           value={price}
-          className="shout text-[clamp(2.5rem,6vw,4rem)] leading-none text-gold tabular"
+          className="shout text-[clamp(2.5rem,6vw,4rem)] leading-none text-paddle tabular"
         />
         <div className="flex h-14 items-center">
           {leader && (
@@ -664,20 +655,20 @@ function SealedDemo({ teams }: { teams: PresetCrest[] }) {
               className={cn(
                 'flex size-14 items-center justify-center rounded-card transition-[transform,opacity,background-color] duration-300 ease-spring',
                 arrived ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
-                won ? 'scale-110 bg-coral' : opened ? 'bg-stand opacity-40' : 'bg-stand',
+                won ? 'scale-110 bg-ice' : opened ? 'bg-stand opacity-40' : 'bg-stand',
               )}
             >
               {opened ? (
                 <Crest franchise={team} className="size-10" />
               ) : (
-                <Lock aria-hidden className="size-5 text-gold" />
+                <Lock aria-hidden className="size-5 text-paddle" />
               )}
             </span>
           );
         })}
         <span
           className={cn(
-            'shout ml-auto text-h2 text-coral tabular transition-opacity duration-300',
+            'shout ml-auto text-h2 text-ice tabular transition-opacity duration-300',
             opened ? 'opacity-100' : 'opacity-0',
           )}
         >
