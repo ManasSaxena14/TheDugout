@@ -44,7 +44,7 @@ function forget() {
 
 // A guest session is a token the API signed itself. It is kept in this browser until it expires
 // or the guest signs out, and it takes precedence over a Neon session while it lasts.
-const GUEST_KEY = 'hx:guest';
+const GUEST_KEY = 'lf:guest';
 
 function guestToken(): string | null {
   try {

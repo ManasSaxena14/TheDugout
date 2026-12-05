@@ -36,7 +36,7 @@ describe('metrics', () => {
       .split('\n')
       .find(
         (row) =>
-          row.startsWith('hx_http_request_duration_seconds_count{') &&
+          row.startsWith('lf_http_request_duration_seconds_count{') &&
           row.includes('route="/api/health/live"'),
       );
     expect(line).toContain('node="metrics-node"');
@@ -44,7 +44,7 @@ describe('metrics', () => {
     // An ID in a path never becomes a label
     expect(body).not.toContain('6f1c7a52');
     expect(body).toContain('route="/api/orgs/:orgId"');
-    for (const name of ['hx_bids_total', 'hx_event_backlog', 'hx_live_connections']) {
+    for (const name of ['lf_bids_total', 'lf_event_backlog', 'lf_live_connections']) {
       expect(body).toContain(`# TYPE ${name}`);
     }
   });

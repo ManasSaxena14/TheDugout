@@ -2,7 +2,7 @@ import { createParamDecorator, type ExecutionContext, SetMetadata } from '@nestj
 import type { FastifyRequest } from 'fastify';
 import type { AuthContext, MembershipContext } from './request-context.js';
 
-export const IS_PUBLIC = 'hx:public';
+export const IS_PUBLIC = 'lf:public';
 export const Public = () => SetMetadata(IS_PUBLIC, true);
 
 const requestOf = (ctx: ExecutionContext) => ctx.switchToHttp().getRequest<FastifyRequest>();

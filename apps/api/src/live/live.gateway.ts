@@ -160,7 +160,7 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
     this.io = io;
     this.hub.attach(io);
     this.metrics.gaugeOnScrape(
-      'hx_live_connections',
+      'lf_live_connections',
       'Open live connections on this node',
       () => io.of('/').sockets.size,
     );

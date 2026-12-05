@@ -30,7 +30,7 @@ import { useTitle } from '../../lib/useTitle';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const REPO = 'https://github.com/ManasSaxena14/HammerXI-Realtime-Multi-Sport-Auction-Platform';
+const REPO = 'https://github.com/ManasSaxena14/LeagueForge';
 
 const primary =
   'sheen shout group inline-flex h-14 items-center gap-3 rounded-control bg-paddle px-7 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,translate,scale,rotate,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)] disabled:opacity-60';

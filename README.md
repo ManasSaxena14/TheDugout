@@ -1,9 +1,11 @@
 # LeagueForge
 
-Real-time player auction platform for any sport, built with TypeScript, React, NestJS, PostgreSQL and
-Redis. Cricket and football are built in; the engine, rules and formats are the same for every sport.
+Real-time multi-sport auction, tournament and live scoring platform, built with TypeScript, React,
+NestJS, PostgreSQL and Redis. Run a player auction, then let the teams it builds play a league or
+knockout that the host scores live. Bidding and scoring are event-sourced and pushed to every screen
+over WebSockets.
 
-[![CI](https://github.com/ManasSaxena14/HammerXI-Realtime-Multi-Sport-Auction-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/ManasSaxena14/HammerXI-Realtime-Multi-Sport-Auction-Platform/actions/workflows/ci.yml)
+[![CI](https://github.com/ManasSaxena14/LeagueForge/actions/workflows/ci.yml/badge.svg)](https://github.com/ManasSaxena14/LeagueForge/actions/workflows/ci.yml)
 
 ## Features
 
@@ -426,31 +428,31 @@ in, so the sign-in provider accepts it.
 
 ## Configuration
 
-| Variable                                         | Required   | Default                 | Description                                                                                          |
-| ------------------------------------------------ | ---------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                   | Yes        |                         | PostgreSQL connection string                                                                         |
-| `REDIS_URL`                                      | Yes        |                         | `redis://` or `rediss://` URL                                                                        |
-| `NEON_AUTH_URL`                                  | Yes        |                         | Neon Auth URL; issues the API's tokens                                                               |
-| `VITE_NEON_AUTH_URL`                             | Web        |                         | The same URL, read by the web app                                                                    |
-| `APP_ORIGIN`                                     | No         | `http://localhost:5173` | Origin of the web app                                                                                |
-| `EMAIL_TRANSPORT`                                | No         | `log`                   | `log` or `smtp` (`smtp` in production)                                                               |
-| `SMTP_URL`                                       | With smtp  |                         | `smtp://` or `smtps://` URL                                                                          |
+| Variable                                         | Required   | Default                    | Description                                                                                          |
+| ------------------------------------------------ | ---------- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                   | Yes        |                            | PostgreSQL connection string                                                                         |
+| `REDIS_URL`                                      | Yes        |                            | `redis://` or `rediss://` URL                                                                        |
+| `NEON_AUTH_URL`                                  | Yes        |                            | Neon Auth URL; issues the API's tokens                                                               |
+| `VITE_NEON_AUTH_URL`                             | Web        |                            | The same URL, read by the web app                                                                    |
+| `APP_ORIGIN`                                     | No         | `http://localhost:5173`    | Origin of the web app                                                                                |
+| `EMAIL_TRANSPORT`                                | No         | `log`                      | `log` or `smtp` (`smtp` in production)                                                               |
+| `SMTP_URL`                                       | With smtp  |                            | `smtp://` or `smtps://` URL                                                                          |
 | `EMAIL_FROM`                                     | No         | `LeagueForge <no-reply@…>` | Sender address                                                                                       |
-| `REDIS_KEY_PREFIX`                               | No         | `hx:`                   | Namespace for keys on a shared Redis                                                                 |
-| `TRUST_PROXY`                                    | No         | `false`                 | Read client IPs from `X-Forwarded-For`                                                               |
-| `HOST` / `PORT`                                  | No         | `127.0.0.1` / `4000`    | API address                                                                                          |
-| `LOG_LEVEL`                                      | No         | `info`                  | Pino log level                                                                                       |
-| `DEPENDENCY_TIMEOUT_MS`                          | No         | `2000`                  | Limit for database and Redis calls                                                                   |
-| `LIVE_OPEN_MS` / `LIVE_EXTEND_MS`                | No         | `15000` / `10000`       | Lot clock, and time left after a bid                                                                 |
-| `LIVE_AUTO_NEXT`                                 | No         | `true`                  | Whether the next player comes up on their own after a hammer; `false` leaves it to the auctioneer    |
-| `LIVE_NEXT_MS`                                   | No         | `0`                     | Pause after a hammer before the next player comes up on their own                                    |
-| `LIVE_WORKER_INTERVAL_MS` / `LIVE_RETRY_IDLE_MS` | No         | `100` / `3000`          | How often the event writer polls, and the wait before retrying an event                              |
-| `LIVE_MAX_DELIVERIES` / `LIVE_SNAPSHOT_EVERY`    | No         | `5` / `50`              | Attempts before an event is set aside, and events between snapshots                                  |
-| `NODE_ID`                                        | No         | host name and PID       | Names the node in logs and the `X-Served-By` header                                                  |
-| `METRICS_TOKEN`                                  | No         |                         | Bearer token for `/api/metrics`; without it, metrics are off in production                           |
-| `GUEST_TOKEN_SECRET`                             | Production |                         | Signs guest sessions (32+ characters, shared by every node); guests are off without it in production |
-| `WEB_DIST`                                       | No         |                         | Built web app to serve from the API's origin (single-service deployment)                             |
-| `SHUTDOWN_DRAIN_MS` / `SHUTDOWN_TIMEOUT_MS`      | No         | `1000` / `15000`        | Pause for the load balancer on shutdown, and the hard limit                                          |
+| `REDIS_KEY_PREFIX`                               | No         | `lf:`                      | Namespace for keys on a shared Redis                                                                 |
+| `TRUST_PROXY`                                    | No         | `false`                    | Read client IPs from `X-Forwarded-For`                                                               |
+| `HOST` / `PORT`                                  | No         | `127.0.0.1` / `4000`       | API address                                                                                          |
+| `LOG_LEVEL`                                      | No         | `info`                     | Pino log level                                                                                       |
+| `DEPENDENCY_TIMEOUT_MS`                          | No         | `2000`                     | Limit for database and Redis calls                                                                   |
+| `LIVE_OPEN_MS` / `LIVE_EXTEND_MS`                | No         | `15000` / `10000`          | Lot clock, and time left after a bid                                                                 |
+| `LIVE_AUTO_NEXT`                                 | No         | `true`                     | Whether the next player comes up on their own after a hammer; `false` leaves it to the auctioneer    |
+| `LIVE_NEXT_MS`                                   | No         | `0`                        | Pause after a hammer before the next player comes up on their own                                    |
+| `LIVE_WORKER_INTERVAL_MS` / `LIVE_RETRY_IDLE_MS` | No         | `100` / `3000`             | How often the event writer polls, and the wait before retrying an event                              |
+| `LIVE_MAX_DELIVERIES` / `LIVE_SNAPSHOT_EVERY`    | No         | `5` / `50`                 | Attempts before an event is set aside, and events between snapshots                                  |
+| `NODE_ID`                                        | No         | host name and PID          | Names the node in logs and the `X-Served-By` header                                                  |
+| `METRICS_TOKEN`                                  | No         |                            | Bearer token for `/api/metrics`; without it, metrics are off in production                           |
+| `GUEST_TOKEN_SECRET`                             | Production |                            | Signs guest sessions (32+ characters, shared by every node); guests are off without it in production |
+| `WEB_DIST`                                       | No         |                            | Built web app to serve from the API's origin (single-service deployment)                             |
+| `SHUTDOWN_DRAIN_MS` / `SHUTDOWN_TIMEOUT_MS`      | No         | `1000` / `15000`           | Pause for the load balancer on shutdown, and the hard limit                                          |
 
 The API refuses to start if the configuration is invalid or unsafe for production.
 

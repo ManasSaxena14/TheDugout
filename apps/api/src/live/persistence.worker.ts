@@ -41,7 +41,7 @@ export class PersistenceWorker implements OnApplicationBootstrap, OnApplicationS
   ) {
     lifecycle.onDrain(() => this.flush());
     // Events in Redis not yet written to PostgreSQL: how far the permanent record trails
-    metrics.gaugeOnScrape('hx_event_backlog', 'Events waiting to be persisted', async () => {
+    metrics.gaugeOnScrape('lf_event_backlog', 'Events waiting to be persisted', async () => {
       let total = 0;
       for (const auctionId of await this.store.activeAuctions()) {
         total += await this.store.streamLength(auctionId);

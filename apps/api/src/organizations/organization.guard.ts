@@ -8,7 +8,7 @@ import { parseId } from '../common/parse.js';
 import { DatabaseService } from '../database/database.service.js';
 import { memberships } from '../database/schema.js';
 
-const PERMISSION = 'hx:permission';
+const PERMISSION = 'lf:permission';
 export const RequirePermission = (permission: Permission) => SetMetadata(PERMISSION, permission);
 
 // A membership looked up moments ago is reused, because a busy room checks the same one on every

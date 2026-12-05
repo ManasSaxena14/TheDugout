@@ -23,7 +23,7 @@ const envSchema = databaseEnvSchema
     REDIS_KEY_PREFIX: z
       .string()
       .regex(/^[a-z0-9:_-]{1,32}$/, 'must be 1-32 lowercase letters, digits or :_-')
-      .default('hx:'),
+      .default('lf:'),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),

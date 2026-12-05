@@ -12,7 +12,7 @@ import { formatDate } from '../../lib/format';
 import { keys } from '../../lib/query';
 import { useTitle } from '../../lib/useTitle';
 
-const STORAGE_KEY = 'hx:invitation';
+const STORAGE_KEY = 'lf:invitation';
 
 // The token survives a detour through sign-in in this tab only
 function readToken(): string | null {

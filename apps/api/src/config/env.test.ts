@@ -14,7 +14,7 @@ describe('loadEnv', () => {
       NODE_ENV: 'development',
       HOST: '127.0.0.1',
       PORT: 4000,
-      REDIS_KEY_PREFIX: 'hx:',
+      REDIS_KEY_PREFIX: 'lf:',
       LOG_LEVEL: 'info',
       DEPENDENCY_TIMEOUT_MS: 2000,
       DB_CONNECT_TIMEOUT_MS: 10_000,
