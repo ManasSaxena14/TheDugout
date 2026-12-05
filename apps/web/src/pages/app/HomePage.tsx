@@ -136,7 +136,7 @@ export function HomePage() {
           aria-hidden
           className="pointer-events-none absolute -inset-x-[50vw] -top-40 -bottom-24 -z-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
         >
-          <Silk strength={0.8} />
+          <Silk strength={0.6} />
         </div>
         <div className="relative z-10">
           <p className="tag text-ice">Hey {firstName}</p>
