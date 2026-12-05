@@ -1,36 +1,33 @@
 import { cn } from '../../lib/cn';
 
-// A bid paddle raised mid-auction, with D on its face: the dugout every team starts from. The letters
-// are drawn as shapes so the mark reads the same without the display font, as in the favicon.
-// Hovering a link that holds it lifts the paddle a little further. Kept in step with
-// public/favicon.svg.
+// The D laid on its flat side becomes the dugout: a dome on the touchline with the long opening
+// the team watches from. One solid shape with one cut, so it holds at favicon size and in one
+// colour. Kept in step with public/favicon.svg.
+const LOGO_PATH =
+  'M4 50a28 28 0 0 1 56 0z M16 37.5a3 3 0 0 1 3-3h26a3 3 0 0 1 0 6h-26a3 3 0 0 1-3-3z';
+
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" aria-hidden className={cn('size-[1.5em] shrink-0', className)}>
-      <rect width="64" height="64" rx="16" fill="var(--color-paddle)" />
-      <g className="origin-[32px_56px] rotate-[14deg] transition-transform duration-200 ease-spring group-hover/logo:rotate-[4deg] motion-reduce:transition-none">
-        <rect x="29" y="38" width="6" height="20" rx="3" fill="var(--color-paddle-ink)" />
-        <circle cx="32" cy="25" r="17" fill="var(--color-paddle-ink)" />
-        <g fill="none" stroke="var(--color-paddle)" strokeWidth="4.4">
-          <path d="M26 17.5v14h4.5a7 7 0 0 0 0-14z" />
-        </g>
-      </g>
+    <svg
+      viewBox="3 21 58 30"
+      aria-hidden
+      className={cn('h-[0.9em] w-[1.74em] shrink-0', className)}
+    >
+      <path d={LOGO_PATH} fill="currentColor" fillRule="evenodd" />
     </svg>
   );
 }
 
-// The mark, then the name, with Dugout in the accent
+// Mark, then the name set wide in capitals with the article stepped down, like a stadium sign
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span
-      className={cn(
-        'group/logo shout inline-flex items-center gap-[0.5em] leading-none tracking-[-0.01em]',
-        className,
-      )}
+      className={cn('inline-flex items-center gap-[0.55em] leading-none text-chalk', className)}
     >
-      <LogoMark />
-      <span>
-        The <span className="text-paddle">Dugout</span>
+      <LogoMark className="text-paddle" />
+      <span className="flex items-baseline gap-[0.3em] font-display uppercase [font-stretch:125%]">
+        <span className="text-[0.62em] font-semibold tracking-[0.08em] text-mist">The</span>
+        <span className="font-extrabold tracking-[0.02em]">Dugout</span>
       </span>
     </span>
   );
