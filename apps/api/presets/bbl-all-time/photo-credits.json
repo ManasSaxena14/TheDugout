@@ -61,8 +61,10 @@
  },
  "808f425a": {
   "name": "James Faulkner",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/James%20Faulkner.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/JAMES_FAULKNER_%2811704434875%29_%28cropped%29.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "NAPARAZZI"
  },
  "b681e71e": {
   "name": "Glenn Maxwell",
@@ -141,8 +143,10 @@
  },
  "69d03465": {
   "name": "Alex Carey",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wicket-keeper%20Alex%20Carey%20at%20Perth%20Stadium%2C%20First%20Test%20Australia%20versus%20West%20Indies%2C%202%20December%202022%2005.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Alex_Carey_wicket-keeping_Ashes_2021_%28cropped%29.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "WikiWanderer261"
  },
  "9de62878": {
   "name": "Shadab Khan",
@@ -216,8 +220,10 @@
  },
  "6b71e6cf": {
   "name": "Kumar Sangakkara",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sangakkara%20%28portrait%29.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/KUMAR_SANGAKKARA_%285155171149%29.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "NAPARAZZI"
  },
  "33155d1b": {
   "name": "Ian Bell",
@@ -251,13 +257,17 @@
  },
  "addfb70e": {
   "name": "Shaun Tait",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Shaun%20Tait%203.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Shaun_Tait_coaching_AFG_cricket_team.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 3.0",
+  "artist": "Afghanistan Cricket Board"
  },
  "eba6a852": {
   "name": "Stuart Broad",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Stuart%20Broad3.JPG?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Stuart_broad.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Brian Minkoff-London Pixels"
  },
  "f5180fe6": {
   "name": "Mitchell Johnson",
@@ -301,13 +311,17 @@
  },
  "0164b064": {
   "name": "Michael Neser",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/4%2006%20Michael%20Neser.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/20251224_Michael_Neser_03.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "DustyNail"
  },
  "56b93d46": {
   "name": "Beau Webster",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/1%2017%20Beau%20Webster.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/2_10_Beau_Webster_mugshot.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "Public domain",
+  "artist": "Dave Morton"
  },
  "9a0e4ca5": {
   "name": "Seb Gotch",
@@ -536,8 +550,10 @@
  },
  "502b2c81": {
   "name": "Xavier Doherty",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/XAVIER%20DOHERTY.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/XAVIER_DOHERTY_%283071566113%29.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "NAPARAZZI"
  },
  "3d8feaf8": {
   "name": "Mitchell Marsh",
@@ -551,8 +567,10 @@
  },
  "bdadf7da": {
   "name": "Joe Denly",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joe%20Denly.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joe_Denly_TW_18.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC0",
+  "artist": "Blue Square Thing"
  },
  "70c4f525": {
   "name": "Jon Holland",
@@ -616,8 +634,10 @@
  },
  "a818c1be": {
   "name": "Trent Boult",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Trent%20Boult.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Trent_Boult_cropped.png?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "www.davidmolloyphotography.com from Sydney, Australia"
  },
  "3d0ed2f9": {
   "name": "Jake Ball",
@@ -685,7 +705,7 @@
   "source": "Wikimedia Commons"
  },
  "5bb5a915": {
-  "name": "Morn\u00e9 Morkel",
+  "name": "Morné Morkel",
   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Morne%20Morkel.jpg?width=480",
   "source": "Wikimedia Commons"
  },
@@ -716,8 +736,10 @@
  },
  "c4487b84": {
   "name": "AB de Villiers",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/AB%20de%20Villiers%20glove.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/AB_de_Villiers_2.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "paddynapper"
  },
  "dcce6f09": {
   "name": "David Warner",
@@ -726,8 +748,10 @@
  },
  "a343262c": {
   "name": "Joe Root",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/England%20captain%20Joe%20Root%202019.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joe_Root_HIP1487_%28cropped%29.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "University of Wolverhampton"
  },
  "24bb1c2f": {
   "name": "Haris Rauf",
@@ -856,8 +880,10 @@
  },
  "eaa76d3c": {
   "name": "Cameron Green",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jermaine%20Blackwood%20batting%20and%20Cameron%20Green%20bowling%20at%20Perth%20Stadium%2C%20First%20Test%20Australia%20versus%20West%20Indies%2C%202%20December%202022%2004.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/RSA_vs_AUS_Day_4-Cameron_Green-1.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "EGilham"
  },
  "922e1b19": {
   "name": "Zak Crawley",
@@ -886,8 +912,10 @@
  },
  "218d4d78": {
   "name": "Matt Renshaw",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Renshaw2019a.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/RSA_vs_AUS_Day_2-Matt_Renshaw-5.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "EGilham"
  },
  "38c276e1": {
   "name": "Nathan McAndrew",
@@ -1006,8 +1034,10 @@
  },
  "d18f9182": {
   "name": "Mahela Jayawardene",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mahela%20Jayawardene.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mahela_Jayawardene_3.JPG?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "Amal316"
  },
  "78eb4223": {
   "name": "Kemar Roach",
@@ -1026,8 +1056,10 @@
  },
  "d7c6af50": {
   "name": "Daniel Vettori",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Daniel%20Vettori%2C%20Dunedin%2C%20NZ%2C%202009.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/20251224_Daniel_Vettori.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "DustyNail"
  },
  "f846de6a": {
   "name": "Marlon Samuels",
@@ -1061,8 +1093,10 @@
  },
  "8305580c": {
   "name": "Michael Carberry",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Michael%20carberry%20lords.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/MICHAEL_CARBERRY_%2811705068893%29.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "NAPARAZZI"
  },
  "961b8ff1": {
   "name": "Tom Alsop",
@@ -1121,8 +1155,10 @@
  },
  "16043342": {
   "name": "Andrew McDonald",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Andrew%20McDonald%202010.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/ANDREW_MCDONALD_%286299601707%29.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "NAPARAZZI"
  },
  "8a75e999": {
   "name": "Babar Azam",

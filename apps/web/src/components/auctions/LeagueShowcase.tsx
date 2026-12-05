@@ -3,6 +3,7 @@ import { ArrowRight, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '../../lib/cn';
+import { facePosition } from '../../lib/photo';
 import { CompetitionLogo } from '../ui/CompetitionLogo';
 import { Crest } from '../ui/Crest';
 import { PlayerPhoto } from '../ui/PlayerPhoto';
@@ -172,12 +173,13 @@ export function PairCard({ preset, onStart }: { preset: AuctionPreset; onStart?:
       >
         {lead ? (
           <img
-            src={lead.imageUrl}
+            src={lead.imageUrl.split('#')[0]}
+            style={{ objectPosition: facePosition(lead.imageUrl) }}
             alt=""
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="size-full object-cover object-top opacity-30 transition-[transform,translate,scale,rotate,opacity] duration-700 ease-snap group-hover:scale-105 group-hover:opacity-45 lg:opacity-45 lg:group-hover:opacity-60"
+            className="size-full object-cover opacity-30 transition-[transform,translate,scale,rotate,opacity] duration-700 ease-snap group-hover:scale-105 group-hover:opacity-45 lg:opacity-45 lg:group-hover:opacity-60"
           />
         ) : (
           <SportField

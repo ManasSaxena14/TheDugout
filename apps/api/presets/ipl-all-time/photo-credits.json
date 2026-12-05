@@ -107,9 +107,9 @@
   "ref": "c4487b84",
   "name": "AB de Villiers",
   "file": "c4487b84.jpg",
-  "licence": "CC BY-SA 4.0",
-  "artist": "YellowMonkey/Blnguyen",
-  "source": "https://commons.wikimedia.org/wiki/File:AB_de_Villiers_glove.jpg"
+  "licence": "CC BY-SA 2.0",
+  "artist": "paddynapper",
+  "source": "https://commons.wikimedia.org/wiki/File:AB_de_Villiers_2.jpg"
  },
  {
   "ref": "93b4fc78",
@@ -235,9 +235,9 @@
   "ref": "85ec8e33",
   "name": "SS Iyer",
   "file": "85ec8e33.jpg",
-  "licence": "CC BY 3.0",
-  "artist": "247 Entertainment",
-  "source": "https://commons.wikimedia.org/wiki/File:Shreyas_Iyer_2021.jpg"
+  "licence": "CC0",
+  "artist": "The Tigers Squadron",
+  "source": "https://commons.wikimedia.org/wiki/File:Captain_Shreyas_Iyer_%28Sarpanch_Sahab%29_in_T20.jpg"
  },
  {
   "ref": "4329fbb5",
@@ -300,8 +300,8 @@
   "name": "Shubman Gill",
   "file": "b4b99816.jpg",
   "licence": "CC BY 3.0",
-  "artist": "Bollywood Hungama",
-  "source": "https://commons.wikimedia.org/wiki/File:Shubman_Gill_2023_(cropped).jpg"
+  "artist": "CRICKETNEXT",
+  "source": "https://commons.wikimedia.org/wiki/File:Shubman_Gill.jpg"
  },
  {
   "ref": "8cf9814c",
@@ -323,9 +323,9 @@
   "ref": "a818c1be",
   "name": "TA Boult",
   "file": "a818c1be.jpg",
-  "licence": "CC BY-SA 4.0",
-  "artist": "YellowMonkey/Blnguyen",
-  "source": "https://commons.wikimedia.org/wiki/File:Trent_Boult.jpg"
+  "licence": "CC BY 2.0",
+  "artist": "www.davidmolloyphotography.com from Sydney, Australia",
+  "source": "https://commons.wikimedia.org/wiki/File:Trent_Boult_cropped.png"
  },
  {
   "ref": "d9273ee7",
@@ -589,7 +589,7 @@
   "file": "f19ccfad.jpg",
   "licence": "CC BY-SA 4.0",
   "artist": "Dee03",
-  "source": "https://commons.wikimedia.org/wiki/File:Washington_Sundar.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Washington_Sundar_2.jpg"
  },
  {
   "ref": "2e8994e7",
@@ -619,17 +619,17 @@
   "ref": "d18f9182",
   "name": "DPMD Jayawardene",
   "file": "d18f9182.jpg",
-  "licence": "CC BY 2.0",
-  "artist": "Hashir Milhan from Colombo, Sri Lanka",
-  "source": "https://commons.wikimedia.org/wiki/File:Mahela_Jayawardene.jpg"
+  "licence": "CC BY-SA 4.0",
+  "artist": "Amal316",
+  "source": "https://commons.wikimedia.org/wiki/File:Mahela_Jayawardene_3.JPG"
  },
  {
   "ref": "d027ba9f",
   "name": "KS Williamson",
   "file": "d027ba9f.jpg",
-  "licence": "CC BY-SA 2.0",
-  "artist": "Mark Lockett",
-  "source": "https://commons.wikimedia.org/wiki/File:Kane_Williamson_in_2019.jpg"
+  "licence": "CC BY 3.0",
+  "artist": "CRICKETNEXT",
+  "source": "https://commons.wikimedia.org/wiki/File:Kane_Williamson.jpg"
  },
  {
   "ref": "8b3e9c7c",
@@ -715,9 +715,9 @@
   "ref": "6b71e6cf",
   "name": "KC Sangakkara",
   "file": "6b71e6cf.jpg",
-  "licence": "CC BY 2.0",
-  "artist": "Sangakkara.jpg: TonyPatterson\nderivative work: Chamal N (talk)",
-  "source": "https://commons.wikimedia.org/wiki/File:Sangakkara_(portrait).jpg"
+  "licence": "CC BY-SA 2.0",
+  "artist": "NAPARAZZI",
+  "source": "https://commons.wikimedia.org/wiki/File:KUMAR_SANGAKKARA_%285155171149%29.jpg"
  },
  {
   "ref": "5bb5a915",
@@ -731,9 +731,9 @@
   "ref": "6a26221c",
   "name": "AK Markram",
   "file": "6a26221c.jpg",
-  "licence": "CC0",
-  "artist": "Marcel Sigg",
-  "source": "https://commons.wikimedia.org/wiki/File:Aiden_Markram.jpg"
+  "licence": "CC BY 3.0",
+  "artist": "Michael Sherman",
+  "source": "https://commons.wikimedia.org/wiki/File:Aiden_Markram_interview_after_WTC_final_2025_%28cropped%29.png"
  },
  {
   "ref": "5574750c",
@@ -836,8 +836,8 @@
   "name": "JP Faulkner",
   "file": "808f425a.jpg",
   "licence": "CC BY-SA 2.0",
-  "artist": "Eoin_Morgan_and_James_Faulkner.jpg: Nic Redhead from Birmingham, UK\nderivative work: StAnselm",
-  "source": "https://commons.wikimedia.org/wiki/File:James_Faulkner.jpg"
+  "artist": "NAPARAZZI",
+  "source": "https://commons.wikimedia.org/wiki/File:JAMES_FAULKNER_%2811704434875%29_%28cropped%29.jpg"
  },
  {
   "ref": "acee4cc4",
@@ -875,9 +875,9 @@
   "ref": "3fb19989",
   "name": "MA Starc",
   "file": "3fb19989.jpg",
-  "licence": "Public domain",
-  "artist": "Dave Morton",
-  "source": "https://commons.wikimedia.org/wiki/File:4_23_Mitchell_Starc.jpg"
+  "licence": "CC BY-SA 2.0",
+  "artist": "NAPARAZZI",
+  "source": "https://commons.wikimedia.org/wiki/File:Mitchell_Starc_2008.jpg"
  },
  {
   "ref": "0f721006",
@@ -1084,8 +1084,8 @@
   "name": "C Green",
   "file": "eaa76d3c.jpg",
   "licence": "CC BY-SA 4.0",
-  "artist": "Calistemon",
-  "source": "https://commons.wikimedia.org/wiki/File:Jermaine_Blackwood_batting_and_Cameron_Green_bowling_at_Perth_Stadium,_First_Test_Australia_versus_West_Indies,_2_December_2022_04.jpg"
+  "artist": "EGilham",
+  "source": "https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_4-Cameron_Green-1.jpg"
  },
  {
   "ref": "45eda7c8",
@@ -1133,7 +1133,7 @@
   "file": "5056011d.jpg",
   "licence": "CC BY-SA 2.0",
   "artist": "NAPARAZZI",
-  "source": "https://commons.wikimedia.org/wiki/File:George_Bailey_2008.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:GEORGE_BAILEY_%2811704473055%29.jpg"
  },
  {
   "ref": "9440ef41",
@@ -1227,9 +1227,9 @@
   "ref": "d7c6af50",
   "name": "DL Vettori",
   "file": "d7c6af50.jpg",
-  "licence": "CC BY-SA 3.0",
-  "artist": "Benchill",
-  "source": "https://commons.wikimedia.org/wiki/File:Daniel_Vettori,_Dunedin,_NZ,_2009.jpg"
+  "licence": "CC BY-SA 4.0",
+  "artist": "DustyNail",
+  "source": "https://commons.wikimedia.org/wiki/File:20251224_Daniel_Vettori.jpg"
  },
  {
   "ref": "7c503806",
@@ -1507,9 +1507,9 @@
   "ref": "addfb70e",
   "name": "SW Tait",
   "file": "addfb70e.jpg",
-  "licence": "CC BY-SA 4.0",
-  "artist": "YellowMonkey/Blnguyen",
-  "source": "https://commons.wikimedia.org/wiki/File:Shaun_Tait_3.jpg"
+  "licence": "CC BY 3.0",
+  "artist": "Afghanistan Cricket Board",
+  "source": "https://commons.wikimedia.org/wiki/File:Shaun_Tait_coaching_AFG_cricket_team.jpg"
  },
  {
   "ref": "0c94f480",
@@ -1555,9 +1555,9 @@
   "ref": "ae091d39",
   "name": "SA Asnodkar",
   "file": "ae091d39.jpg",
-  "licence": "CC BY 2.0",
-  "artist": "Chris Brown",
-  "source": "https://commons.wikimedia.org/wiki/File:Swapnil_Asnodkar_2009.jpg"
+  "licence": "CC BY-SA 4.0",
+  "artist": "Akshayparmar.gu",
+  "source": "https://commons.wikimedia.org/wiki/File:Swapnil_asnodkar_With_Rashid_Zirak_%28cropped%29.jpg"
  },
  {
   "ref": "cf73ad76",
@@ -1819,9 +1819,9 @@
   "ref": "7f048519",
   "name": "DJ Willey",
   "file": "7f048519.jpg",
-  "licence": "CC BY 3.0",
-  "artist": "Whatisthefrequencykenneth",
-  "source": "https://commons.wikimedia.org/wiki/File:David_WIlley.JPG"
+  "licence": "PDM-owner",
+  "artist": "Dave Morton",
+  "source": "https://commons.wikimedia.org/wiki/File:David_Willey_%2851223172836%29_%28cropped%29.jpg"
  },
  {
   "ref": "9385de2e",
@@ -1907,9 +1907,9 @@
   "ref": "eea6b7f1",
   "name": "SP Fleming",
   "file": "eea6b7f1.jpg",
-  "licence": "CC BY-SA 3.0",
-  "artist": "Oliver Brown",
-  "source": "https://commons.wikimedia.org/wiki/File:Stephen_Fleming_captain.jpg"
+  "licence": "CC BY 4.0",
+  "artist": "New Zealand Government, Office of the Governor-General",
+  "source": "https://commons.wikimedia.org/wiki/File:Stephen_Fleming_ONZM_%28cropped%29.jpg"
  },
  {
   "ref": "ea0cdc12",
@@ -1923,9 +1923,9 @@
   "ref": "16043342",
   "name": "AB McDonald",
   "file": "16043342.jpg",
-  "licence": "CC BY-SA 3.0",
-  "artist": "Helenabella",
-  "source": "https://commons.wikimedia.org/wiki/File:Andrew_McDonald_2010.jpg"
+  "licence": "CC BY-SA 2.0",
+  "artist": "NAPARAZZI",
+  "source": "https://commons.wikimedia.org/wiki/File:ANDREW_MCDONALD_%286299601707%29.jpg"
  },
  {
   "ref": "e84ac20c",
@@ -2051,9 +2051,9 @@
   "ref": "a386e91b",
   "name": "PD Collingwood",
   "file": "a386e91b.jpg",
-  "licence": "CC BY-SA 3.0",
-  "artist": "Blnguyen",
-  "source": "https://commons.wikimedia.org/wiki/File:Paul_Collingwood.jpg"
+  "licence": "CC BY 2.0",
+  "artist": "Ben Sutherland",
+  "source": "https://commons.wikimedia.org/wiki/File:Paul_Collingwood%2C_2019_Ashes.jpg"
  },
  {
   "ref": "f5f18a18",
@@ -2348,8 +2348,8 @@
   "name": "AT Carey",
   "file": "69d03465.jpg",
   "licence": "CC BY-SA 4.0",
-  "artist": "Calistemon",
-  "source": "https://commons.wikimedia.org/wiki/File:Wicket-keeper_Alex_Carey_at_Perth_Stadium,_First_Test_Australia_versus_West_Indies,_2_December_2022_05.jpg"
+  "artist": "WikiWanderer261",
+  "source": "https://commons.wikimedia.org/wiki/File:Alex_Carey_wicket-keeping_Ashes_2021_%28cropped_2%29.jpg"
  },
  {
   "ref": "249d60c9",
@@ -2372,8 +2372,8 @@
   "name": "JE Root",
   "file": "a343262c.jpg",
   "licence": "CC BY 2.0",
-  "artist": "Ben Sutherland",
-  "source": "https://commons.wikimedia.org/wiki/File:England_captain_Joe_Root_2019.jpg"
+  "artist": "University of Wolverhampton",
+  "source": "https://commons.wikimedia.org/wiki/File:Joe_Root_HIP1487_%28cropped%29.jpg"
  },
  {
   "ref": "402f8494",
@@ -2571,9 +2571,9 @@
   "ref": "bdadf7da",
   "name": "JL Denly",
   "file": "bdadf7da.jpg",
-  "licence": "CC BY-SA 3.0",
-  "artist": "Harrias",
-  "source": "https://commons.wikimedia.org/wiki/File:Joe_Denly.jpg"
+  "licence": "CC0",
+  "artist": "Blue Square Thing",
+  "source": "https://commons.wikimedia.org/wiki/File:Joe_Denly_TW_18.jpg"
  },
  {
   "ref": "19b9f399",
@@ -2660,8 +2660,8 @@
   "name": "Mashrafe Mortaza",
   "file": "e186f49c.jpg",
   "licence": "CC BY-SA 4.0",
-  "artist": "Ahmed Salahuddin BD",
-  "source": "https://commons.wikimedia.org/wiki/File:Mashrafe_2016_(5).jpg"
+  "artist": "Jubair1985",
+  "source": "https://commons.wikimedia.org/wiki/File:Mashrafe_Bin_Mortaza_%28cropped%29.jpg"
  },
  {
   "ref": "2bb09eb2",
@@ -2707,9 +2707,9 @@
   "ref": "0164b064",
   "name": "MG Neser",
   "file": "0164b064.jpg",
-  "licence": "Public domain",
-  "artist": "Dave Morton",
-  "source": "https://commons.wikimedia.org/wiki/File:4_06_Michael_Neser.jpg"
+  "licence": "CC BY-SA 4.0",
+  "artist": "DustyNail",
+  "source": "https://commons.wikimedia.org/wiki/File:20251224_Michael_Neser_03.jpg"
  },
  {
   "ref": "1c914163",
@@ -2928,5 +2928,12 @@
   "licence": "CC BY 2.0",
   "artist": "public.resource.org",
   "source": "https://www.flickr.com/photos/8212496@N06/27356813512"
+ },
+ {
+  "ref": "0c432afb",
+  "name": "Prasanth Parameswaran",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Arunmenon21",
+  "source": "https://commons.wikimedia.org/wiki/File:Prasanth_Parameswaran_in_RCB.jpg"
  }
 ]
