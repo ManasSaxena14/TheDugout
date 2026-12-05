@@ -1,7 +1,7 @@
 import { createOrganizationRequestSchema, type OrganizationDetail } from '@hammerxi/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Gavel, Plus } from 'lucide-react';
-import {type FormEvent, useEffect, useRef} from 'react';
+import { type FormEvent, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { FeaturedCard, UpcomingCard } from '../../components/auctions/FeaturedCard';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
@@ -25,7 +25,6 @@ import { lotNumber, timeAgo } from '../../lib/format';
 import { useOrganizations } from '../../lib/organizations';
 import { keys } from '../../lib/query';
 import { useTitle } from '../../lib/useTitle';
-
 
 // Cards cycle through three looks so a grid of leagues never reads as one repeated tile
 const finishes = [
@@ -125,9 +124,8 @@ export function HomePage() {
         <div className="relative z-10">
           <p className="tag text-ice">Hey {firstName}</p>
           <Headline className="mt-4 max-w-3xl text-[clamp(2.5rem,7vw,5.25rem)] leading-[0.9]">
-            <Word>Pick</Word> <Word>an</Word> <Word>auction.</Word>{' '}
-            <Word>Bring</Word> <Word>the</Word>{' '}
-            <Word>hammer.</Word>
+            <Word>Pick</Word> <Word>an</Word> <Word>auction.</Word> <Word>Bring</Word>{' '}
+            <Word>the</Word> <Word>hammer.</Word>
           </Headline>
           <p className="mt-5 max-w-xl text-lead text-mist">
             Pick a league, invite your friends with one link and hand any empty team to a bot. Every
@@ -137,7 +135,7 @@ export function HomePage() {
             {featured.length > 0 && (
               <Link
                 to="/auctions/new"
-                className="sheen shout group inline-flex h-13 items-center gap-3 rounded-control bg-paddle px-6 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
+                className="sheen shout group inline-flex h-13 items-center gap-3 rounded-control bg-paddle px-6 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,translate,scale,rotate,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
               >
                 <Gavel
                   aria-hidden
@@ -183,28 +181,35 @@ export function HomePage() {
       <OrderOfPlay reel={show.reel} current={show.current} sales={show.sales} />
 
       <section aria-labelledby="featured-heading">
-        <h2 id="featured-heading" className="tag text-haze">
+        <h2 id="featured-heading" className="reveal tag text-haze">
           Featured auctions
         </h2>
         {catalogue.isPending ? (
-          <p className="mt-5 flex items-center gap-3 text-mist">
-            <Spinner /> Loading auctions…
-          </p>
+          <div aria-busy className="mt-5 grid gap-5 lg:grid-cols-2">
+            <span className="sr-only">Loading auctions…</span>
+            {[0, 1, 2, 3].map((index) => (
+              <div key={index} aria-hidden className="shimmer h-72 rounded-sheet" />
+            ))}
+          </div>
         ) : catalogue.isError ? (
           <Notice tone="danger" className="mt-5">
             Could not load the featured auctions. Refresh to try again.
           </Notice>
         ) : (
           <>
-            <div className="stagger mt-5 grid gap-5 lg:auto-rows-fr lg:grid-cols-2">
+            <div className="mt-5 grid gap-5 lg:auto-rows-fr lg:grid-cols-2">
               {featured.map((preset) => (
-                <FeaturedCard key={preset.id} preset={preset} />
+                <div key={preset.id} className="reveal h-full">
+                  <FeaturedCard preset={preset} />
+                </div>
               ))}
             </div>
             {upcoming.length > 0 && (
-              <div className="stagger mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {upcoming.map((league) => (
-                  <UpcomingCard key={league.id} league={league} />
+                  <div key={league.id} className="reveal h-full">
+                    <UpcomingCard league={league} />
+                  </div>
                 ))}
               </div>
             )}
@@ -223,38 +228,40 @@ export function HomePage() {
               : 'The groups you run auctions with. Open one to see its auctions, members and settings.'}
           </p>
         </div>
-        <div className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((organization, index) => (
-            <Tilt key={organization.id} className="h-full">
-              <Link
-                to={`/orgs/${organization.id}`}
-                className={cn(
-                  'spotlight group relative flex h-full min-h-56 flex-col justify-between overflow-hidden rounded-card p-6 transition-transform duration-200 ease-snap active:scale-[0.98]',
-                  finishes[index % finishes.length],
-                )}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="shout text-mega leading-none opacity-25 tabular">
-                    {lotNumber(index)}
-                  </span>
-                  <span className="flex size-11 items-center justify-center rounded-full bg-void/15 transition-transform duration-200 ease-spring group-hover:rotate-45">
-                    <ArrowUpRight aria-hidden className="size-5" />
-                  </span>
-                </div>
-                <div>
-                  <h2 className="shout text-h3 break-words">{organization.name}</h2>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-small text-[var(--muted)]">
-                    <Paddle role={organization.role} inverse={index % finishes.length !== 2} />
-                    <span>Created {timeAgo(organization.createdAt)}</span>
+            <div key={organization.id} className="reveal h-full">
+              <Tilt className="h-full">
+                <Link
+                  to={`/orgs/${organization.id}`}
+                  className={cn(
+                    'spotlight group relative flex h-full min-h-56 flex-col justify-between overflow-hidden rounded-card p-6 transition-transform duration-200 ease-snap active:scale-[0.98]',
+                    finishes[index % finishes.length],
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="shout text-mega leading-none opacity-25 tabular">
+                      {lotNumber(index)}
+                    </span>
+                    <span className="flex size-11 items-center justify-center rounded-full bg-void/15 transition-transform duration-200 ease-spring group-hover:rotate-45">
+                      <ArrowUpRight aria-hidden className="size-5" />
+                    </span>
                   </div>
-                </div>
-              </Link>
-            </Tilt>
+                  <div>
+                    <h2 className="shout text-h3 break-words">{organization.name}</h2>
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-small text-[var(--muted)]">
+                      <Paddle role={organization.role} inverse={index % finishes.length !== 2} />
+                      <span>Created {timeAgo(organization.createdAt)}</span>
+                    </div>
+                  </div>
+                </Link>
+              </Tilt>
+            </div>
           ))}
 
           <div
             className={cn(
-              'glass spotlight relative rounded-card p-6',
+              'reveal glass spotlight relative rounded-card p-6',
               empty && 'sm:col-span-2 lg:col-span-2',
             )}
           >

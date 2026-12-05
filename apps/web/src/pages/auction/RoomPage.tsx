@@ -407,7 +407,7 @@ export function RoomPage() {
               onClick={() => void placeBid()}
               disabled={!canBid}
               className={cn(
-                'sheen shout relative flex min-h-28 w-full flex-col items-center justify-center gap-1 rounded-sheet px-5 py-4 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-[transform,box-shadow,background-color,opacity] duration-150 ease-snap sm:min-h-32',
+                'sheen shout relative flex min-h-28 w-full flex-col items-center justify-center gap-1 rounded-sheet px-5 py-4 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-[transform,translate,scale,rotate,box-shadow,background-color,opacity] duration-150 ease-snap sm:min-h-32',
                 'bg-paddle text-paddle-ink shadow-[0_10px_0_var(--color-paddle-deep),0_30px_60px_-20px_rgb(255_61_90/0.45)] enabled:hover:bg-paddle-bright enabled:active:translate-y-[9px] enabled:active:shadow-[0_1px_0_var(--color-paddle-deep)]',
                 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paddle',
                 'disabled:cursor-not-allowed disabled:bg-stand disabled:text-smoke disabled:shadow-none',
@@ -427,7 +427,12 @@ export function RoomPage() {
                 'Purse too low'
               ) : (
                 <>
-                  <span className="tabular">Bid {formatMoney(nextAmount, currency)}</span>
+                  <span
+                    key={nextAmount}
+                    className="inline-block tabular motion-safe:animate-[tick_300ms_var(--ease-snap)]"
+                  >
+                    Bid {formatMoney(nextAmount, currency)}
+                  </span>
                   {bidderTeam && (
                     <span className="font-sans text-small font-bold tracking-normal normal-case opacity-70">
                       for {bidderTeam.name}
@@ -644,7 +649,7 @@ export function RoomPage() {
                     {myTeam && myTeam.squadSize > 0 && (
                       <Link
                         to={`/orgs/${orgId}/auctions/${auctionId}/teams/${myTeam.id}`}
-                        className="inline-flex h-12 items-center gap-2 rounded-control bg-paddle px-5 text-body font-semibold text-paddle-ink transition-[transform,background-color] duration-150 hover:bg-paddle-bright active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
+                        className="inline-flex h-12 items-center gap-2 rounded-control bg-paddle px-5 text-body font-semibold text-paddle-ink transition-[transform,translate,scale,rotate,background-color] duration-150 hover:bg-paddle-bright active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
                       >
                         <Shirt className="size-5" aria-hidden />
                         Pick your {sideNames[auction.sport]} and captain
@@ -770,7 +775,8 @@ function ToggleButton({
       aria-pressed={on}
       className={cn(
         barLink,
-        on && 'bg-paddle/10 text-paddle shadow-[inset_0_0_0_1px_var(--color-paddle)] hover:text-paddle',
+        on &&
+          'bg-paddle/10 text-paddle shadow-[inset_0_0_0_1px_var(--color-paddle)] hover:text-paddle',
       )}
     >
       {on ? <On className="size-4" aria-hidden /> : <Off className="size-4" aria-hidden />}
@@ -817,7 +823,15 @@ function PriceDesk({
         </div>
       ) : (
         <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
+          <div className="relative min-w-0">
+            {/* Each accepted bid sends a soft pulse out from the price, so a raise is felt */}
+            {leader && (
+              <span
+                key={`${lot.price}-${leader.id}`}
+                aria-hidden
+                className="pointer-events-none absolute -inset-x-8 -inset-y-6 bg-[radial-gradient(closest-side,rgb(236_213_168/0.2),transparent)] opacity-0 motion-safe:animate-[pulse-out_900ms_var(--ease-snap)]"
+              />
+            )}
             <p className="tag text-haze">{leader ? 'Highest bid' : 'Opening at'}</p>
             <RollingPrice
               value={lot.price}
@@ -832,7 +846,10 @@ function PriceDesk({
                   franchise={leader}
                   className="size-11 animate-[pop_300ms_var(--ease-spring)]"
                 />
-                <span className="min-w-0">
+                <span
+                  key={leader.id}
+                  className="min-w-0 motion-safe:animate-[tick_320ms_var(--ease-snap)]"
+                >
                   <span className="block truncate font-semibold text-chalk">{leader.name}</span>
                   <span className="block truncate text-small text-haze">{runBy(leader)}</span>
                 </span>

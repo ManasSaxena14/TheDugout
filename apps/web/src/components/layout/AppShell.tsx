@@ -57,7 +57,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 bg-void/85 shadow-[0_1px_0_var(--color-rail)] backdrop-blur-md print:hidden">
+      <header className="vt-header sticky top-0 z-30 bg-void/85 shadow-[0_1px_0_var(--color-rail)] backdrop-blur-md print:hidden">
         <div className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 sm:gap-6 sm:px-8 lg:px-12">
           <Link
             to="/"
@@ -75,7 +75,10 @@ export function AppShell({ user }: { user: CurrentUser }) {
             <Menu>
               <MenuTrigger className={cn(navItem({ isActive: Boolean(current) }), 'min-w-0')}>
                 <span className="truncate">{current?.name ?? 'Leagues'}</span>
-                <ChevronDown aria-hidden className="size-4 shrink-0 text-haze" />
+                <ChevronDown
+                  aria-hidden
+                  className="size-4 shrink-0 text-haze transition-transform duration-200 ease-snap in-data-[state=open]:rotate-180"
+                />
               </MenuTrigger>
               <MenuContent align="start">
                 <MenuLabel>Your leagues</MenuLabel>
@@ -103,7 +106,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
             <Link
               to="/auctions/new"
               aria-label="Create auction"
-              className="inline-flex h-11 items-center gap-2 rounded-control bg-paddle px-3 text-small font-bold text-paddle-ink transition-[transform,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle active:scale-[0.97] sm:px-4"
+              className="inline-flex h-11 items-center gap-2 rounded-control bg-paddle px-3 text-small font-bold text-paddle-ink transition-[transform,translate,scale,rotate,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle active:scale-[0.97] sm:px-4"
             >
               <Plus aria-hidden className="size-4" />
               <span aria-hidden className="max-sm:hidden">
@@ -121,7 +124,7 @@ export function AppShell({ user }: { user: CurrentUser }) {
             <Menu>
               <MenuTrigger
                 aria-label={`Account menu for ${user.displayName}`}
-                className="flex size-11 items-center justify-center rounded-full bg-stand text-small font-bold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,transform] duration-150 ease-snap hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle active:scale-95"
+                className="flex size-11 items-center justify-center rounded-full bg-stand text-small font-bold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,transform,translate,scale,rotate] duration-150 ease-snap hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle active:scale-95"
               >
                 {initials(user.displayName)}
               </MenuTrigger>

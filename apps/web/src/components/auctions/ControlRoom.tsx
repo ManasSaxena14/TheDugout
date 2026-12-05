@@ -30,7 +30,7 @@ export function FranchisePicker({
               key={team.code}
               className={cn(
                 'group relative flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-card px-2 py-4 text-center',
-                'transition-[box-shadow,background-color,transform] duration-200 ease-snap active:scale-[0.97]',
+                'transition-[box-shadow,background-color,transform,translate,scale,rotate] duration-200 ease-snap active:scale-[0.97]',
                 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-paddle',
                 selected
                   ? 'bg-paddle/10 shadow-[inset_0_0_0_2px_var(--color-paddle)]'
@@ -101,7 +101,7 @@ export function FormatPicker({
               key={mode.mode}
               className={cn(
                 'spotlight relative flex cursor-pointer flex-col gap-3 rounded-card p-5',
-                'transition-[box-shadow,background-color,transform] duration-200 ease-snap active:scale-[0.98]',
+                'transition-[box-shadow,background-color,transform,translate,scale,rotate] duration-200 ease-snap active:scale-[0.98]',
                 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-paddle',
                 selected
                   ? 'bg-paddle/10 shadow-[inset_0_0_0_2px_var(--color-paddle)]'
@@ -164,7 +164,7 @@ function SelectedMark({ on, className }: { on: boolean; className?: string }) {
     <span
       aria-hidden
       className={cn(
-        'flex size-6 items-center justify-center rounded-full transition-[transform,opacity,background-color] duration-200 ease-spring',
+        'flex size-6 items-center justify-center rounded-full transition-[transform,translate,scale,rotate,opacity,background-color] duration-200 ease-spring',
         on ? 'scale-100 bg-paddle text-paddle-ink opacity-100' : 'scale-50 bg-stand opacity-0',
         className,
       )}
@@ -193,7 +193,7 @@ export function ClockChips({
               key={seconds}
               className={cn(
                 'flex h-11 cursor-pointer items-center justify-center rounded-control text-small font-semibold tabular',
-                'transition-[background-color,color,box-shadow,transform] duration-150 ease-snap active:scale-95',
+                'transition-[background-color,color,box-shadow,transform,translate,scale,rotate] duration-150 ease-snap active:scale-95',
                 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-paddle',
                 selected
                   ? 'bg-paddle text-paddle-ink'
@@ -296,7 +296,7 @@ export function OverseasStepper({
             aria-label="Fewer overseas players"
             disabled={value === null || shown <= 0}
             onClick={() => step(-1)}
-            className="flex size-11 items-center justify-center rounded-control text-mist transition-colors enabled:hover:text-chalk enabled:active:scale-90 disabled:text-smoke"
+            className="flex size-11 items-center justify-center rounded-control text-mist transition-[color,scale] duration-150 ease-snap enabled:hover:text-chalk enabled:active:scale-90 disabled:text-smoke"
           >
             <Minus className="size-4" aria-hidden />
           </button>
@@ -308,7 +308,7 @@ export function OverseasStepper({
             aria-label="More overseas players"
             disabled={value === null || shown >= squadMax}
             onClick={() => step(1)}
-            className="flex size-11 items-center justify-center rounded-control text-mist transition-colors enabled:hover:text-chalk enabled:active:scale-90 disabled:text-smoke"
+            className="flex size-11 items-center justify-center rounded-control text-mist transition-[color,scale] duration-150 ease-snap enabled:hover:text-chalk enabled:active:scale-90 disabled:text-smoke"
           >
             <Plus className="size-4" aria-hidden />
           </button>
@@ -318,7 +318,7 @@ export function OverseasStepper({
           aria-pressed={value === null}
           onClick={() => onChange(value === null ? usual : null)}
           className={cn(
-            'h-11 rounded-control px-4 text-small font-semibold transition-[background-color,color,transform] duration-150 ease-snap active:scale-95',
+            'h-11 rounded-control px-4 text-small font-semibold transition-[background-color,color,transform,translate,scale,rotate] duration-150 ease-snap active:scale-95',
             value === null
               ? 'bg-paddle text-paddle-ink'
               : 'bg-stand text-mist shadow-[inset_0_0_0_1px_var(--color-rail)] hover:text-chalk',

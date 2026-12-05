@@ -80,7 +80,7 @@ function LeaguePicker({ presets }: { presets: AuctionPreset[] }) {
           <li key={preset.id}>
             <Link
               to={`?preset=${preset.id}`}
-              className="spotlight group flex h-full flex-col gap-4 rounded-card bg-deck p-5 shadow-[inset_0_0_0_1px_var(--color-rail)] transition-[box-shadow,transform] duration-200 ease-snap hover:shadow-[inset_0_0_0_1px_var(--color-rail-strong)] active:scale-[0.98]"
+              className="spotlight group flex h-full flex-col gap-4 rounded-card bg-deck p-5 shadow-[inset_0_0_0_1px_var(--color-rail)] transition-[box-shadow,transform,translate,scale,rotate] duration-200 ease-snap hover:-translate-y-[3px] hover:shadow-[inset_0_0_0_1px_var(--color-rail-strong)] active:translate-y-0 active:scale-[0.98]"
             >
               <span className="flex items-center gap-3">
                 <CompetitionLogo src={preset.logoUrl} name={preset.name} className="size-12" />

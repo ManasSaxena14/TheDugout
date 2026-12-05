@@ -367,7 +367,7 @@ export function PlayersPage() {
                 aria-pressed={active}
                 onClick={() => setRole(chip.value)}
                 className={cn(
-                  'flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-small font-bold whitespace-nowrap transition-[background-color,color,transform] duration-200 ease-snap active:scale-95',
+                  'flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-small font-bold whitespace-nowrap transition-[background-color,color,transform,translate,scale,rotate] duration-200 ease-snap active:scale-95',
                   active
                     ? 'bg-chalk text-void'
                     : 'bg-deck text-mist shadow-[inset_0_0_0_1px_var(--color-rail)] hover:text-chalk',

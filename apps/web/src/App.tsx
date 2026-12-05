@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Entry, GuestOnly, RequireUser } from './components/layout/guards';
+import { prefersReducedMotion } from './components/motion/motion';
 import { Spinner } from './components/ui/Spinner';
 
 // Each screen is its own chunk, loaded when first visited
@@ -9,7 +10,7 @@ const page = <T extends Record<string, unknown>>(load: () => Promise<T>, name: k
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center text-dusk">
+    <div className="flex min-h-[40vh] items-center justify-center text-haze">
       <Spinner label="Loading" />
     </div>
   );
@@ -97,6 +98,20 @@ const router = createBrowserRouter([
   },
   { path: '*', ...page(() => import('./pages/NotFoundPage'), 'NotFoundPage') },
 ]);
+
+// Every navigation, from a link or from code, morphs the page in place of a hard cut where the
+// browser supports view transitions; the header keeps its own name in CSS so it holds still
+const navigate = router.navigate.bind(router);
+router.navigate = ((
+  to: Parameters<typeof navigate>[0],
+  options?: Parameters<typeof navigate>[1],
+) =>
+  typeof to === 'number'
+    ? navigate(to)
+    : navigate(to, {
+        ...options,
+        viewTransition: options?.viewTransition ?? !prefersReducedMotion(),
+      })) as typeof router.navigate;
 
 export function App() {
   return <RouterProvider router={router} />;

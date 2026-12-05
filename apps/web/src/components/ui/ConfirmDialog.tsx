@@ -34,13 +34,13 @@ export function ConfirmDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-pit/80 backdrop-blur-sm animate-[pop_160ms_var(--ease-snap)]" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-pit/80 backdrop-blur-sm animate-[fade-in_160ms_var(--ease-snap)] data-[state=closed]:animate-[fade-out_140ms_var(--ease-exit)]" />
         <Dialog.Content
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             opener.current?.focus();
           }}
-          className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 animate-[rise_220ms_var(--ease-snap)] rounded-sheet bg-deck p-7 shadow-[inset_0_0_0_1px_var(--color-rail-strong),0_30px_80px_rgb(0_0_0/0.7)]"
+          className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 animate-[rise_220ms_var(--ease-snap)] data-[state=closed]:animate-[sink_140ms_var(--ease-exit)] rounded-sheet bg-deck p-7 shadow-[inset_0_0_0_1px_var(--color-rail-strong),0_30px_80px_rgb(0_0_0/0.7)]"
         >
           <Dialog.Title className="shout text-h3">{title}</Dialog.Title>
           <Dialog.Description className="mt-3 text-body text-mist">

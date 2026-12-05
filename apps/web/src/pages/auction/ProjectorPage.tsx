@@ -80,7 +80,9 @@ export function ProjectorPage() {
             <span
               className={cn(
                 'tag rounded-full px-4 py-2 text-[0.9vw]',
-                room.connection === 'live' ? 'bg-paddle text-paddle-ink' : 'bg-flare-deep text-flare',
+                room.connection === 'live'
+                  ? 'bg-paddle text-paddle-ink'
+                  : 'bg-flare-deep text-flare',
               )}
             >
               {room.connection === 'live'
@@ -219,7 +221,7 @@ export function ProjectorPage() {
                 <div
                   key={team.id}
                   className={cn(
-                    'flex min-w-0 flex-col items-center gap-[0.8vh] rounded-[1vw] bg-deck px-2 py-[1.4vh] transition-[box-shadow,transform] duration-300 ease-snap',
+                    'flex min-w-0 flex-col items-center gap-[0.8vh] rounded-[1vw] bg-deck px-2 py-[1.4vh] transition-[box-shadow,transform,translate,scale,rotate] duration-300 ease-snap',
                     leading
                       ? '-translate-y-[0.6vh] shadow-[inset_0_0_0_2px_var(--color-paddle)]'
                       : 'shadow-[inset_0_0_0_1px_var(--color-rail)]',

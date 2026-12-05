@@ -71,7 +71,10 @@ export function JoinRoomPage() {
             ? room.error.message
             : 'Could not open this room. Check your connection and try again.'}
         </Notice>
-        <Link to="/" className="mt-6 block text-small text-paddle underline-offset-4 hover:underline">
+        <Link
+          to="/"
+          className="mt-6 block text-small text-paddle underline-offset-4 hover:underline"
+        >
           Go to HammerXI
         </Link>
       </AuthLayout>
@@ -133,7 +136,7 @@ export function JoinRoomPage() {
                     key={team.id}
                     className={cn(
                       'relative flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-card px-2 py-3 text-center',
-                      'transition-[box-shadow,background-color,transform] duration-150 ease-snap',
+                      'transition-[box-shadow,background-color,transform,translate,scale,rotate] duration-150 ease-snap',
                       'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-paddle',
                       taken
                         ? 'cursor-not-allowed opacity-45 shadow-[inset_0_0_0_1px_var(--color-rail)]'

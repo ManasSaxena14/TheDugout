@@ -87,7 +87,7 @@ export function SealedBid({
           type="submit"
           disabled={disabled || pending}
           className={cn(
-            'sheen shout flex h-16 shrink-0 items-center gap-2 rounded-sheet px-6 text-body transition-[transform,box-shadow] duration-150 ease-snap',
+            'sheen shout flex h-16 shrink-0 items-center gap-2 rounded-sheet px-6 text-body transition-[transform,translate,scale,rotate,box-shadow] duration-150 ease-snap',
             'bg-paddle text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] enabled:active:translate-y-[5px] enabled:active:shadow-[0_1px_0_var(--color-paddle-deep)]',
             'disabled:cursor-not-allowed disabled:bg-stand disabled:text-smoke disabled:shadow-none',
           )}

@@ -64,7 +64,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
         <div className="flex flex-col gap-3">
           <Link
             to={withNext('/sign-up', target?.next ?? '/')}
-            className="sheen shout flex h-14 items-center justify-between rounded-control bg-paddle px-5 text-body text-paddle-ink shadow-[0_5px_0_var(--color-paddle-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[4px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
+            className="sheen shout flex h-14 items-center justify-between rounded-control bg-paddle px-5 text-body text-paddle-ink shadow-[0_5px_0_var(--color-paddle-deep)] transition-[transform,translate,scale,rotate,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[4px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
           >
             Create an account <ArrowRight aria-hidden className="size-5" />
           </Link>

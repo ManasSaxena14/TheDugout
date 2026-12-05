@@ -5,12 +5,13 @@ import {
   playerRoleLabels,
 } from '@hammerxi/shared';
 import { Hourglass, PauseCircle, Trophy, WifiOff } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { useMoney } from '../../lib/money';
 import { Crest } from '../ui/Crest';
 import { PlayerPhoto } from '../ui/PlayerPhoto';
 import { runBy } from '../../lib/run-by';
+import { useFlip } from '../motion/useFlip';
 
 // A section of the room's side columns: a number, a name and a hairline that runs to the edge,
 // so the paddle, the trail and what comes next read as separate places at a glance
@@ -57,6 +58,8 @@ export function BidTrail({
   openingPrice: number | null;
 }) {
   const { format: money } = useMoney();
+  const list = useRef<HTMLOListElement>(null);
+  useFlip(list, trail.at(-1)?.seq);
   return (
     <section aria-labelledby="bid-trail" className="flex flex-col gap-3">
       <RailHeading
@@ -77,7 +80,7 @@ export function BidTrail({
           {openingPrice === null ? 'Bids show here once a player is up.' : 'No bids yet.'}
         </p>
       ) : (
-        <ol className="flex flex-col gap-1.5">
+        <ol ref={list} className="flex flex-col gap-1.5">
           {trail
             .slice(-6)
             .reverse()
@@ -86,10 +89,11 @@ export function BidTrail({
               return (
                 <li
                   key={bid.seq}
+                  data-flip={bid.seq}
                   className={cn(
                     'flex items-center gap-3 rounded-card px-3 py-2',
                     i === 0
-                      ? 'bg-ice/10 shadow-[inset_0_0_0_1px_var(--color-ice)] motion-safe:animate-[rise_240ms_var(--ease-snap)]'
+                      ? 'bg-ice/10 shadow-[inset_0_0_0_1px_var(--color-ice)]'
                       : 'bg-deck shadow-[inset_0_0_0_1px_var(--color-rail)]',
                   )}
                 >
@@ -126,6 +130,8 @@ export function UpNext({
   onShowAll: () => void;
 }) {
   const { format: money } = useMoney();
+  const list = useRef<HTMLOListElement>(null);
+  useFlip(list, players.map((player) => player.id).join());
   if (players.length === 0) return null;
   return (
     <section aria-labelledby="up-next" className="flex flex-col gap-3">
@@ -144,10 +150,11 @@ export function UpNext({
       >
         Up next
       </RailHeading>
-      <ol className="flex flex-col gap-1.5">
+      <ol ref={list} className="flex flex-col gap-1.5">
         {players.map((player) => (
           <li
             key={player.id}
+            data-flip={player.id}
             className="flex items-center gap-3 rounded-card bg-deck px-3 py-2 shadow-[inset_0_0_0_1px_var(--color-rail)]"
           >
             <span className="w-7 shrink-0 text-small text-haze tabular">

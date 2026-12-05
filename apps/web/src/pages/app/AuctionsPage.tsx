@@ -110,7 +110,7 @@ function CreateAuction({ orgId }: { orgId: string }) {
                     <span className="shout text-body">{option.label}</span>
                     <span
                       className={cn(
-                        'flex size-6 items-center justify-center rounded-full transition-[transform,background-color] duration-200 ease-spring',
+                        'flex size-6 items-center justify-center rounded-full transition-[transform,translate,scale,rotate,background-color] duration-200 ease-spring',
                         selected
                           ? 'scale-100 bg-paddle text-paddle-ink'
                           : 'scale-75 bg-stand text-transparent',
@@ -188,7 +188,7 @@ export function AuctionsPage() {
             <Tilt key={auction.id}>
               <Link
                 to={`/orgs/${org.id}/auctions/${auction.id}`}
-                className="glass spotlight group relative flex min-h-48 flex-col justify-between gap-6 overflow-hidden rounded-card p-6 transition-transform duration-200 ease-snap active:scale-[0.98]"
+                className="glass spotlight group relative flex min-h-48 flex-col justify-between gap-6 overflow-hidden rounded-card p-6 transition-transform duration-200 ease-snap hover:-translate-y-[3px] active:translate-y-0 active:scale-[0.98]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">

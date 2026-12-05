@@ -112,7 +112,7 @@ export function AutoBid({ current, spent, minimum, disabled, onSet }: AutoBidPro
           <button
             type="submit"
             disabled={disabled || saving}
-            className="h-10 shrink-0 rounded-control bg-chalk px-4 text-small font-bold text-void transition-[filter,transform] duration-150 hover:brightness-90 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle disabled:opacity-50"
+            className="h-10 shrink-0 rounded-control bg-chalk px-4 text-small font-bold text-void transition-[filter,transform,translate,scale,rotate] duration-150 hover:brightness-90 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle disabled:opacity-50"
           >
             Arm
           </button>

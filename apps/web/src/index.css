@@ -324,3 +324,124 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Page changes: the old page fades out quickly and the new one fades in, so nothing cuts. Only
+   opacity at this level; each layout's own keyed rise moves the content that actually changed.
+   The site header carries its own name, so it holds still through every change. */
+::view-transition-old(root) {
+  animation: 120ms var(--ease-exit) both fade-out;
+}
+::view-transition-new(root) {
+  animation: 220ms var(--ease-snap) both fade-in;
+}
+.vt-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  animation-duration: 0s;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Exits leave faster than entrances arrive, and toward where they came from */
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes shrink {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Sections and cards rise into place as they scroll into view, driven by the scroll position
+   itself so it runs off the main thread. Browsers without scroll timelines just show them. */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.985);
+  }
+}
+
+/* A quick lift on hover for anything that opens somewhere, pressed back down on click */
+@utility lift {
+  transition: transform var(--duration-state) var(--ease-snap);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-3px);
+    }
+  }
+  &:active {
+    transform: translateY(0) scale(0.985);
+    transition-duration: var(--duration-press);
+  }
+}
+
+/* Loading placeholders: a soft light passes over the shape of what is coming */
+@utility shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-stand);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(244 236 224 / 0.06), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 1.4s var(--ease-snap) infinite;
+  }
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* A changed figure drops in from above, so a purse going down after a sale is noticed */
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: translateY(-45%);
+  }
+}
+
+/* Light leaving the price when a bid lands */
+@keyframes pulse-out {
+  from {
+    opacity: 1;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}

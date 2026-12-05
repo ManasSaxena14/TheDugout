@@ -105,7 +105,7 @@ export function LineupsPage() {
         {mine && !mine.sheet.confirmedAt && auction.status === 'completed' && (
           <Link
             to={`/orgs/${orgId}/auctions/${auction.id}/teams/${mine.sheet.franchiseId}`}
-            className="inline-flex h-11 items-center gap-2 rounded-control bg-paddle px-5 text-body font-semibold text-paddle-ink transition-[transform,background-color] duration-150 hover:bg-paddle-bright active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
+            className="inline-flex h-11 items-center gap-2 rounded-control bg-paddle px-5 text-body font-semibold text-paddle-ink transition-[transform,translate,scale,rotate,background-color] duration-150 hover:bg-paddle-bright active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
           >
             Pick your side
           </Link>

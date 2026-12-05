@@ -249,7 +249,7 @@ export function AuctionLayout() {
           {data.status !== 'draft' && (
             <Link
               to="room"
-              className="sheen shout inline-flex h-11 items-center gap-2 rounded-control bg-ice px-5 text-small text-ice-ink shadow-[0_6px_0_var(--color-ice-deep)] transition-[transform,box-shadow] duration-150 ease-snap hover:brightness-110 active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-ice-deep)]"
+              className="sheen shout inline-flex h-11 items-center gap-2 rounded-control bg-ice px-5 text-small text-ice-ink shadow-[0_6px_0_var(--color-ice-deep)] transition-[transform,translate,scale,rotate,box-shadow] duration-150 ease-snap hover:brightness-110 active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-ice-deep)]"
             >
               <Gavel className="size-4" aria-hidden />
               {data.status === 'live' ? 'Enter live room' : 'Open room'}

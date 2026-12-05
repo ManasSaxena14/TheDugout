@@ -17,7 +17,7 @@ export function MenuContent({
       <DropdownMenu.Content
         align={align}
         sideOffset={6}
-        className="z-40 min-w-56 origin-[var(--radix-dropdown-menu-content-transform-origin)] animate-[pop_160ms_var(--ease-snap)] rounded-card bg-tier p-1.5 shadow-[inset_0_0_0_1px_var(--color-rail-strong),0_24px_60px_rgb(0_0_0/0.6)]"
+        className="z-40 min-w-56 origin-[var(--radix-dropdown-menu-content-transform-origin)] animate-[pop_160ms_var(--ease-snap)] data-[state=closed]:animate-[shrink_110ms_var(--ease-exit)] rounded-card bg-tier p-1.5 shadow-[inset_0_0_0_1px_var(--color-rail-strong),0_24px_60px_rgb(0_0_0/0.6)]"
       >
         {children}
       </DropdownMenu.Content>

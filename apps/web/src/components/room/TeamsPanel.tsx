@@ -92,7 +92,7 @@ export function TeamsPanel({
           <li
             key={team.id}
             className={cn(
-              'overflow-hidden rounded-card bg-deck transition-[box-shadow,transform] duration-300 ease-snap',
+              'overflow-hidden rounded-card bg-deck transition-[box-shadow,transform,translate,scale,rotate] duration-300 ease-snap',
               leading ? 'scale-[1.02]' : 'shadow-[inset_0_0_0_1px_var(--color-rail)]',
             )}
             style={
@@ -128,7 +128,12 @@ export function TeamsPanel({
                     )}
                   </p>
                 </div>
-                <span className="shout shrink-0 text-body text-chalk tabular">{money(purse)}</span>
+                <span
+                  key={purse}
+                  className="shout inline-block shrink-0 text-body text-chalk tabular motion-safe:animate-[tick_360ms_var(--ease-snap)]"
+                >
+                  {money(purse)}
+                </span>
                 <ChevronDown
                   aria-hidden
                   className="size-4 shrink-0 text-haze transition-transform duration-200 group-open:rotate-180"

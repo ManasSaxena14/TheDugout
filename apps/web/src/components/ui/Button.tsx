@@ -9,8 +9,7 @@ type Size = 'lg' | 'md' | 'sm';
 const variants: Record<Variant, string> = {
   primary:
     'bg-paddle text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] enabled:hover:bg-paddle-bright enabled:active:translate-y-[5px] enabled:active:shadow-[0_1px_0_var(--color-paddle-deep)] disabled:opacity-50',
-  ice:
-    'bg-ice text-ice-ink shadow-[0_6px_0_var(--color-ice-deep)] enabled:hover:brightness-110 enabled:active:translate-y-[5px] enabled:active:shadow-[0_1px_0_var(--color-ice-deep)] disabled:opacity-50',
+  ice: 'bg-ice text-ice-ink shadow-[0_6px_0_var(--color-ice-deep)] enabled:hover:brightness-110 enabled:active:translate-y-[5px] enabled:active:shadow-[0_1px_0_var(--color-ice-deep)] disabled:opacity-50',
   secondary:
     'bg-stand text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] enabled:hover:bg-tier enabled:active:scale-[0.97] disabled:text-smoke',
   ghost:
@@ -51,7 +50,7 @@ export function Button({
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-control whitespace-nowrap select-none',
         (variant === 'primary' || variant === 'ice') && 'sheen',
-        'transition-[background-color,color,transform,box-shadow,filter] duration-150 ease-snap',
+        'transition-[background-color,color,transform,translate,scale,rotate,box-shadow,filter] duration-150 ease-snap',
         'disabled:cursor-not-allowed',
         variants[variant],
         sizes[size],

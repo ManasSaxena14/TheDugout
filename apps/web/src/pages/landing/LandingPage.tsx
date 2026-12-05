@@ -20,7 +20,7 @@ import {
   WifiOff,
   Zap,
 } from 'lucide-react';
-import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
 import { OrderOfPlay } from '../../components/home/OrderOfPlay';
@@ -46,7 +46,7 @@ gsap.registerPlugin(ScrollTrigger);
 const REPO = 'https://github.com/ManasSaxena14/HammerXI-Realtime-Multi-Sport-Auction-Platform';
 
 const primary =
-  'sheen shout group inline-flex h-14 items-center gap-3 rounded-control bg-paddle px-7 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)] disabled:opacity-60';
+  'sheen shout group inline-flex h-14 items-center gap-3 rounded-control bg-paddle px-7 text-body text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-[transform,translate,scale,rotate,box-shadow,background-color] duration-150 ease-snap hover:bg-paddle-bright focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)] disabled:opacity-60';
 const secondary =
   'inline-flex h-14 items-center gap-2 rounded-control px-6 text-body font-semibold text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] transition-[background-color,box-shadow] duration-150 hover:bg-stand focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paddle disabled:opacity-60';
 
@@ -174,7 +174,7 @@ function Landing() {
             <button
               type="button"
               onClick={() => gate.open('/', 'Get started')}
-              className="h-10 rounded-control bg-chalk px-4 text-small font-bold whitespace-nowrap text-void transition-[transform,background-color] duration-150 hover:bg-paddle active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
+              className="h-10 rounded-control bg-chalk px-4 text-small font-bold whitespace-nowrap text-void transition-[transform,translate,scale,rotate,background-color] duration-150 hover:bg-paddle active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
             >
               Get started
             </button>
@@ -192,8 +192,7 @@ function Landing() {
           <div className="mx-auto grid min-h-[min(100svh,58rem)] max-w-page items-center gap-12 px-5 pt-28 pb-16 sm:px-8 lg:px-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 lg:pt-24">
             <div className="relative z-10 min-w-0">
               <Headline className="text-[clamp(2.75rem,6.6vw,5.5rem)] leading-[0.9] [overflow-wrap:break-word]">
-                <Word>The</Word> <Word>hammer</Word> <Word>falls</Word>{' '}
-                <Word>live.</Word>
+                <Word>The</Word> <Word>hammer</Word> <Word>falls</Word> <Word>live.</Word>
               </Headline>
               <p className="mt-6 max-w-md text-lead text-mist">
                 Pick a league, share one link and run the room. Every bid lands on every screen at
@@ -387,7 +386,7 @@ function Landing() {
               <button
                 type="button"
                 onClick={() => gate.open('/auctions/new', 'Start your auction')}
-                className="shout inline-flex h-14 items-center gap-3 rounded-control bg-void px-7 text-body text-chalk transition-[transform,background-color] duration-150 hover:bg-deck active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-void"
+                className="shout inline-flex h-14 items-center gap-3 rounded-control bg-void px-7 text-body text-chalk transition-[transform,translate,scale,rotate,background-color] duration-150 hover:bg-deck active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-void"
               >
                 <Gavel aria-hidden className="size-5" /> Start an auction
               </button>
@@ -498,7 +497,7 @@ function LeagueCard({
           >
             <SportField
               sport={preset.sport}
-              className="absolute top-1/2 -right-[6%] h-[115%] -translate-y-1/2 -rotate-6 opacity-30 transition-[transform,opacity] duration-500 ease-snap group-hover:-rotate-3 group-hover:scale-105 group-hover:opacity-45"
+              className="absolute top-1/2 -right-[6%] h-[115%] -translate-y-1/2 -rotate-6 opacity-30 transition-[transform,translate,scale,rotate,opacity] duration-500 ease-snap group-hover:-rotate-3 group-hover:scale-105 group-hover:opacity-45"
             />
           </span>
           <span
@@ -653,7 +652,7 @@ function SealedDemo({ teams }: { teams: PresetCrest[] }) {
             <span
               key={team.code}
               className={cn(
-                'flex size-14 items-center justify-center rounded-card transition-[transform,opacity,background-color] duration-300 ease-spring',
+                'flex size-14 items-center justify-center rounded-card transition-[transform,translate,scale,rotate,opacity,background-color] duration-300 ease-spring',
                 arrived ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
                 won ? 'scale-110 bg-ice' : opened ? 'bg-stand opacity-40' : 'bg-stand',
               )}

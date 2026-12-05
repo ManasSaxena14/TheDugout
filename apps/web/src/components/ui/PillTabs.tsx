@@ -44,7 +44,7 @@ export function PillTabs({ label, tabs }: { label: string; tabs: PillTab[] }) {
           className={cn(
             'absolute top-1.5 bottom-1.5 left-0 rounded-full bg-paddle shadow-[0_0_24px_rgb(255_61_90/0.35)]',
             pill.ready &&
-              'transition-[transform,width] duration-[420ms] ease-[cubic-bezier(0.34,1.3,0.64,1)]',
+              'transition-[transform,translate,scale,rotate,width] duration-[420ms] ease-[cubic-bezier(0.34,1.3,0.64,1)]',
           )}
           style={{ width: pill.width, transform: `translateX(${pill.x}px)` }}
         />
