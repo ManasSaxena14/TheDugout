@@ -39,6 +39,8 @@ import { LiveService } from './live.service.js';
 interface Access {
   orgId: string;
   teams: Set<string>;
+  // The teams this person owns, whose absence holds the room up
+  owned: Set<string>;
   canRun: boolean;
 }
 
@@ -215,8 +217,16 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
         .filter((team) => team.owner === userId || (canRun && !team.bot))
         .sort((a, b) => Number(b.owner === userId) - Number(a.owner === userId))
         .map((team) => team.id);
-      socket.data.access.set(auctionId, { orgId, teams: new Set(biddable), canRun });
+      const owned = found.teams.filter((team) => team.owner === userId).map((team) => team.id);
+      socket.data.access.set(auctionId, {
+        orgId,
+        teams: new Set(biddable),
+        owned: new Set(owned),
+        canRun,
+      });
       if (canRun) await this.live.auctioneerHere(auctionId, userId).catch(() => undefined);
+      const now = await this.store.now();
+      await Promise.all(owned.map((team) => this.store.markOwner(auctionId, team, now)));
       await socket.join(roomOf(auctionId));
 
       const snapshot = await this.live.snapshot(orgId, auctionId);
@@ -242,10 +252,15 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
     const auctionId = (payload as { auctionId?: unknown } | null)?.auctionId;
     const access = typeof auctionId === 'string' ? socket.data.access.get(auctionId) : undefined;
     try {
-      if (access?.canRun && typeof auctionId === 'string') {
-        return { ok: true, now: await this.live.auctioneerHere(auctionId, socket.data.userId) };
+      if (access && typeof auctionId === 'string') {
+        const now = await this.store.now();
+        if (access.canRun) await this.live.auctioneerHere(auctionId, socket.data.userId);
+        await Promise.all(
+          [...access.owned].map((team) => this.store.markOwner(auctionId, team, now)),
+        );
+        return { ok: true, now };
       }
-      return { ok: Boolean(access), now: await this.store.now() };
+      return { ok: false, now: await this.store.now() };
     } catch {
       return { ok: false, now: Date.now() };
     }

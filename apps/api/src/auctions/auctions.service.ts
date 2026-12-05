@@ -22,7 +22,7 @@ import {
   type PlayerSummary,
   type PresetMode,
 } from '@hammerxi/shared';
-import { and, asc, count, eq, gt, ilike, inArray, ne, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, gt, ilike, inArray, lt, ne, sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import type {
   createAuctionRequestSchema,
@@ -246,7 +246,9 @@ export class AuctionsService {
     // A room from scratch may bring its own rules; a ready-made league always uses its own
     const base = preset?.rules ?? (input.rules ? { ...input.rules } : defaultAuctionRules);
     const rules = roomRules(base, mode, input.settings);
-    const pool = preset ? samplePool(preset.players, mode?.poolSize ?? null, Math.random, preset.keep) : [];
+    const pool = preset
+      ? samplePool(preset.players, mode?.poolSize ?? null, Math.random, preset.keep)
+      : [];
 
     const auctionId = await this.tenant(actor, async (tx) => {
       const [auction] = await tx
@@ -563,7 +565,7 @@ export class AuctionsService {
           basePrice: input.basePrice,
           setName: input.setName ?? null,
           imageUrl: input.imageUrl ?? null,
-          rating: input.rating ?? null,
+          rating: input.rating ?? (await this.estimateRating(tx, auction.id, input)),
           style: input.style ?? null,
         })
         .returning();
@@ -864,6 +866,23 @@ export class AuctionsService {
       amount: auction.purse,
     });
     return row.id;
+  }
+
+  // A player added by hand without a rating is rated like the rest of the sheet: by where their
+  // base price ranks among the players of their role
+  private async estimateRating(
+    tx: Transaction,
+    auctionId: string,
+    input: { role: string; basePrice: number },
+  ): Promise<number> {
+    const same = and(eq(players.auctionId, auctionId), eq(players.role, input.role as never));
+    const [{ total = 0 } = {}] = await tx.select({ total: count() }).from(players).where(same);
+    if (total === 0) return 70;
+    const [{ below = 0 } = {}] = await tx
+      .select({ below: count() })
+      .from(players)
+      .where(and(same, lt(players.basePrice, input.basePrice)));
+    return Math.round(40 + 55 * (below / total));
   }
 
   private playerColumns(row: PlayerRow) {

@@ -1,6 +1,6 @@
 import { CRORE, LAKH } from '@hammerxi/shared';
 import { describe, expect, it } from 'vitest';
-import { parseCsv, parsePlayers, parsePrice } from './player-csv.js';
+import { estimateRatings, parseCsv, parsePlayers, parsePrice } from './player-csv.js';
 
 describe('parseCsv', () => {
   it('handles quotes, commas, doubled quotes and both line endings', () => {
@@ -93,5 +93,25 @@ describe('parsePlayers', () => {
       'India',
     );
     expect(rows.map((r) => r.input.overseas)).toEqual([false, true]);
+  });
+});
+
+describe('estimateRatings', () => {
+  const row = (role: string, basePrice: number, rating?: number) =>
+    ({ row: 1, ref: String(basePrice), input: { role, basePrice, rating } }) as never;
+
+  it('rates unrated players by their base price within their role, and leaves given ratings', () => {
+    const rows = [row('bowler', 20), row('bowler', 50), row('bowler', 100), row('batter', 30, 77)];
+    estimateRatings(rows);
+    const ratings = (rows as { input: { rating: number } }[]).map((r) => r.input.rating);
+    expect(ratings).toEqual([40, 68, 95, 77]);
+  });
+
+  it('rates a lone player in the middle and ties alike', () => {
+    const rows = [row('keeper', 10), row('bowler', 10), row('bowler', 10)];
+    estimateRatings(rows);
+    const ratings = (rows as { input: { rating: number } }[]).map((r) => r.input.rating);
+    expect(ratings[0]).toBe(68);
+    expect(ratings[1]).toBe(ratings[2]);
   });
 });

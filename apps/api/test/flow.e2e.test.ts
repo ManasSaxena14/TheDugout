@@ -192,6 +192,35 @@ describe('the flow of a live room', () => {
     expect((await snapshotOf(host.browser, base)).phase).toBe('bidding');
   });
 
+  it('pauses the lot while a team owner has lost connection and carries on when they return', async () => {
+    const { host, auction, base } = await room();
+    await start(host.browser, base, auction.version);
+    await host.browser.post(`${base}/live/next`);
+    const team = auction.franchises[0]!.id;
+
+    const now = await store.now();
+    await store.markOwner(auction.id, team, now - 10_000);
+    await live.watchHost(auction.id, now);
+    expect(await snapshotOf(host.browser, base)).toMatchObject({
+      phase: 'paused',
+      pausedBy: 'team-away',
+    });
+
+    await store.markOwner(auction.id, team, await store.now());
+    await live.watchHost(auction.id, await store.now());
+    expect(await snapshotOf(host.browser, base)).toMatchObject({
+      phase: 'bidding',
+      pausedBy: null,
+    });
+
+    // Gone for longer than the room will wait: they stop holding the lot up
+    const later = await store.now();
+    await store.markOwner(auction.id, team, later - 200_000);
+    await live.watchHost(auction.id, later);
+    expect((await snapshotOf(host.browser, base)).phase).toBe('bidding');
+    expect(await store.ownersLastSeen(auction.id)).toEqual({});
+  });
+
   it('lets bots take empty teams chosen at the start and bid for them on their own', async () => {
     const { host, auction, base } = await room();
     const [owned, ...rest] = auction.franchises;

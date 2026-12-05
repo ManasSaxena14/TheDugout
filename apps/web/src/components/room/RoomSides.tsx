@@ -228,10 +228,13 @@ export function BetweenLots({
   }
 
   const waiting =
-    snapshot.pausedBy === 'host-away'
+    snapshot.pausedBy === 'host-away' || snapshot.pausedBy === 'team-away'
       ? {
           icon: WifiOff,
-          text: 'Waiting for the auctioneer to reconnect. The next player comes up when they are back.',
+          text:
+            snapshot.pausedBy === 'team-away'
+              ? 'Waiting for a team to reconnect. Bidding carries on when they are back.'
+              : 'Waiting for the auctioneer to reconnect. The next player comes up when they are back.',
         }
       : snapshot.held
         ? {

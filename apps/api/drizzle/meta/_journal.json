@@ -148,6 +148,13 @@
       "when": 1797000007000,
       "tag": "0020_auction_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797000008000,
+      "tag": "0021_rate_every_player",
+      "breakpoints": true
     }
   ]
 }

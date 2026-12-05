@@ -407,16 +407,17 @@ export class LiveService {
   // on the moment one is back. A room is never held for good: after HOST_AWAY_LIMIT_MS it goes on
   // without them. Rooms nobody has run since they were loaded, as after a restart, are left alone.
   async watchHost(auctionId: string, now: number): Promise<void> {
-    const seen = await this.store.runnerLastSeen(auctionId);
-    if (seen === null) return;
-    const quiet = now - seen;
-    const { phase, awayHold } = await this.store.phaseAndFlow(auctionId);
-    const pausedBy = await this.store.pausedBy(auctionId);
     const orgId = await this.store.orgOf(auctionId);
+    const { phase, awayHold } = await this.store.phaseAndFlow(auctionId);
     if (!orgId || phase === null || phase === 'ended') return;
+    const pausedBy = await this.store.pausedBy(auctionId);
 
-    const away = quiet > HOST_SILENCE_MS && quiet <= HOST_AWAY_LIMIT_MS;
-    if (away) {
+    const seen = await this.store.runnerLastSeen(auctionId);
+    const hostQuiet = seen === null ? 0 : now - seen;
+    const hostAway = hostQuiet > HOST_SILENCE_MS && hostQuiet <= HOST_AWAY_LIMIT_MS;
+    const bidderAway = await this.bidderAway(auctionId, now);
+
+    if (hostAway) {
       if (phase === 'bidding' && (await this.store.pause(auctionId, 'pause', 'host-away'))) {
         await this.broadcastSnapshot(orgId, auctionId);
       } else if (phase === 'idle' && !awayHold && (await this.store.cancelNext(auctionId))) {
@@ -425,8 +426,19 @@ export class LiveService {
       }
       return;
     }
-    // Back, or gone so long that the room carries on without them
-    if (pausedBy === 'host-away' && (await this.store.pause(auctionId, 'resume'))) {
+    // A bidder whose connection has gone quiet: they could not bid even if they wanted to, so the
+    // lot waits for them too, with its time kept
+    if (bidderAway) {
+      if (phase === 'bidding' && (await this.store.pause(auctionId, 'pause', 'team-away'))) {
+        await this.broadcastSnapshot(orgId, auctionId);
+      }
+      return;
+    }
+    // Everyone is back, or has been gone so long that the room carries on without them
+    if (
+      (pausedBy === 'host-away' || pausedBy === 'team-away') &&
+      (await this.store.pause(auctionId, 'resume'))
+    ) {
       await this.broadcastSnapshot(orgId, auctionId);
     }
     if (awayHold) {
@@ -434,6 +446,29 @@ export class LiveService {
       await this.queueNext(orgId, auctionId, RESUME_NEXT_MS);
       await this.broadcastSnapshot(orgId, auctionId);
     }
+  }
+
+  // Whether a team that can still buy has an owner whose screen has gone quiet. Someone who stays
+  // away longer than the limit stops holding the room up, and counts again when they return.
+  private async bidderAway(auctionId: string, now: number): Promise<boolean> {
+    const owners = await this.store.ownersLastSeen(auctionId);
+    const entries = Object.entries(owners);
+    if (entries.length === 0) return false;
+    const [{ squadMax }, snapshot] = await Promise.all([
+      this.store.limits(auctionId),
+      this.store.snapshot(auctionId),
+    ]);
+    let away = false;
+    for (const [team, at] of entries) {
+      const quiet = now - at;
+      if (quiet > HOST_AWAY_LIMIT_MS) {
+        await this.store.forgetOwner(auctionId, team);
+        continue;
+      }
+      const full = squadMax > 0 && (snapshot?.teams[team]?.squad ?? 0) >= squadMax;
+      if (quiet > HOST_SILENCE_MS && !full) away = true;
+    }
+    return away;
   }
 
   // Puts the next player on the schedule, unless the flow is held or the room is not between lots.

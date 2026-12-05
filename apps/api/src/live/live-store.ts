@@ -28,6 +28,7 @@ const keys = (auctionId: string) => {
     sealed: `${base}:sealed`,
     proxy: `${base}:proxy`,
     runners: `${base}:runners`,
+    owners: `${base}:owners`,
     bots: `${base}:bots`,
     base,
   };
@@ -180,7 +181,7 @@ export class LiveStore {
     }
     const transaction = this.redis
       .multi()
-      .del(k.live, k.teams, k.sealed, k.proxy, k.runners, k.bots)
+      .del(k.live, k.teams, k.sealed, k.proxy, k.runners, k.owners, k.bots)
       .hset(k.live, {
         format: input.format,
         phase: input.lot ? 'paused' : 'idle',
@@ -296,7 +297,8 @@ export class LiveStore {
       format: live.format === 'sealed' ? 'sealed' : 'open',
       nextLotAt: nextAt === null ? null : Number(nextAt),
       pausedBy:
-        live.phase === 'paused' && (live.pausedBy === 'host' || live.pausedBy === 'host-away')
+        live.phase === 'paused' &&
+        (live.pausedBy === 'host' || live.pausedBy === 'host-away' || live.pausedBy === 'team-away')
           ? live.pausedBy
           : live.phase === 'idle' && live.awayHold === '1'
             ? 'host-away'
@@ -613,7 +615,10 @@ export class LiveStore {
 
   async pausedBy(auctionId: string): Promise<PauseReason | null> {
     const [phase, reason] = await this.redis.hmget(keys(auctionId).live, 'phase', 'pausedBy');
-    return phase === 'paused' && (reason === 'host' || reason === 'host-away') ? reason : null;
+    return phase === 'paused' &&
+      (reason === 'host' || reason === 'host-away' || reason === 'team-away')
+      ? reason
+      : null;
   }
 
   // --- the flow between lots -----------------------------------------------------------------
@@ -655,6 +660,26 @@ export class LiveStore {
   async runnerLastSeen(auctionId: string): Promise<number | null> {
     const seen = Object.values(await this.redis.hgetall(keys(auctionId).runners)).map(Number);
     return seen.length > 0 ? Math.max(...seen) : null;
+  }
+
+  // --- the bidders' presence -----------------------------------------------------------------
+
+  // A team's owner has the room open, as of this moment on the room's clock
+  async markOwner(auctionId: string, franchiseId: string, at: number): Promise<void> {
+    await this.redis.hset(keys(auctionId).owners, franchiseId, at);
+  }
+
+  // When each team's owner last checked in. A team nobody has checked in for since the room was
+  // loaded is absent, so nothing waits for someone who was never here.
+  async ownersLastSeen(auctionId: string): Promise<Record<string, number>> {
+    const all = await this.redis.hgetall(keys(auctionId).owners);
+    return Object.fromEntries(Object.entries(all).map(([team, at]) => [team, Number(at)]));
+  }
+
+  // An owner who stayed away too long no longer holds the room up; they count again the moment
+  // they check in
+  async forgetOwner(auctionId: string, franchiseId: string): Promise<void> {
+    await this.redis.hdel(keys(auctionId).owners, franchiseId);
   }
 
   async phaseAndFlow(auctionId: string): Promise<{

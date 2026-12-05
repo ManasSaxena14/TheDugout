@@ -291,9 +291,14 @@ export function RoomPage() {
 
   const awayBefore = useRef(false);
   useEffect(() => {
-    const away = snapshot?.pausedBy === 'host-away';
+    const away = snapshot?.pausedBy === 'host-away' || snapshot?.pausedBy === 'team-away';
     if (away && !awayBefore.current) {
-      voice.current.say('Bidding is paused while the auctioneer reconnects.', { interrupt: true });
+      voice.current.say(
+        snapshot?.pausedBy === 'team-away'
+          ? 'Bidding is paused while a team reconnects.'
+          : 'Bidding is paused while the auctioneer reconnects.',
+        { interrupt: true },
+      );
     }
     awayBefore.current = away;
   }, [snapshot?.pausedBy]);
@@ -634,6 +639,13 @@ export function RoomPage() {
           <Notice tone="danger">{room.message ?? 'You cannot join this auction.'}</Notice>
         )}
         {connectionNotice[connection] && <Notice>{connectionNotice[connection]}</Notice>}
+        {snapshot?.phase === 'paused' && snapshot.pausedBy === 'team-away' && (
+          <Notice>
+            Bidding is paused because a team lost connection, so nobody is outbid while they cannot
+            bid. The lot carries on, with its time back on the clock, as soon as they return, or
+            after two minutes at most.
+          </Notice>
+        )}
         {snapshot?.phase === 'paused' && snapshot.pausedBy === 'host-away' && (
           <Notice>
             Bidding is paused because the auctioneer lost connection. It carries on, with time back

@@ -2,6 +2,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Entry, GuestOnly, RequireUser } from './components/layout/guards';
 import { prefersReducedMotion } from './components/motion/motion';
 import { Spinner } from './components/ui/Spinner';
+import { CrashPage } from './pages/CrashPage';
 
 // Each screen is its own chunk, loaded when first visited
 const page = <T extends Record<string, unknown>>(load: () => Promise<T>, name: keyof T) => ({
@@ -18,89 +19,110 @@ function RouteFallback() {
 
 const router = createBrowserRouter([
   {
-    element: <GuestOnly />,
+    errorElement: <CrashPage />,
     HydrateFallback: RouteFallback,
     children: [
-      { path: '/sign-in', ...page(() => import('./pages/auth/SignInPage'), 'SignInPage') },
-      { path: '/sign-up', ...page(() => import('./pages/auth/SignUpPage'), 'SignUpPage') },
       {
-        path: '/forgot-password',
-        ...page(() => import('./pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage'),
-      },
-    ],
-  },
-  {
-    path: '/verify-email',
-    ...page(() => import('./pages/auth/VerifyEmailPage'), 'VerifyEmailPage'),
-  },
-  { path: '/invitations', ...page(() => import('./pages/auth/InvitationPage'), 'InvitationPage') },
-  { path: '/join/:code', ...page(() => import('./pages/auth/JoinRoomPage'), 'JoinRoomPage') },
-  {
-    path: '/',
-    element: <Entry />,
-    HydrateFallback: RouteFallback,
-    children: [{ index: true, ...page(() => import('./pages/app/HomePage'), 'HomePage') }],
-  },
-  {
-    element: <RequireUser />,
-    children: [
-      {
-        path: '/auctions/new',
-        ...page(() => import('./pages/app/NewAuctionPage'), 'NewAuctionPage'),
-      },
-      { path: '/account', ...page(() => import('./pages/app/AccountPage'), 'AccountPage') },
-      { path: '/status', ...page(() => import('./pages/app/StatusPage'), 'StatusPage') },
-      {
-        path: '/orgs/:orgId',
-        ...page(() => import('./pages/app/OrganizationLayout'), 'OrganizationLayout'),
+        element: <GuestOnly />,
+        HydrateFallback: RouteFallback,
         children: [
-          { index: true, ...page(() => import('./pages/app/MembersPage'), 'MembersPage') },
-          { path: 'auctions', ...page(() => import('./pages/app/AuctionsPage'), 'AuctionsPage') },
-          { path: 'activity', ...page(() => import('./pages/app/ActivityPage'), 'ActivityPage') },
-          { path: 'settings', ...page(() => import('./pages/app/SettingsPage'), 'SettingsPage') },
+          { path: '/sign-in', ...page(() => import('./pages/auth/SignInPage'), 'SignInPage') },
+          { path: '/sign-up', ...page(() => import('./pages/auth/SignUpPage'), 'SignUpPage') },
+          {
+            path: '/forgot-password',
+            ...page(() => import('./pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage'),
+          },
         ],
       },
       {
-        path: '/orgs/:orgId/auctions/:auctionId/room',
-        ...page(() => import('./pages/auction/RoomPage'), 'RoomPage'),
+        path: '/verify-email',
+        ...page(() => import('./pages/auth/VerifyEmailPage'), 'VerifyEmailPage'),
       },
       {
-        path: '/orgs/:orgId/auctions/:auctionId',
-        ...page(() => import('./pages/auction/AuctionLayout'), 'AuctionLayout'),
+        path: '/invitations',
+        ...page(() => import('./pages/auth/InvitationPage'), 'InvitationPage'),
+      },
+      { path: '/join/:code', ...page(() => import('./pages/auth/JoinRoomPage'), 'JoinRoomPage') },
+      {
+        path: '/',
+        element: <Entry />,
+        HydrateFallback: RouteFallback,
+        children: [{ index: true, ...page(() => import('./pages/app/HomePage'), 'HomePage') }],
+      },
+      {
+        element: <RequireUser />,
         children: [
-          { index: true, ...page(() => import('./pages/auction/TeamsPage'), 'TeamsPage') },
-          { path: 'players', ...page(() => import('./pages/auction/PlayersPage'), 'PlayersPage') },
-          { path: 'rules', ...page(() => import('./pages/auction/RulesPage'), 'RulesPage') },
           {
-            path: 'teams/:franchiseId',
-            ...page(() => import('./pages/auction/TeamSheetPage'), 'TeamSheetPage'),
+            path: '/auctions/new',
+            ...page(() => import('./pages/app/NewAuctionPage'), 'NewAuctionPage'),
+          },
+          { path: '/account', ...page(() => import('./pages/app/AccountPage'), 'AccountPage') },
+          { path: '/status', ...page(() => import('./pages/app/StatusPage'), 'StatusPage') },
+          {
+            path: '/orgs/:orgId',
+            ...page(() => import('./pages/app/OrganizationLayout'), 'OrganizationLayout'),
+            children: [
+              { index: true, ...page(() => import('./pages/app/MembersPage'), 'MembersPage') },
+              {
+                path: 'auctions',
+                ...page(() => import('./pages/app/AuctionsPage'), 'AuctionsPage'),
+              },
+              {
+                path: 'activity',
+                ...page(() => import('./pages/app/ActivityPage'), 'ActivityPage'),
+              },
+              {
+                path: 'settings',
+                ...page(() => import('./pages/app/SettingsPage'), 'SettingsPage'),
+              },
+            ],
           },
           {
-            path: 'lineups',
-            ...page(() => import('./pages/auction/LineupsPage'), 'LineupsPage'),
+            path: '/orgs/:orgId/auctions/:auctionId/room',
+            ...page(() => import('./pages/auction/RoomPage'), 'RoomPage'),
           },
           {
-            path: 'rating',
-            ...page(() => import('./pages/auction/RatingPage'), 'RatingPage'),
-          },
-          {
-            path: 'results',
-            ...page(() => import('./pages/auction/ResultsPage'), 'ResultsPage'),
+            path: '/orgs/:orgId/auctions/:auctionId',
+            ...page(() => import('./pages/auction/AuctionLayout'), 'AuctionLayout'),
+            children: [
+              { index: true, ...page(() => import('./pages/auction/TeamsPage'), 'TeamsPage') },
+              {
+                path: 'players',
+                ...page(() => import('./pages/auction/PlayersPage'), 'PlayersPage'),
+              },
+              { path: 'rules', ...page(() => import('./pages/auction/RulesPage'), 'RulesPage') },
+              {
+                path: 'teams/:franchiseId',
+                ...page(() => import('./pages/auction/TeamSheetPage'), 'TeamSheetPage'),
+              },
+              {
+                path: 'lineups',
+                ...page(() => import('./pages/auction/LineupsPage'), 'LineupsPage'),
+              },
+              {
+                path: 'rating',
+                ...page(() => import('./pages/auction/RatingPage'), 'RatingPage'),
+              },
+              {
+                path: 'results',
+                ...page(() => import('./pages/auction/ResultsPage'), 'ResultsPage'),
+              },
+            ],
           },
         ],
       },
-    ],
-  },
-  {
-    element: <RequireUser bare />,
-    children: [
       {
-        path: '/orgs/:orgId/auctions/:auctionId/projector',
-        ...page(() => import('./pages/auction/ProjectorPage'), 'ProjectorPage'),
+        element: <RequireUser bare />,
+        children: [
+          {
+            path: '/orgs/:orgId/auctions/:auctionId/projector',
+            ...page(() => import('./pages/auction/ProjectorPage'), 'ProjectorPage'),
+          },
+        ],
       },
+      { path: '*', ...page(() => import('./pages/NotFoundPage'), 'NotFoundPage') },
     ],
   },
-  { path: '*', ...page(() => import('./pages/NotFoundPage'), 'NotFoundPage') },
 ]);
 
 // Every navigation, from a link or from code, morphs the page in place of a hard cut where the

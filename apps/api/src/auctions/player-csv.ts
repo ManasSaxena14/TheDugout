@@ -288,5 +288,25 @@ export function parsePlayers(
     rows.push({ row: rowNumber, ref, input: { ...result.data, overseas } });
   });
 
+  estimateRatings(rows);
   return { rows, errors };
+}
+
+// A sheet that brings no ratings still gets one for every player, so the room, the hints and the
+// report cards always have something to go on: within each role, the dearer the base price, the
+// higher the rating, between 40 and 95. Ratings a file does bring are never touched.
+export function estimateRatings(rows: ParsedPlayers['rows']): void {
+  const byRole = new Map<string, ParsedPlayers['rows']>();
+  for (const row of rows) {
+    if (row.input.rating != null) continue;
+    byRole.set(row.input.role, [...(byRole.get(row.input.role) ?? []), row]);
+  }
+  for (const group of byRole.values()) {
+    for (const row of group) {
+      const below = group.filter((other) => other.input.basePrice < row.input.basePrice).length;
+      const level = group.filter((other) => other.input.basePrice <= row.input.basePrice).length;
+      const share = group.length === 1 ? 0.5 : (below + level - 1) / 2 / (group.length - 1);
+      row.input.rating = Math.round(40 + 55 * share);
+    }
+  }
 }

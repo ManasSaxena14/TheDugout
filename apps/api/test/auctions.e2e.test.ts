@@ -278,7 +278,7 @@ describe('auction setup', () => {
       (await browser.post(url, { ...player, name: 'Odd Style', style: 'googly' })).statusCode,
     ).toBe(400);
     const plain = await browser.post(url, { ...player, name: 'Plain Player' });
-    expect(plain.json<{ player: { rating: number | null } }>().player.rating).toBeNull();
+    expect(plain.json<{ player: { rating: number } }>().player.rating).toBeGreaterThanOrEqual(40);
   });
 
   it('keeps lots unique when imports race', async () => {

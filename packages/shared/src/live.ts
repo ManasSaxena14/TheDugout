@@ -9,7 +9,9 @@ export const liveTiming = { openMs: 15_000, extendMs: 10_000, nextMs: 0 } as con
 export const LIVE_SOCKET_PATH = '/api/live';
 
 export type LivePhase = 'idle' | 'bidding' | 'paused' | 'ended';
-export type PauseReason = 'host' | 'host-away';
+// host: paused by the auctioneer; host-away and team-away: paused by the room itself because the
+// auctioneer's or a bidder's connection went quiet
+export type PauseReason = 'host' | 'host-away' | 'team-away';
 
 export interface LiveLot {
   playerId: string;
