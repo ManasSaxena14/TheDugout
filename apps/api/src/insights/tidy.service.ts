@@ -8,7 +8,7 @@ import {
   type Sport,
   type TidyChange,
   type TidyResult,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Actor } from '../auctions/auctions.service.js';

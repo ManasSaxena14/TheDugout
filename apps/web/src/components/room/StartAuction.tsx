@@ -1,4 +1,4 @@
-import { type AuctionDetail } from '@leagueforge/shared';
+import { type AuctionDetail } from '@thedugout/shared';
 import { Bot, Play, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '../../lib/cn';

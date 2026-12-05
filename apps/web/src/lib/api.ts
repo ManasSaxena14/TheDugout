@@ -1,4 +1,4 @@
-import type { ApiErrorBody, ErrorCode } from '@leagueforge/shared';
+import type { ApiErrorBody, ErrorCode } from '@thedugout/shared';
 import { getApiToken } from './neon';
 
 export class ApiError extends Error {
@@ -69,7 +69,7 @@ export async function api<T = void>(method: Method, path: string, body?: unknown
       else sessionEndedListeners.forEach((listener) => listener());
     }
   } catch {
-    throw new ApiError(0, 'internal_error', 'Cannot reach LeagueForge. Check your connection.');
+    throw new ApiError(0, 'internal_error', 'Cannot reach The Dugout. Check your connection.');
   }
 
   if (response.status === 204 || response.status === 202) return undefined as T;

@@ -5,7 +5,7 @@ import { AppError } from '../common/app-error.js';
 import { type RateLimitPolicyName, rateLimitPolicies } from './policies.js';
 import { RateLimitService } from './rate-limit.service.js';
 
-const RATE_LIMITS = 'lf:rate-limits';
+const RATE_LIMITS = 'dg:rate-limits';
 export const RateLimit = (...policies: RateLimitPolicyName[]) => SetMetadata(RATE_LIMITS, policies);
 
 @Injectable()

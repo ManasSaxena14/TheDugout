@@ -1,4 +1,4 @@
-import type { MatchResult, MatchStatus, Sport } from '@leagueforge/shared';
+import type { MatchResult, MatchStatus, Sport } from '@thedugout/shared';
 
 export interface PlayedMatch {
   homeId: string | null;

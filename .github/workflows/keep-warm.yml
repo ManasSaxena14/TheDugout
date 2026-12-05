@@ -5,7 +5,7 @@ name: Keep warm
 # schedule it allows), off the hour mark when it is busiest: even a run that slips by 10 minutes
 # still lands inside the 15. One service awake all month fits the free hours.
 # The ping uses the liveness check, which does not touch the database, so the free database can
-# still sleep between real visits. Set the LEAGUEFORGE_URL repository variable to turn it on.
+# still sleep between real visits. Set the DUGOUT_URL repository variable to turn it on.
 on:
   schedule:
     - cron: '2-59/5 * * * *'
@@ -17,9 +17,9 @@ jobs:
   ping:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
-    if: vars.LEAGUEFORGE_URL != ''
+    if: vars.DUGOUT_URL != ''
     steps:
       - name: Ping the API
         run: |
           curl --fail --silent --show-error --max-time 90 --retry 4 --retry-delay 10 \
-            --retry-all-errors "${{ vars.LEAGUEFORGE_URL }}/api/health/live"
+            --retry-all-errors "${{ vars.DUGOUT_URL }}/api/health/live"

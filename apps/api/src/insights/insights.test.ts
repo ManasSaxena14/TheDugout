@@ -1,4 +1,4 @@
-import { CRORE, LAKH, teamGrades } from '@leagueforge/shared';
+import { CRORE, LAKH, teamGrades } from '@thedugout/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import type { Env } from '../config/env.js';

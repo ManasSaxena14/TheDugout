@@ -19,7 +19,7 @@ import {
   joinRequestSchema,
   LIVE_SOCKET_PATH,
   teamsInPlay,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { and, eq } from 'drizzle-orm';
 import type { Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
@@ -160,7 +160,7 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
     this.io = io;
     this.hub.attach(io);
     this.metrics.gaugeOnScrape(
-      'lf_live_connections',
+      'dg_live_connections',
       'Open live connections on this node',
       () => io.of('/').sockets.size,
     );

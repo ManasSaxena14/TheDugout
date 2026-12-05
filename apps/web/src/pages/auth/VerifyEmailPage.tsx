@@ -1,4 +1,4 @@
-import { otpSchema } from '@leagueforge/shared';
+import { otpSchema } from '@thedugout/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';

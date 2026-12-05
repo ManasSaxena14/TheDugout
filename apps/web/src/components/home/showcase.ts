@@ -3,7 +3,7 @@ import type {
   PresetCatalogue,
   PresetCrest,
   ShowcasePlayer,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useCallback, useMemo, useState } from 'react';
 
 export interface ReelEntry {

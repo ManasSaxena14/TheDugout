@@ -1,4 +1,4 @@
-import { defaultAuctionRules } from '@leagueforge/shared';
+import { defaultAuctionRules } from '@thedugout/shared';
 import { describe, expect, it } from 'vitest';
 import { roomRules, samplePool } from './auctions.service.js';
 import { modesFor } from './presets.service.js';

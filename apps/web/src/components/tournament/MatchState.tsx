@@ -1,4 +1,4 @@
-import type { MatchSummary } from '@leagueforge/shared';
+import type { MatchSummary } from '@thedugout/shared';
 
 // Where a match stands, in a word; a live match pulses
 export function MatchState({ match }: { match: MatchSummary }) {

@@ -1,5 +1,5 @@
-import type { AuctionDetail, ImportResult, PlayerPage } from '@leagueforge/shared';
-import { CRORE, defaultAuctionRules, LAKH } from '@leagueforge/shared';
+import type { AuctionDetail, ImportResult, PlayerPage } from '@thedugout/shared';
+import { CRORE, defaultAuctionRules, LAKH } from '@thedugout/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser } from './support/app.js';
 import { signUp, startTestApp, type TestApp, tokenFrom, waitForEmail } from './support/app.js';

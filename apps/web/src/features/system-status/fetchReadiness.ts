@@ -1,4 +1,4 @@
-import { readinessReportSchema, type ReadinessReport } from '@leagueforge/shared';
+import { readinessReportSchema, type ReadinessReport } from '@thedugout/shared';
 
 export async function fetchReadiness(signal: AbortSignal): Promise<ReadinessReport> {
   const response = await fetch('/api/health/ready', { signal });

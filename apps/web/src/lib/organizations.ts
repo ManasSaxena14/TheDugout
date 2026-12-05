@@ -1,4 +1,4 @@
-import type { OrganizationSummary } from '@leagueforge/shared';
+import type { OrganizationSummary } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
 import { keys } from './query';

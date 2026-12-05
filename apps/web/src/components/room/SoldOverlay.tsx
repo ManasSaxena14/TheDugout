@@ -1,4 +1,4 @@
-import { type FranchiseSummary, type LiveResult } from '@leagueforge/shared';
+import { type FranchiseSummary, type LiveResult } from '@thedugout/shared';
 import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useMoney } from '../../lib/money';

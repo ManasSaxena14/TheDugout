@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Patch } from '@nestjs/common';
-import { type CurrentUser, updateProfileRequestSchema } from '@leagueforge/shared';
+import { type CurrentUser, updateProfileRequestSchema } from '@thedugout/shared';
 import { Auth } from '../common/decorators.js';
 import { parseInput } from '../common/parse.js';
 import type { AuthContext } from '../common/request-context.js';

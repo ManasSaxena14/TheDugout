@@ -3,7 +3,7 @@ import {
   can,
   createAuctionRequestSchema,
   formatMoney,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Check, Gavel, Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';

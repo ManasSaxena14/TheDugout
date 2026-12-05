@@ -7,7 +7,7 @@ export function NotFoundPage() {
   useTitle('Not found');
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center px-5">
-      <Link to="/" className="w-fit text-h3" aria-label="LeagueForge home">
+      <Link to="/" className="w-fit text-h3" aria-label="The Dugout home">
         <Wordmark />
       </Link>
       <p className="tag mt-16 text-ice">404 · Unsold</p>
@@ -21,7 +21,7 @@ export function NotFoundPage() {
         to="/"
         className="mt-10 flex h-14 w-fit items-center rounded-control bg-paddle px-6 font-bold text-paddle-ink shadow-[0_6px_0_var(--color-paddle-deep)] transition-transform active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-paddle-deep)]"
       >
-        Back to LeagueForge
+        Back to The Dugout
       </Link>
     </main>
   );

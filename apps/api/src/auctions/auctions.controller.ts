@@ -23,7 +23,7 @@ import {
   teamSheetRequestSchema,
   updateFranchiseRequestSchema,
   updatePlayerRequestSchema,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { Auth, Client, type ClientInfo, Membership } from '../common/decorators.js';
 import { parseId, parseInput } from '../common/parse.js';
 import type { AuthContext, MembershipContext } from '../common/request-context.js';

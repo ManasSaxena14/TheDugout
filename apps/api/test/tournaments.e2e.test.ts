@@ -1,10 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import type {
-  AuctionDetail,
-  LiveSnapshot,
-  MatchDetail,
-  TournamentDetail,
-} from '@leagueforge/shared';
+import type { AuctionDetail, LiveSnapshot, MatchDetail, TournamentDetail } from '@thedugout/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveService } from '../src/live/live.service.js';
 import { type Browser, signUp, startTestApp, type TestApp } from './support/app.js';

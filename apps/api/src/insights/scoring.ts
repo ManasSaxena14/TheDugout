@@ -8,7 +8,7 @@ import {
   squadAdvice,
   suggestedSheet,
   type TeamGrade,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 
 export interface ScoredPlayer {
   id: string;

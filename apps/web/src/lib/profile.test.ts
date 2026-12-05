@@ -1,4 +1,4 @@
-import type { PlayerStats } from '@leagueforge/shared';
+import type { PlayerStats } from '@thedugout/shared';
 import { describe, expect, it } from 'vitest';
 import { profileTags } from './profile';
 

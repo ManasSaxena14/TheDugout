@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from './support/app.js';
 
 // One process serving both the web app and the API, as the single-node deployment does
-const dist = mkdtempSync(join(tmpdir(), 'leagueforge-web-'));
+const dist = mkdtempSync(join(tmpdir(), 'dugout-web-'));
 let t: TestApp;
 
 beforeAll(async () => {

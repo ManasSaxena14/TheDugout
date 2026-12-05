@@ -16,7 +16,7 @@ import {
   type TournamentPlanInput,
   tournamentPlanSchema,
   type TournamentTeam,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { and, asc, count, eq, gt, inArray } from 'drizzle-orm';
 import { AuctionCache } from '../auctions/auction-cache.js';
 import type { Actor } from '../auctions/auctions.service.js';

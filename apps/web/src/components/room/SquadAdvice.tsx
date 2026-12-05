@@ -1,4 +1,4 @@
-import { type AuctionDetail, squadAdvice, type TeamSheetView } from '@leagueforge/shared';
+import { type AuctionDetail, squadAdvice, type TeamSheetView } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Check, CircleAlert, Lightbulb } from 'lucide-react';
 import { api } from '../../lib/api';

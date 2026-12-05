@@ -6,7 +6,7 @@ import type {
   PlayerPage,
   PlayerRole,
   PresetCatalogue,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { type QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router';
 import { api } from './api';

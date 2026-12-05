@@ -1,4 +1,4 @@
-import { type Role, roleLabels } from '@leagueforge/shared/roles';
+import { type Role, roleLabels } from '@thedugout/shared/roles';
 import { cn } from '../../lib/cn';
 
 // Each role is a sticker: owners shout in paddle, organisers in ice, the rest stay quieter

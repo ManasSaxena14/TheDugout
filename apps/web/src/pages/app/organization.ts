@@ -1,4 +1,4 @@
-import type { OrganizationDetail } from '@leagueforge/shared';
+import type { OrganizationDetail } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router';
 import { api } from '../../lib/api';

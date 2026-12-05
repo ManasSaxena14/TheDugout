@@ -8,7 +8,7 @@ import {
   formatMoney,
   type OrganizationDetail,
   type RoomPlan,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { type FormEvent, useRef, useState } from 'react';

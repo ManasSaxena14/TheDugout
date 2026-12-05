@@ -1,5 +1,5 @@
 {
-  "name": "leagueforge",
+  "name": "dugout",
   "version": "0.1.0",
   "private": true,
   "description": "Real-time, multi-sport player auction platform",
@@ -13,23 +13,23 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "npm run build:shared && concurrently --kill-others --names shared,api,web \"npm run dev -w @leagueforge/shared\" \"npm run dev -w @leagueforge/api\" \"npm run dev -w @leagueforge/web\"",
+    "dev": "npm run build:shared && concurrently --kill-others --names shared,api,web \"npm run dev -w @thedugout/shared\" \"npm run dev -w @thedugout/api\" \"npm run dev -w @thedugout/web\"",
     "build": "npm run build --workspaces",
-    "build:shared": "npm run build -w @leagueforge/shared",
-    "start": "npm start -w @leagueforge/api",
+    "build:shared": "npm run build -w @thedugout/shared",
+    "start": "npm start -w @thedugout/api",
     "cluster": "node scripts/cluster.mjs",
     "cluster:smoke": "node scripts/cluster-smoke.mjs",
     "demo": "node scripts/demo.mjs",
     "load:bids": "node scripts/load/bid-storm.mjs",
     "load:http": "node scripts/load/k6.mjs",
-    "db:migrate": "npm run build:shared && npm run db:migrate -w @leagueforge/api",
+    "db:migrate": "npm run build:shared && npm run db:migrate -w @thedugout/api",
     "lint": "npm run build:shared && eslint .",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces",
     "test": "npm run build:shared && npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
-    "dev:auth": "npm run dev:auth -w @leagueforge/api"
+    "dev:auth": "npm run dev:auth -w @thedugout/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

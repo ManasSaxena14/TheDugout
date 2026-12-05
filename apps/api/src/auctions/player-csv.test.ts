@@ -1,4 +1,4 @@
-import { CRORE, LAKH } from '@leagueforge/shared';
+import { CRORE, LAKH } from '@thedugout/shared';
 import { describe, expect, it } from 'vitest';
 import { estimateRatings, parseCsv, parsePlayers, parsePrice } from './player-csv.js';
 

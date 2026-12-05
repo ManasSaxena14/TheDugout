@@ -13,7 +13,7 @@ import {
   matchEventRequestSchema,
   scheduleMatchRequestSchema,
   tournamentPlanSchema,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { z } from 'zod';
 import type { Actor } from '../auctions/auctions.service.js';
 import { Auth, Membership } from '../common/decorators.js';

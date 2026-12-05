@@ -1,13 +1,13 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { GUEST_EMAIL_DOMAIN, type GuestSession, isGuestEmail } from '@leagueforge/shared';
+import { GUEST_EMAIL_DOMAIN, type GuestSession, isGuestEmail } from '@thedugout/shared';
 import { jwtVerify, SignJWT } from 'jose';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import type { VerifiedIdentity } from './neon-token.verifier.js';
 
-export const GUEST_ISSUER = 'leagueforge-guest';
-const AUDIENCE = 'leagueforge';
+export const GUEST_ISSUER = 'dugout-guest';
+const AUDIENCE = 'dugout';
 const LIFETIME_SECONDS = 12 * 60 * 60;
 
 // Guest sessions let someone try the product without an account. The API signs them itself with

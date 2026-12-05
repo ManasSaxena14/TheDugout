@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@leagueforge/shared';
+import type { ErrorCode } from '@thedugout/shared';
 
 const statusByCode: Record<ErrorCode, number> = {
   validation_failed: 400,

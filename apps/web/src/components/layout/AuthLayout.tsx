@@ -19,7 +19,7 @@ export function AuthLayout({
 
       <div className="relative mx-auto grid min-h-dvh max-w-page lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <section className="relative flex flex-col px-5 pt-6 sm:px-10 lg:pb-24">
-          <Link to="/" className="w-fit text-h3" aria-label="LeagueForge home">
+          <Link to="/" className="w-fit text-h3" aria-label="The Dugout home">
             <Wordmark />
           </Link>
 

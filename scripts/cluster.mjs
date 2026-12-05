@@ -1,4 +1,4 @@
-// Runs LeagueForge the way it is deployed: several API nodes behind Nginx, one public address.
+// Runs The Dugout the way it is deployed: several API nodes behind Nginx, one public address.
 //
 //   npm run cluster                     3 nodes on 4001-4003, Nginx on 8080
 //   npm run cluster -- --nodes 5 --port 9000
@@ -142,5 +142,5 @@ nginx.on('exit', (code) => {
 children.set('nginx', nginx);
 
 writeFileSync(join(runDir, 'nodes.json'), JSON.stringify({ origin, nodes }, null, 2));
-console.log(`\nLeagueForge on ${origin}, served by ${count} API nodes`);
+console.log(`\nThe Dugout on ${origin}, served by ${count} API nodes`);
 console.table(nodes.map(({ id, port: nodePort, pid }) => ({ node: id, port: nodePort, pid })));

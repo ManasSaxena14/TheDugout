@@ -1,9 +1,5 @@
 import { useMoney } from '../../lib/money';
-import {
-  type AuctionDetail,
-  type FranchiseSummary,
-  franchiseInputSchema,
-} from '@leagueforge/shared';
+import { type AuctionDetail, type FranchiseSummary, franchiseInputSchema } from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ClipboardList, Hand, Plus, Trash2, UserCheck } from 'lucide-react';
 import { Link } from 'react-router';

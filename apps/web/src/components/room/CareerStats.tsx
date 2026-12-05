@@ -1,4 +1,4 @@
-import { type PlayerRole, type PlayerStats } from '@leagueforge/shared';
+import { type PlayerRole, type PlayerStats } from '@thedugout/shared';
 import { cn } from '../../lib/cn';
 
 interface Figure {

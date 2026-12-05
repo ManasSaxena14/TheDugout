@@ -8,7 +8,7 @@ import {
   type OwnerHint,
   type RoomAssist,
   type TidyResult,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveService } from '../src/live/live.service.js';
 import { signUp, startTestApp, type TestApp } from './support/app.js';

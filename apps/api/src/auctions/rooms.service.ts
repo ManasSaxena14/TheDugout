@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { RoomPreview } from '@leagueforge/shared';
+import type { RoomPreview } from '@thedugout/shared';
 import { and, asc, eq } from 'drizzle-orm';
 import { AppError } from '../common/app-error.js';
 import { AuditService } from '../audit/audit.service.js';

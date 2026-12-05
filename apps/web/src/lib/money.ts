@@ -1,4 +1,4 @@
-import { type Currency, formatMoney, moneyUnits } from '@leagueforge/shared';
+import { type Currency, formatMoney, moneyUnits } from '@thedugout/shared';
 import { createContext, use, useMemo } from 'react';
 
 // The currency of the auction on screen. Pages that load an auction provide it; everything

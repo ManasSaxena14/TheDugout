@@ -9,7 +9,7 @@ import {
   type LiveSealEvent,
   type LiveSnapshot,
   type SaleCommentary,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { getApiToken } from './neon';

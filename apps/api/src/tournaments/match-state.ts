@@ -1,4 +1,4 @@
-import type { MatchResult, MatchStatus } from '@leagueforge/shared';
+import type { MatchResult, MatchStatus } from '@thedugout/shared';
 
 export interface RecordedEvent {
   seq: number;

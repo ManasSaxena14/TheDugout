@@ -5,7 +5,7 @@ import {
   type Sport,
   sportLabels,
   sports,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { MAX_TEAMS, palette, resize, type ScratchPlan } from '../../lib/scratch-room';
 import { SelectField, TextField } from '../ui/Field';
 import { ClockChips, Switch } from './ControlRoom';

@@ -7,7 +7,7 @@ import {
   moneyUnits,
   type Currency,
   nextBid,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, RotateCcw, X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';

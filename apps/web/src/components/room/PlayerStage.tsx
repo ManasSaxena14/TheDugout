@@ -1,5 +1,5 @@
 import { useMoney } from '../../lib/money';
-import { type LiveLot, playerRoleLabels } from '@leagueforge/shared';
+import { type LiveLot, playerRoleLabels } from '@thedugout/shared';
 import gsap from 'gsap';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';

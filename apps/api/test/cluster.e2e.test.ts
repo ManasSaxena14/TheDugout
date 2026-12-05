@@ -10,7 +10,7 @@ import {
   type LiveResult,
   type LiveSnapshot,
   readinessReportSchema,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SERVED_BY_HEADER } from '../src/app.factory.js';

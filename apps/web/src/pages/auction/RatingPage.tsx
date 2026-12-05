@@ -1,4 +1,4 @@
-import { type AuctionReport } from '@leagueforge/shared';
+import { type AuctionReport } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
 import { AuctionReview } from '../../components/results/AuctionReview';
 import { Notice } from '../../components/ui/Notice';

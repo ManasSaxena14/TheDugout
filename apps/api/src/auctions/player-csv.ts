@@ -6,7 +6,7 @@ import {
   type PlayerRole,
   type PlayerStats,
   type Sport,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import type { z } from 'zod';
 
 export const MAX_IMPORT_ROWS = 2_000;

@@ -1,4 +1,4 @@
-import { type InvitationPreview, type OrganizationSummary, roleLabels } from '@leagueforge/shared';
+import { type InvitationPreview, type OrganizationSummary, roleLabels } from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
 import { AuthLayout } from '../../components/layout/AuthLayout';
@@ -12,7 +12,7 @@ import { formatDate } from '../../lib/format';
 import { keys } from '../../lib/query';
 import { useTitle } from '../../lib/useTitle';
 
-const STORAGE_KEY = 'lf:invitation';
+const STORAGE_KEY = 'dg:invitation';
 
 // The token survives a detour through sign-in in this tab only
 function readToken(): string | null {
@@ -72,7 +72,7 @@ export function InvitationPage() {
           to="/"
           className="mt-6 block text-small text-paddle underline-offset-4 hover:underline"
         >
-          Go to LeagueForge
+          Go to The Dugout
         </Link>
       </AuthLayout>
     );

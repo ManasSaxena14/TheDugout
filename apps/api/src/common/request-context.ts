@@ -1,4 +1,4 @@
-import type { Role } from '@leagueforge/shared';
+import type { Role } from '@thedugout/shared';
 
 export interface AuthContext {
   userId: string;

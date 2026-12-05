@@ -1,4 +1,4 @@
-import type { Sport } from '@leagueforge/shared';
+import type { Sport } from '@thedugout/shared';
 import { cn } from '../../lib/cn';
 
 // The markings of each sport's playing area, seen from above in thin lines: a cricket ground, a

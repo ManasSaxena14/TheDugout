@@ -10,7 +10,7 @@ import {
   type Role,
   roleLabels,
   roles,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal } from 'lucide-react';
 import { type FormEvent, useState } from 'react';

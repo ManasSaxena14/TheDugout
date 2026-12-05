@@ -10,7 +10,7 @@ import {
   type LiveBidEvent,
   type LiveSnapshot,
   nextBid,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveService } from '../src/live/live.service.js';

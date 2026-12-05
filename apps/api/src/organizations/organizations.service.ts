@@ -12,7 +12,7 @@ import {
   type OrganizationSummary,
   type Role,
   roleLabels,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { and, count, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import { INVITATION_TTL_MS } from '../auth/auth.constants.js';

@@ -5,7 +5,7 @@ import {
   HttpException,
   Logger,
 } from '@nestjs/common';
-import type { ApiErrorBody, ErrorCode } from '@leagueforge/shared';
+import type { ApiErrorBody, ErrorCode } from '@thedugout/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AppError } from './app-error.js';
 

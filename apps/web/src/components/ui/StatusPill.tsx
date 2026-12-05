@@ -1,4 +1,4 @@
-import type { AuctionStatus } from '@leagueforge/shared';
+import type { AuctionStatus } from '@thedugout/shared';
 import { cn } from '../../lib/cn';
 
 const statusStyles: Record<AuctionStatus, string> = {

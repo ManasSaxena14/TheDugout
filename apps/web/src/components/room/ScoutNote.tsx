@@ -1,4 +1,4 @@
-import type { OwnerHint } from '@leagueforge/shared';
+import type { OwnerHint } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
 import { EyeOff } from 'lucide-react';
 import { api } from '../../lib/api';

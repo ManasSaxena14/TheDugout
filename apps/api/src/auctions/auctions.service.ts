@@ -22,7 +22,7 @@ import {
   playerStatuses,
   type PlayerSummary,
   type PresetMode,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { and, asc, count, eq, gt, ilike, inArray, lt, ne, sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import type {
@@ -32,7 +32,7 @@ import type {
   playerListQuerySchema,
   updateFranchiseRequestSchema,
   updatePlayerRequestSchema,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { AuditService } from '../audit/audit.service.js';
 import { AppError, notFound } from '../common/app-error.js';
 import type { ClientInfo } from '../common/decorators.js';

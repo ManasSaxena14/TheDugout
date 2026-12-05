@@ -1,4 +1,4 @@
-import { auctionOrder, type Sport } from '@leagueforge/shared';
+import { auctionOrder, type Sport } from '@thedugout/shared';
 import { and, eq, isNotNull, ne, sql } from 'drizzle-orm';
 import type { Transaction } from '../database/database.service.js';
 import { players } from '../database/schema.js';

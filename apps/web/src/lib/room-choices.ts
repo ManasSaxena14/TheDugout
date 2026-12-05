@@ -1,4 +1,4 @@
-import type { AuctionPreset, PresetMode } from '@leagueforge/shared';
+import type { AuctionPreset, PresetMode } from '@thedugout/shared';
 
 export interface RoomChoices {
   franchiseCode: string | null;

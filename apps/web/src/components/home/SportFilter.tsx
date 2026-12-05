@@ -1,4 +1,4 @@
-import { type Sport, sportLabels } from '@leagueforge/shared';
+import { type Sport, sportLabels } from '@thedugout/shared';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 

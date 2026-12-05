@@ -1,5 +1,5 @@
 import { Controller, HttpCode, Post } from '@nestjs/common';
-import type { GuestSession } from '@leagueforge/shared';
+import type { GuestSession } from '@thedugout/shared';
 import { AppError } from '../common/app-error.js';
 import { Public } from '../common/decorators.js';
 import { RateLimit } from '../rate-limit/rate-limit.guard.js';

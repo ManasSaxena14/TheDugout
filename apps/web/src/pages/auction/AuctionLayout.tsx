@@ -1,4 +1,4 @@
-import { type AuctionDetail, can, formatMoney } from '@leagueforge/shared';
+import { type AuctionDetail, can, formatMoney } from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Copy, Gavel, LockOpen, Play, Share2 } from 'lucide-react';
 import { useState } from 'react';

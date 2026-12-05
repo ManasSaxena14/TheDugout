@@ -1,4 +1,4 @@
-import { defaultMatchLength, type Sport, type TournamentPlan } from '@leagueforge/shared';
+import { defaultMatchLength, type Sport, type TournamentPlan } from '@thedugout/shared';
 import { keys } from './query';
 
 export type RunKind = 'auction' | 'tournament';

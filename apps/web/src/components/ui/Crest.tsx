@@ -1,4 +1,4 @@
-import type { FranchiseSummary } from '@leagueforge/shared';
+import type { FranchiseSummary } from '@thedugout/shared';
 import { useState } from 'react';
 import { cn } from '../../lib/cn';
 

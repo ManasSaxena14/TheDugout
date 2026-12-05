@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
-import { joinCodeSchema, joinRoomRequestSchema } from '@leagueforge/shared';
+import { joinCodeSchema, joinRoomRequestSchema } from '@thedugout/shared';
 import { Auth, Client, type ClientInfo, Membership, Public } from '../common/decorators.js';
 import { parseId, parseInput } from '../common/parse.js';
 import type { AuthContext, MembershipContext } from '../common/request-context.js';

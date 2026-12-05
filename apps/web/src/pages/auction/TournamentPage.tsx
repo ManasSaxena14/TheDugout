@@ -4,7 +4,7 @@ import {
   tournamentFormatLabels,
   type TournamentDetail,
   type TournamentTeam,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, MapPin, Trophy } from 'lucide-react';
 import { useState } from 'react';

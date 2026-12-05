@@ -20,7 +20,7 @@ const ORIGIN = authUrl.origin;
 const BASE = authUrl.pathname.replace(/\/$/, '');
 const APP_ORIGIN = process.env.APP_ORIGIN ?? 'http://localhost:5173';
 const STATE_FILE = new URL('../.dev-auth.json', import.meta.url);
-const COOKIE = 'lf_dev_session';
+const COOKIE = 'dg_dev_session';
 
 const state = loadState() ?? (await freshState());
 const signingKey = await importJWK(state.privateJwk, 'EdDSA');

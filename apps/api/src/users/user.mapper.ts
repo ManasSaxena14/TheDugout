@@ -1,4 +1,4 @@
-import { type CurrentUser, isGuestEmail } from '@leagueforge/shared';
+import { type CurrentUser, isGuestEmail } from '@thedugout/shared';
 import type { users } from '../database/schema.js';
 
 export const toCurrentUser = (user: typeof users.$inferSelect): CurrentUser => ({

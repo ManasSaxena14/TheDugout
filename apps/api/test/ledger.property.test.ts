@@ -1,5 +1,5 @@
-import type { AuctionDetail } from '@leagueforge/shared';
-import { LAKH } from '@leagueforge/shared';
+import type { AuctionDetail } from '@thedugout/shared';
+import { LAKH } from '@thedugout/shared';
 import { sql } from 'drizzle-orm';
 import fc from 'fast-check';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

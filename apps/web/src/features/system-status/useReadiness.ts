@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ReadinessReport } from '@leagueforge/shared';
+import type { ReadinessReport } from '@thedugout/shared';
 import { fetchReadiness } from './fetchReadiness';
 
 export const POLL_INTERVAL_MS = 10_000;

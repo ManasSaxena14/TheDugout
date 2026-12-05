@@ -11,7 +11,7 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { Role } from '@leagueforge/shared';
+import type { Role } from '@thedugout/shared';
 import { sql } from 'drizzle-orm';
 
 const citext = customType<{ data: string }>({ dataType: () => 'citext' });

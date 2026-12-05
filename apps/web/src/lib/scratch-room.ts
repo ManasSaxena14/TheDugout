@@ -4,7 +4,7 @@ import {
   defaultAuctionRules,
   type RoomPlan,
   type Sport,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 
 // The rules and teams of a room set up from scratch, before it exists
 export interface ScratchPlan {

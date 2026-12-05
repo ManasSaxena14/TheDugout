@@ -13,7 +13,7 @@ import {
   playerRoleLabels,
   sideNames,
   teamsInPlay,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,

@@ -23,7 +23,7 @@ jobs:
         node: [22, 24]
     env:
       # Throwaway credentials for the database created inside this job
-      DATABASE_URL: postgresql://leagueforge:leagueforge@localhost:5432/leagueforge
+      DATABASE_URL: postgresql://dugout:dugout@localhost:5432/dugout
       REDIS_URL: redis://localhost:6379
       # Unreachable on purpose: the smoke test only checks readiness, which needs no sign-in
       NEON_AUTH_URL: https://auth.invalid/neondb/auth
@@ -36,8 +36,8 @@ jobs:
       - name: Start PostgreSQL
         run: |
           sudo systemctl start postgresql
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE leagueforge LOGIN PASSWORD 'leagueforge'"
-          sudo -u postgres createdb --owner=leagueforge leagueforge
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE dugout LOGIN PASSWORD 'dugout'"
+          sudo -u postgres createdb --owner=dugout dugout
       - name: Start Redis
         run: |
           sudo apt-get update
@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      DATABASE_URL: postgresql://leagueforge:leagueforge@localhost:5432/leagueforge
+      DATABASE_URL: postgresql://dugout:dugout@localhost:5432/dugout
       REDIS_URL: redis://localhost:6379
       NEON_AUTH_URL: https://auth.invalid/neondb/auth
       VITE_NEON_AUTH_URL: https://auth.invalid/neondb/auth
@@ -74,8 +74,8 @@ jobs:
       - name: Start PostgreSQL, Redis and install Nginx
         run: |
           sudo systemctl start postgresql
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE leagueforge LOGIN PASSWORD 'leagueforge'"
-          sudo -u postgres createdb --owner=leagueforge leagueforge
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE dugout LOGIN PASSWORD 'dugout'"
+          sudo -u postgres createdb --owner=dugout dugout
           sudo apt-get update
           sudo apt-get install --yes redis-server nginx
           sudo systemctl start redis-server

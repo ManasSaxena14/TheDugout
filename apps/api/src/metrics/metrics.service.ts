@@ -10,7 +10,7 @@ export class MetricsService {
   readonly registry = new Registry();
 
   readonly httpDuration = new Histogram({
-    name: 'lf_http_request_duration_seconds',
+    name: 'dg_http_request_duration_seconds',
     help: 'HTTP request duration by route template, method and status class',
     labelNames: ['method', 'route', 'status'] as const,
     buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5],
@@ -18,7 +18,7 @@ export class MetricsService {
   });
 
   readonly bidDuration = new Histogram({
-    name: 'lf_bid_duration_seconds',
+    name: 'dg_bid_duration_seconds',
     help: 'Time to judge a bid, from the socket message to the decision',
     labelNames: ['format', 'outcome'] as const,
     buckets: [0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25],
@@ -26,46 +26,46 @@ export class MetricsService {
   });
 
   readonly bids = new Counter({
-    name: 'lf_bids_total',
+    name: 'dg_bids_total',
     help: 'Bids by format and outcome (accepted, or the rejection code)',
     labelNames: ['format', 'outcome'] as const,
     registers: [this.registry],
   });
 
   readonly autoBids = new Counter({
-    name: 'lf_auto_bids_total',
+    name: 'dg_auto_bids_total',
     help: 'Bids placed by auto-bid ceilings',
     registers: [this.registry],
   });
 
   readonly lots = new Counter({
-    name: 'lf_lots_closed_total',
+    name: 'dg_lots_closed_total',
     help: 'Lots closed, by result',
     labelNames: ['result'] as const,
     registers: [this.registry],
   });
 
   readonly eventsPersisted = new Counter({
-    name: 'lf_events_persisted_total',
+    name: 'dg_events_persisted_total',
     help: 'Auction events copied from the Redis stream into PostgreSQL',
     registers: [this.registry],
   });
 
   readonly deadLetters = new Counter({
-    name: 'lf_events_dead_lettered_total',
+    name: 'dg_events_dead_lettered_total',
     help: 'Events set aside after repeated failures',
     registers: [this.registry],
   });
 
   readonly draining = new Gauge({
-    name: 'lf_node_draining',
+    name: 'dg_node_draining',
     help: '1 while this node is shutting down',
     registers: [this.registry],
   });
 
   constructor(@Inject(ENV) env: Env) {
     this.registry.setDefaultLabels({ node: env.NODE_ID });
-    collectDefaultMetrics({ register: this.registry, prefix: 'lf_' });
+    collectDefaultMetrics({ register: this.registry, prefix: 'dg_' });
   }
 
   // Adds a gauge whose value is read when Prometheus scrapes, such as the event backlog

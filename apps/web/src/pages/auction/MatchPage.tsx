@@ -4,7 +4,7 @@ import type {
   MatchResult,
   TournamentDetail,
   TournamentTeam,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Ban, Flag, Play, Save, Undo2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';

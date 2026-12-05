@@ -1,11 +1,11 @@
 # Alerts on the service level objectives, for Prometheus or Grafana Cloud alerting
 groups:
-  - name: leagueforge
+  - name: dugout
     rules:
       - alert: BidLatencyHigh
         # Objective: 99% of bids judged within 50 ms
         expr: |
-          histogram_quantile(0.99, sum by (le) (rate(lf_bid_duration_seconds_bucket[5m]))) > 0.05
+          histogram_quantile(0.99, sum by (le) (rate(dg_bid_duration_seconds_bucket[5m]))) > 0.05
         for: 5m
         labels: { severity: page }
         annotations:
@@ -15,8 +15,8 @@ groups:
       - alert: ApiErrorRate
         # Objective: under 1% of API requests fail with a server error
         expr: |
-          sum(rate(lf_http_request_duration_seconds_count{status="5xx"}[5m]))
-            / sum(rate(lf_http_request_duration_seconds_count[5m])) > 0.01
+          sum(rate(dg_http_request_duration_seconds_count{status="5xx"}[5m]))
+            / sum(rate(dg_http_request_duration_seconds_count[5m])) > 0.01
         for: 5m
         labels: { severity: page }
         annotations:
@@ -25,7 +25,7 @@ groups:
 
       - alert: EventBacklogGrowing
         # Events wait in Redis until written to PostgreSQL; a growing backlog widens what a Redis loss could take
-        expr: max(lf_event_backlog) > 500
+        expr: max(dg_event_backlog) > 500
         for: 2m
         labels: { severity: page }
         annotations:
@@ -33,14 +33,14 @@ groups:
           runbook: Check database connectivity, then GET …/live/reconcile for the affected auction
 
       - alert: EventsDeadLettered
-        expr: increase(lf_events_dead_lettered_total[15m]) > 0
+        expr: increase(dg_events_dead_lettered_total[15m]) > 0
         labels: { severity: ticket }
         annotations:
           summary: An auction event was set aside after repeated failures
           runbook: Inspect the dead-letter stream for the auction and replay it after fixing the cause
 
       - alert: NodeNotReady
-        expr: up{job="leagueforge"} == 0
+        expr: up{job="dugout"} == 0
         for: 1m
         labels: { severity: page }
         annotations:

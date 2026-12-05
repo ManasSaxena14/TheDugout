@@ -1,4 +1,4 @@
-import type { MatchStage, SlotSource, TournamentPlan } from '@leagueforge/shared';
+import type { MatchStage, SlotSource, TournamentPlan } from '@thedugout/shared';
 
 export interface DraftSide {
   franchiseId: string | null;

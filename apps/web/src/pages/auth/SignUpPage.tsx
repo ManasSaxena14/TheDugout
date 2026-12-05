@@ -1,4 +1,4 @@
-import { PASSWORD_MIN_LENGTH, signUpSchema } from '@leagueforge/shared';
+import { PASSWORD_MIN_LENGTH, signUpSchema } from '@thedugout/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';

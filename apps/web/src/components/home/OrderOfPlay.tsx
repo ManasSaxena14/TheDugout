@@ -1,4 +1,4 @@
-import { formatMoney } from '@leagueforge/shared';
+import { formatMoney } from '@thedugout/shared';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { Crest } from '../ui/Crest';

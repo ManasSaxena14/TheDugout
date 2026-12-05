@@ -57,7 +57,7 @@ export interface CurrentUser {
 }
 
 // Guests get an address on a reserved domain that can never receive mail
-export const GUEST_EMAIL_DOMAIN = 'guest.leagueforge.invalid';
+export const GUEST_EMAIL_DOMAIN = 'guest.dugout.invalid';
 export const isGuestEmail = (email: string) => email.endsWith(`@${GUEST_EMAIL_DOMAIN}`);
 
 export interface GuestSession {

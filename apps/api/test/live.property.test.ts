@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { type AuctionDetail, CRORE, LAKH, type LiveSnapshot, nextBid } from '@leagueforge/shared';
+import { type AuctionDetail, CRORE, LAKH, type LiveSnapshot, nextBid } from '@thedugout/shared';
 import { sql } from 'drizzle-orm';
 import fc from 'fast-check';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

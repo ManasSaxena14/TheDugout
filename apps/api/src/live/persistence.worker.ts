@@ -6,7 +6,7 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
-import { liveEventTypes, type LiveEventType } from '@leagueforge/shared';
+import { liveEventTypes, type LiveEventType } from '@thedugout/shared';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import { DatabaseService } from '../database/database.service.js';
@@ -41,7 +41,7 @@ export class PersistenceWorker implements OnApplicationBootstrap, OnApplicationS
   ) {
     lifecycle.onDrain(() => this.flush());
     // Events in Redis not yet written to PostgreSQL: how far the permanent record trails
-    metrics.gaugeOnScrape('lf_event_backlog', 'Events waiting to be persisted', async () => {
+    metrics.gaugeOnScrape('dg_event_backlog', 'Events waiting to be persisted', async () => {
       let total = 0;
       for (const auctionId of await this.store.activeAuctions()) {
         total += await this.store.streamLength(auctionId);

@@ -1,6 +1,6 @@
 import { type CanActivate, type ExecutionContext, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { can, type Permission, type Role } from '@leagueforge/shared';
+import { can, type Permission, type Role } from '@thedugout/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import { AppError } from '../common/app-error.js';
@@ -8,7 +8,7 @@ import { parseId } from '../common/parse.js';
 import { DatabaseService } from '../database/database.service.js';
 import { memberships } from '../database/schema.js';
 
-const PERMISSION = 'lf:permission';
+const PERMISSION = 'dg:permission';
 export const RequirePermission = (permission: Permission) => SetMetadata(PERMISSION, permission);
 
 // A membership looked up moments ago is reused, because a busy room checks the same one on every

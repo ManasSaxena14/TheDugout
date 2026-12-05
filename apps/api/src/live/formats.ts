@@ -3,7 +3,7 @@ import {
   type BidAck,
   bidRejectionMessages,
   type BidRejection,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import type { LiveHub } from './live-hub.js';
 import type { LiveStore } from './live-store.js';
 

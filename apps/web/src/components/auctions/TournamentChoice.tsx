@@ -5,7 +5,7 @@ import {
   tournamentFormatLabels,
   tournamentFormats,
   type TournamentPlan,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { Gavel, Trophy } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { SelectedMark } from './ControlRoom';

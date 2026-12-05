@@ -1,6 +1,6 @@
 {
-  "title": "LeagueForge",
-  "uid": "leagueforge",
+  "title": "The Dugout",
+  "uid": "dugout",
   "schemaVersion": 39,
   "version": 1,
   "time": {
@@ -8,7 +8,7 @@
     "to": "now"
   },
   "refresh": "10s",
-  "tags": ["leagueforge"],
+  "tags": ["dugout"],
   "templating": {
     "list": [
       {
@@ -43,17 +43,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(lf_bid_duration_seconds_bucket[1m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(dg_bid_duration_seconds_bucket[1m])))",
           "legendFormat": "p50"
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(lf_bid_duration_seconds_bucket[1m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(dg_bid_duration_seconds_bucket[1m])))",
           "legendFormat": "p95"
         },
         {
           "refId": "C",
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(lf_bid_duration_seconds_bucket[1m])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(dg_bid_duration_seconds_bucket[1m])))",
           "legendFormat": "p99"
         }
       ]
@@ -81,7 +81,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (outcome) (rate(lf_bids_total[1m]))",
+          "expr": "sum by (outcome) (rate(dg_bids_total[1m]))",
           "legendFormat": "{{outcome}}"
         }
       ]
@@ -109,7 +109,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "lf_live_connections",
+          "expr": "dg_live_connections",
           "legendFormat": "{{node}}"
         }
       ]
@@ -137,7 +137,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(lf_event_backlog)",
+          "expr": "max(dg_event_backlog)",
           "legendFormat": "backlog"
         }
       ]
@@ -165,7 +165,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(lf_http_request_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(dg_http_request_duration_seconds_bucket[5m])))",
           "legendFormat": "{{route}}"
         }
       ]
@@ -193,7 +193,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(lf_http_request_duration_seconds_count{status=\"5xx\"}[5m]))",
+          "expr": "sum(rate(dg_http_request_duration_seconds_count{status=\"5xx\"}[5m]))",
           "legendFormat": "5xx/s"
         }
       ]
@@ -221,7 +221,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (result) (increase(lf_lots_closed_total[5m]))",
+          "expr": "sum by (result) (increase(dg_lots_closed_total[5m]))",
           "legendFormat": "{{result}}"
         }
       ]
@@ -249,7 +249,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "lf_node_draining",
+          "expr": "dg_node_draining",
           "legendFormat": "{{node}}"
         }
       ]

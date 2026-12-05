@@ -19,7 +19,7 @@ import {
   updateMemberRequestSchema,
   updateOrganizationRequestSchema,
   isGuestEmail,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { AppError } from '../common/app-error.js';
 import { Auth, Client, type ClientInfo, Membership, Public } from '../common/decorators.js';
 import { parseId, parseInput } from '../common/parse.js';

@@ -1,4 +1,4 @@
-import { dependencyNames, type DependencyName } from '@leagueforge/shared';
+import { dependencyNames, type DependencyName } from '@thedugout/shared';
 import { cn } from '../../lib/cn';
 import { useReadiness, type ReadinessState } from './useReadiness';
 

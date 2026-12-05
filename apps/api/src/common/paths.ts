@@ -13,7 +13,7 @@ function findRoot(): string {
       try {
         if (
           (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: string }).name ===
-          '@leagueforge/api'
+          '@thedugout/api'
         ) {
           return dir;
         }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { LiveEventRecord } from '@leagueforge/shared';
+import type { LiveEventRecord } from '@thedugout/shared';
 import { and, asc, desc, eq, gt } from 'drizzle-orm';
 import { DatabaseService, type Transaction } from '../database/database.service.js';
 import { auctionEvents, auctions, auctionSnapshots, franchises } from '../database/schema.js';

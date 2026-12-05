@@ -1,4 +1,4 @@
-import type { LiveEventType } from '@leagueforge/shared';
+import type { LiveEventType } from '@thedugout/shared';
 
 // Everything about an auction that an event can change. This is a pure function of the event log,
 // so the same events always give the same state: it is how a room is rebuilt after a crash and how

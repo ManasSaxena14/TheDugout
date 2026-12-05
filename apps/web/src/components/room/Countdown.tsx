@@ -1,4 +1,4 @@
-import type { LiveLot } from '@leagueforge/shared';
+import type { LiveLot } from '@thedugout/shared';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
 

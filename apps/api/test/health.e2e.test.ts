@@ -1,5 +1,5 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { livenessReportSchema, readinessReportSchema } from '@leagueforge/shared';
+import { livenessReportSchema, readinessReportSchema } from '@thedugout/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.factory.js';
 import { loadEnv } from '../src/config/env.js';
@@ -81,7 +81,7 @@ describe('health endpoints', () => {
 describe('readiness during an outage', () => {
   // Nothing listens on port 1
   it.each([
-    ['postgres', { DATABASE_URL: 'postgresql://localhost:1/leagueforge' }],
+    ['postgres', { DATABASE_URL: 'postgresql://localhost:1/dugout' }],
     ['redis', { REDIS_URL: 'redis://localhost:1' }],
   ] as const)('returns 503 when %s is unreachable, while staying live', async (name, env) => {
     const app = await startApp({ ...env, DEPENDENCY_TIMEOUT_MS: '500' });

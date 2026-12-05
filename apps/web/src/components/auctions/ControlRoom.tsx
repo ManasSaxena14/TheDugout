@@ -3,7 +3,7 @@ import {
   bidClockOptions,
   formatMoney,
   type PresetMode,
-} from '@leagueforge/shared';
+} from '@thedugout/shared';
 import { Check, Minus, Plus } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { cn } from '../../lib/cn';

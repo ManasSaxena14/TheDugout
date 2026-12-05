@@ -1,4 +1,4 @@
-import type { PlayerRole, PlayerStats } from '@leagueforge/shared';
+import type { PlayerRole, PlayerStats } from '@thedugout/shared';
 
 const battingLabel = { aggressive: 'Aggressive', balanced: 'Balanced', anchor: 'Anchor' } as const;
 const approachLabel = {
