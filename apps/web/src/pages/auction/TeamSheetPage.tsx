@@ -17,7 +17,8 @@ import {
   type TeamSheetView,
 } from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, GripVertical, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, GripVertical } from 'lucide-react';
+import { BattingOrderIcon, LineupIcon } from '../../components/ui/icons';
 import { createContext, type DragEvent, use, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '../../components/ui/Button';
@@ -395,7 +396,7 @@ function BattingOrder({
             variant="secondary"
             size="sm"
             onClick={() => onChange(suggestedOrder(squad))}
-            icon={<Sparkles className="size-4" aria-hidden />}
+            icon={<BattingOrderIcon className="size-4" aria-hidden />}
           >
             Suggest an order
           </Button>
@@ -512,7 +513,7 @@ function FootballSheet({
               variant="secondary"
               size="sm"
               onClick={() => onChange({ slots: autoFill(formation, squad) })}
-              icon={<Sparkles className="size-4" aria-hidden />}
+              icon={<LineupIcon className="size-4" aria-hidden />}
             >
               {kabaddi ? 'Pick my best seven' : court ? 'Pick my best five' : 'Pick my best eleven'}
             </Button>

@@ -94,7 +94,7 @@ function StarFan({ stars }: { stars: PresetStar[] }) {
             />
             <figcaption
               className={cn(
-                'absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-pit via-pit/70 to-transparent p-2 pt-8 text-caption font-bold text-chalk sm:text-small',
+                'absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-pit via-pit/70 to-transparent p-2 pt-8 text-caption font-bold text-chalk sm:text-small',
                 i >= 2 && 'text-right',
               )}
             >

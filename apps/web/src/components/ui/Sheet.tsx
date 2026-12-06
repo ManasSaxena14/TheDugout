@@ -28,7 +28,7 @@ export function Sheet({
           <div className="flex items-start justify-between gap-4">
             <Dialog.Title className="shout text-h3">{title}</Dialog.Title>
             <Dialog.Close
-              className="-mt-1 -mr-1 rounded-full p-2 text-haze transition-colors hover:bg-stand hover:text-chalk"
+              className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-haze transition-colors hover:bg-stand hover:text-chalk"
               aria-label="Close"
             >
               <X className="size-5" aria-hidden />

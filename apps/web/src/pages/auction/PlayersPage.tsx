@@ -11,7 +11,8 @@ import {
   type TidyResult,
 } from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, FileUp, Plus, Search, Sparkles, Upload } from 'lucide-react';
+import { ArrowRight, FileUp, Plus, Search, Upload } from 'lucide-react';
+import { TidyRowsIcon } from '../../components/ui/icons';
 import { type ChangeEvent, type FormEvent, useDeferredValue, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { SelectField, TextField } from '../../components/ui/Field';
@@ -260,7 +261,7 @@ function ImportPlayers() {
           disabled={!csv.trim() || tidy.isPending}
           loading={tidy.isPending}
           onClick={() => tidy.mutate()}
-          icon={<Sparkles className="size-5" aria-hidden />}
+          icon={<TidyRowsIcon className="size-5" aria-hidden />}
         >
           Tidy this sheet
         </Button>
@@ -559,7 +560,7 @@ export function PlayersPage() {
             {rows.map((player) => (
               <li
                 key={player.id}
-                className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-white/[0.025] md:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_3.5rem_7rem]"
+                className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-stand/40 md:grid-cols-[3.5rem_minmax(0,1fr)_6rem_9rem_3.5rem_7rem]"
               >
                 <span className="font-mono text-small text-smoke tabular">
                   {String(player.lot).padStart(3, '0')}

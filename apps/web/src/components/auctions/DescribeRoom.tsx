@@ -1,9 +1,10 @@
 import type { RoomAssist, RoomPlan } from '@thedugout/shared';
 import { useMutation } from '@tanstack/react-query';
-import { Check, Sparkles } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useId, useState } from 'react';
 import { api, ApiError } from '../../lib/api';
 import { Button } from '../ui/Button';
+import { LotTagIcon } from '../ui/icons';
 
 // Setting a room up by describing it: the sentence is read into settings, which fill the form
 // below for the organiser to check. Nothing is created until they press Create themselves.
@@ -37,14 +38,21 @@ export function DescribeRoom({
       aria-labelledby={`${id}-label`}
       className="flex flex-col gap-3 rounded-card bg-deck p-4 shadow-[inset_0_0_0_1px_var(--color-rail)] sm:p-5"
     >
-      <label id={`${id}-label`} htmlFor={id} className="flex items-center gap-2 font-semibold">
-        <Sparkles aria-hidden className="size-4 text-ice" />
-        Describe your room
-      </label>
+      <div className="flex flex-col gap-1">
+        <label id={`${id}-label`} htmlFor={id} className="flex items-center gap-2 font-semibold">
+          <LotTagIcon aria-hidden className="size-4 text-ice" />
+          Describe your room <span className="font-normal text-haze">(optional)</span>
+        </label>
+        <p id={`${id}-hint`} className="text-small text-haze">
+          A shortcut: write it in a sentence and the settings below fill in. Skip it to set them
+          yourself.
+        </p>
+      </div>
       {/* Not a form of its own: it sits inside the page's form, and Enter must not create the room */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <textarea
           id={id}
+          aria-describedby={`${id}-hint`}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {

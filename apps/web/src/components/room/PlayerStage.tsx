@@ -70,7 +70,7 @@ export function PlayerStage({
             />
             <span
               aria-hidden
-              className="absolute inset-y-0 right-0 w-16 bg-gradient-to-r from-transparent to-deck/80"
+              className="absolute inset-y-0 right-0 w-16 bg-linear-to-r from-transparent to-deck/80"
             />
           </div>
 

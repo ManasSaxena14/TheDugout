@@ -6,16 +6,19 @@ import {
   type ReportTeam,
 } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Download, Plane, Printer } from 'lucide-react';
+import { Download, Plane, Printer, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Crest } from '../../components/ui/Crest';
+import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from '../../components/ui/Menu';
 import { Notice } from '../../components/ui/Notice';
 import { PlayerPhoto } from '../../components/ui/PlayerPhoto';
+import { type ShareCardChoice, ShareCardSheet } from '../../components/ui/ShareCard';
 import { Spinner } from '../../components/ui/Spinner';
 import { api, ApiError, download } from '../../lib/api';
 import { auctionPath, useAuctionContext } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
+import { auctionCard, squadCard } from '../../lib/share-cards';
 
 const roleShort: Record<string, string> = {
   batter: 'BAT',
@@ -31,6 +34,7 @@ export function ResultsPage() {
   const { orgId, auction } = useAuctionContext();
   const path = auctionPath(orgId, auction.id);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState<ShareCardChoice | null>(null);
   const report = useQuery({
     queryKey: ['report', orgId, auction.id],
     queryFn: async () => (await api<{ report: AuctionReport }>('GET', `${path}/report`)).report,
@@ -89,6 +93,47 @@ export function ResultsPage() {
             : 'The story so far. This page keeps up with the room while the bidding runs.'}
         </p>
         <div className="flex gap-2 print:hidden">
+          {data.totals.sold > 0 && (
+            <Menu>
+              <MenuTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Share2 className="size-4" aria-hidden />}
+                >
+                  Share
+                </Button>
+              </MenuTrigger>
+              <MenuContent>
+                <MenuItem
+                  onSelect={() =>
+                    setSharing({
+                      spec: auctionCard(data, money),
+                      message: `${data.auction.name}: ${data.totals.sold} players sold for ${money(data.totals.spent)}`,
+                    })
+                  }
+                >
+                  The auction
+                </MenuItem>
+                <MenuLabel>A squad</MenuLabel>
+                {teams
+                  .filter((team) => team.squad.length > 0)
+                  .map((team) => (
+                    <MenuItem
+                      key={team.id}
+                      onSelect={() =>
+                        setSharing({
+                          spec: squadCard(data, team, money),
+                          message: `${team.name}'s squad from ${data.auction.name}`,
+                        })
+                      }
+                    >
+                      {team.name}
+                    </MenuItem>
+                  ))}
+              </MenuContent>
+            </Menu>
+          )}
           <Button
             variant="secondary"
             size="sm"
@@ -108,6 +153,7 @@ export function ResultsPage() {
         </div>
       </div>
       {exportError && <Notice tone="danger">{exportError}</Notice>}
+      <ShareCardSheet card={sharing} onClose={() => setSharing(null)} />
 
       <dl className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
         {shown.map(([label, value]) => (
@@ -147,7 +193,7 @@ export function ResultsPage() {
                   key={player.id}
                   className="relative flex items-center gap-3 overflow-hidden rounded-card bg-deck p-3 shadow-[inset_0_0_0_1px_var(--color-rail)] break-inside-avoid"
                 >
-                  <span className="shout absolute -right-1 -bottom-4 text-[4.5rem] leading-none text-white/[0.04] tabular">
+                  <span className="shout absolute -right-1 -bottom-4 text-[4.5rem] leading-none text-chalk/[0.04] tabular">
                     {index + 1}
                   </span>
                   <PlayerPhoto

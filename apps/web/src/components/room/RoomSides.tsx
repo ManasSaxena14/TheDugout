@@ -35,7 +35,7 @@ export function RailHeading({
       </h2>
       <span
         aria-hidden
-        className="h-px min-w-6 flex-1 bg-gradient-to-r from-rail-strong to-transparent"
+        className="h-px min-w-6 flex-1 bg-linear-to-r from-rail-strong to-transparent"
       />
       {aside}
     </div>

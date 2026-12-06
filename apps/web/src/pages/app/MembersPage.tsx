@@ -81,7 +81,7 @@ function InviteForm({ orgId, actorRole }: { orgId: string; actorRole: Role }) {
       onSubmit={submit}
       className="spotlight relative rounded-card bg-deck p-4 shadow-[inset_0_0_0_1px_var(--color-rail)] sm:p-5"
     >
-      <h2 className="text-h3 font-semibold">Invite someone</h2>
+      <h2 className="shout text-h3">Invite someone</h2>
       <p className="mt-1 text-small text-haze">
         They get an email with a link that works for 7 days.
       </p>
