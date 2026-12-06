@@ -5,6 +5,7 @@ import {
   type MatchDetail,
   type MatchEvent,
   type MatchEventRequest,
+  type MatchLength,
   type MatchResult,
   type MatchSide,
   type MatchSummary,
@@ -33,7 +34,8 @@ import {
 import { LiveHub } from '../live/live-hub.js';
 import { drawFixtures } from './fixtures.js';
 import { checkNext, effectiveEvents, lifecycleOf, type RecordedEvent } from './match-lifecycle.js';
-import { pointsFor, standings } from './standings.js';
+import { resultProblem } from './result-check.js';
+import { standings, tableRules } from './standings.js';
 
 type AuctionRow = typeof auctions.$inferSelect;
 type TournamentRow = typeof tournaments.$inferSelect;
@@ -238,7 +240,7 @@ export class TournamentsService {
       const allowedNow = checkNext(history, input.type);
       if (!allowedNow.ok) throw new AppError('validation_failed', allowedNow.message);
       if (input.type === 'match_ended') {
-        this.checkResult(input.payload, match);
+        this.checkResult(input.payload, match, auction.sport, this.planOf(tournament).length);
       }
       // Abandoning a knockout match would leave the next round without a team, for good
       if (input.type === 'match_abandoned' && match.stage === 'playoff') {
@@ -284,30 +286,20 @@ export class TournamentsService {
 
   // --- internals -------------------------------------------------------------------------------
 
-  // A knockout must have a winner; a league match may be shared
-  private checkResult(payload: Record<string, unknown>, match: MatchRow): void {
-    const result = payload as Partial<MatchResult>;
-    const sides = [match.homeFranchiseId, match.awayFranchiseId];
-    const outcomes = ['win', 'tie', 'draw', 'no_result'];
-    if (!result.outcome || !outcomes.includes(result.outcome)) {
-      throw new AppError('validation_failed', 'Say how the match ended');
-    }
-    if (result.outcome === 'win' && (!result.winnerId || !sides.includes(result.winnerId))) {
-      throw new AppError('validation_failed', 'The winner must be one of the two teams');
-    }
-    if (result.outcome !== 'win' && result.winnerId) {
-      throw new AppError('validation_failed', 'Only a win has a winner');
-    }
-    if (match.stage === 'playoff' && result.outcome !== 'win') {
-      throw new AppError('validation_failed', 'A knockout match needs a winner');
-    }
-    if (
-      typeof result.summary !== 'string' ||
-      result.summary.trim().length === 0 ||
-      result.summary.length > 160
-    ) {
-      throw new AppError('validation_failed', 'Add a short summary of the result');
-    }
+  private checkResult(
+    payload: Record<string, unknown>,
+    match: MatchRow,
+    sport: Sport,
+    length: MatchLength,
+  ): void {
+    const problem = resultProblem(payload, {
+      homeId: match.homeFranchiseId ?? '',
+      awayId: match.awayFranchiseId ?? '',
+      knockout: match.stage === 'playoff',
+      sport,
+      overs: sport === 'cricket' ? (length.overs ?? 20) : null,
+    });
+    if (problem) throw new AppError('validation_failed', problem);
   }
 
   // Taking back a result is refused once a later match has started with the team it sent
@@ -355,7 +347,7 @@ export class TournamentsService {
             (id): id is string => id !== null,
           ),
           league.map(asResult),
-          pointsFor(sport),
+          tableRules(sport, this.planOf(tournament).length),
         )
       : [];
 
@@ -438,7 +430,7 @@ export class TournamentsService {
               ...new Set(league.flatMap((row) => [row.homeFranchiseId, row.awayFranchiseId])),
             ].filter((id): id is string => id !== null),
             league.map(asResult),
-            pointsFor(auction.sport),
+            tableRules(auction.sport, this.planOf(tournament).length),
           );
     return {
       id: tournament.id,

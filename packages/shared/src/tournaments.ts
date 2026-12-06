@@ -66,13 +66,59 @@ export interface MatchSide {
   source: SlotSource | null;
 }
 
+// The sports whose results carry a score. Wrestling bouts only have a winner.
+export const sportsWithScore = ['cricket', 'kabaddi', 'football', 'basketball'] as const;
+export const hasScore = (sport: Sport) => (sportsWithScore as readonly string[]).includes(sport);
+
+// One side's score: runs, goals or points. Cricket also keeps the wickets lost and the legal
+// balls faced, which net run rate is worked out from.
+export interface SideScore {
+  total: number;
+  wickets?: number;
+  balls?: number;
+}
+
+export interface MatchScore {
+  home: SideScore;
+  away: SideScore;
+  // Cricket: the side that batted first, which decides whether a win is by runs or wickets
+  firstId?: string;
+  // A knockout level at full time: the penalty shootout in football, the tie-breaker raids in
+  // kabaddi
+  shootout?: { home: number; away: number };
+}
+
+// The sports whose level knockouts are settled by a scored shootout
+export const shootoutSports = ['football', 'kabaddi'] as const;
+export const hasShootout = (sport: Sport) => (shootoutSports as readonly string[]).includes(sport);
+
 export interface MatchResult {
   winnerId: string | null;
   // Set when the match was tied, drawn or abandoned
   outcome: 'win' | 'tie' | 'draw' | 'no_result';
   // A plain summary, e.g. "Mumbai won by 6 wickets"
   summary: string;
+  // Results recorded before scores were kept, and abandoned matches, have none
+  score?: MatchScore;
 }
+
+export const ALL_OUT = 10;
+
+// Overs as cricket writes them, "19.4" being nineteen overs and four balls, to legal balls
+export function ballsFromOvers(overs: string): number | null {
+  const match = /^(\d{1,2})(?:\.([0-5]))?$/.exec(overs.trim());
+  if (!match) return null;
+  return Number(match[1]) * 6 + Number(match[2] ?? 0);
+}
+
+export const oversFromBalls = (balls: number) =>
+  balls % 6 === 0 ? String(balls / 6) : `${Math.floor(balls / 6)}.${balls % 6}`;
+
+// "184/6 (20)", or "176 (19.2)" when the side was all out
+export const cricketScore = (side: SideScore) =>
+  `${side.total}${side.wickets !== undefined && side.wickets < ALL_OUT ? `/${side.wickets}` : ''}${
+    side.balls !== undefined ? ` (${oversFromBalls(side.balls)})` : ''
+  }`;
 
 export interface MatchSummary {
   id: string;
@@ -108,7 +154,21 @@ export interface StandingRow {
   // Ties, draws and no results
   shared: number;
   points: number;
+  // Runs, goals or points for and against, from the matches that have a score
+  scored: number;
+  conceded: number;
+  // Cricket only: runs per over scored less runs per over conceded; null until a scored match
+  netRunRate: number | null;
+  // Of the shared results, those with no result (abandoned)
+  noResult: number;
+  // Kabaddi: points picked up for losing narrowly
+  bonus: number;
+  // The last five league results, oldest first
+  form: FormMark[];
 }
+
+// Won, lost, shared (a draw or a tie) and no result
+export type FormMark = 'W' | 'L' | 'S' | 'N';
 
 export interface TournamentDetail {
   id: string;

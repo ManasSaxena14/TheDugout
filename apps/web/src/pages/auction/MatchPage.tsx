@@ -1,9 +1,12 @@
-import type {
-  MatchDetail,
-  MatchEvent,
-  MatchResult,
-  TournamentDetail,
-  TournamentTeam,
+import {
+  hasScore,
+  hasShootout,
+  type MatchDetail,
+  type MatchEvent,
+  type MatchResult,
+  type Sport,
+  type TournamentDetail,
+  type TournamentTeam,
 } from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Ban, Flag, Play, Save, Undo2 } from 'lucide-react';
@@ -18,6 +21,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { api, ApiError } from '../../lib/api';
 import { auctionPath, useAuctionContext } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
+import { emptyEntry, readResult, type ScoreEntry, sideScore } from '../../lib/match-result';
 import { matchKey, tournamentKey, useMatchFeed } from '../../lib/tournament';
 import { useTitle } from '../../lib/useTitle';
 
@@ -110,12 +114,18 @@ export function MatchPage() {
           <MatchStatusLabel match={summary} />
         </p>
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
-          <TeamBlock team={home} label={summary.home.label} won={summary.result?.winnerId} />
+          <TeamBlock
+            team={home}
+            label={summary.home.label}
+            won={summary.result?.winnerId}
+            score={sideScore(summary.result?.score?.home, summary.result?.score?.shootout?.home)}
+          />
           <span className="shout text-h3 text-haze">v</span>
           <TeamBlock
             team={away}
             label={summary.away.label}
             won={summary.result?.winnerId}
+            score={sideScore(summary.result?.score?.away, summary.result?.score?.shootout?.away)}
             alignEnd
           />
         </div>
@@ -170,6 +180,7 @@ export function MatchPage() {
               away={away}
               knockout={summary.stage === 'playoff'}
               sport={detail.sport}
+              overs={detail.length.overs ?? null}
               busy={busy}
               onSubmit={(result) => record.mutate({ type: 'match_ended', payload: { ...result } })}
             />
@@ -206,11 +217,13 @@ function TeamBlock({
   team,
   label,
   won,
+  score,
   alignEnd = false,
 }: {
   team: TournamentTeam | undefined;
   label: string;
   won: string | null | undefined;
+  score: string | null;
   alignEnd?: boolean;
 }) {
   return (
@@ -227,13 +240,16 @@ function TeamBlock({
       ) : (
         <span className="size-12 shrink-0 rounded-[30%] bg-stand sm:size-16" aria-hidden />
       )}
-      <span
-        className={cn(
-          'shout min-w-0 text-body leading-tight text-balance sm:text-h3',
-          !team && 'text-haze',
-        )}
-      >
-        {label}
+      <span className="flex min-w-0 flex-col gap-1">
+        <span
+          className={cn(
+            'shout min-w-0 text-body leading-tight text-balance sm:text-h3',
+            !team && 'text-haze',
+          )}
+        >
+          {label}
+        </span>
+        {score && <span className="text-lead font-semibold text-chalk tabular">{score}</span>}
       </span>
     </div>
   );
@@ -255,23 +271,286 @@ function TimelineRow({ event }: { event: MatchEvent }) {
   );
 }
 
-// How the match ended. A knockout needs a winner; a league match can be shared.
+// A row of pill-shaped radio buttons
+function Choice({
+  legend,
+  name,
+  value,
+  options,
+  onChange,
+}: {
+  legend: string;
+  name: string;
+  value: string | null;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-small font-semibold">{legend}</legend>
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={cn(
+              'flex h-11 cursor-pointer items-center rounded-control px-4 text-small font-semibold',
+              'transition-[background-color,color,box-shadow,transform,translate,scale,rotate] duration-150 ease-snap active:scale-95',
+              'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-paddle',
+              value === option.value
+                ? 'bg-paddle text-paddle-ink'
+                : 'bg-stand text-mist shadow-[inset_0_0_0_1px_var(--color-rail)] hover:text-chalk',
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+// How the match ended. Where the sport keeps a score, the scorer enters it and the result is
+// read from it, so the table's net run rate or difference always matches what was played.
 function ResultForm({
   home,
   away,
   knockout,
   sport,
+  overs,
   busy,
   onSubmit,
 }: {
   home: TournamentTeam;
   away: TournamentTeam;
   knockout: boolean;
-  sport: string;
+  sport: Sport;
+  overs: number | null;
   busy: boolean;
   onSubmit: (result: MatchResult) => void;
 }) {
-  const shared = sport === 'football' ? 'draw' : 'tie';
+  return hasScore(sport) ? (
+    <ScoreForm
+      home={home}
+      away={away}
+      knockout={knockout}
+      sport={sport}
+      overs={sport === 'cricket' ? (overs ?? 20) : null}
+      busy={busy}
+      onSubmit={onSubmit}
+    />
+  ) : (
+    <WinnerForm home={home} away={away} knockout={knockout} busy={busy} onSubmit={onSubmit} />
+  );
+}
+
+const scoreWord: Record<string, string> = {
+  cricket: 'Runs',
+  football: 'Goals',
+  kabaddi: 'Points',
+  basketball: 'Points',
+};
+
+function ScoreForm({
+  home,
+  away,
+  knockout,
+  sport,
+  overs,
+  busy,
+  onSubmit,
+}: {
+  home: TournamentTeam;
+  away: TournamentTeam;
+  knockout: boolean;
+  sport: Sport;
+  overs: number | null;
+  busy: boolean;
+  onSubmit: (result: MatchResult) => void;
+}) {
+  const [entries, setEntries] = useState({ home: emptyEntry, away: emptyEntry });
+  const [firstId, setFirstId] = useState(home.franchiseId);
+  const [decidedBy, setDecidedBy] = useState<string | null>(null);
+  const [shootout, setShootout] = useState({ home: '', away: '' });
+  const [tried, setTried] = useState(false);
+  const read = readResult({
+    sport,
+    overs,
+    knockout,
+    home,
+    away,
+    entries,
+    firstId,
+    decidedBy,
+    shootout,
+  });
+  const level =
+    entries.home.total.trim() !== '' && entries.home.total.trim() === entries.away.total.trim();
+  // Cricket lists the side that batted first on the left
+  const order =
+    overs !== null && firstId === away.franchiseId
+      ? (['away', 'home'] as const)
+      : (['home', 'away'] as const);
+  const teams = { home, away };
+  const touched = [entries.home, entries.away].some(
+    (entry) => `${entry.total}${entry.wickets}${entry.overs}`.trim() !== '',
+  );
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setTried(true);
+    if ('result' in read) onSubmit(read.result);
+  }
+
+  const set = (side: 'home' | 'away', field: keyof ScoreEntry, value: string) =>
+    setEntries((current) => ({ ...current, [side]: { ...current[side], [field]: value } }));
+
+  return (
+    <form
+      onSubmit={submit}
+      noValidate
+      className="flex flex-col gap-5 rounded-card bg-deck p-4 shadow-[inset_0_0_0_1px_var(--color-rail)] sm:p-5"
+    >
+      {overs !== null && (
+        <Choice
+          legend="Batted first"
+          name="first"
+          value={firstId}
+          onChange={setFirstId}
+          options={[home, away].map((team) => ({ value: team.franchiseId, label: team.name }))}
+        />
+      )}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {order.map((side) => (
+          <fieldset key={side} className="flex min-w-0 flex-col gap-3">
+            <legend className="flex min-w-0 items-center gap-2 text-small font-semibold">
+              <Crest franchise={teams[side]} className="size-6" />
+              <span className="truncate">{teams[side].name}</span>
+              {overs !== null && (
+                <span className="ml-auto shrink-0 text-caption font-normal text-haze">
+                  {teams[side].franchiseId === firstId ? '1st innings' : '2nd innings'}
+                </span>
+              )}
+            </legend>
+            <div className={cn('grid gap-2', overs !== null ? 'grid-cols-3' : 'grid-cols-1')}>
+              <TextField
+                label={scoreWord[sport] ?? 'Points'}
+                inputMode="numeric"
+                autoComplete="off"
+                value={entries[side].total}
+                onChange={(event) => set(side, 'total', event.target.value)}
+                placeholder="0"
+                maxLength={3}
+                className="tabular"
+              />
+              {overs !== null && (
+                <>
+                  <TextField
+                    label="Wickets"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={entries[side].wickets}
+                    onChange={(event) => set(side, 'wickets', event.target.value)}
+                    placeholder="0"
+                    maxLength={2}
+                    className="tabular"
+                  />
+                  <TextField
+                    label="Overs"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    value={entries[side].overs}
+                    onChange={(event) => set(side, 'overs', event.target.value)}
+                    placeholder={String(overs)}
+                    maxLength={4}
+                    className="tabular"
+                  />
+                </>
+              )}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      {knockout && level && sport === 'cricket' && (
+        <Choice
+          legend="Who won the super over?"
+          name="decided"
+          value={decidedBy}
+          onChange={setDecidedBy}
+          options={[home, away].map((team) => ({ value: team.franchiseId, label: team.name }))}
+        />
+      )}
+      {knockout && level && hasShootout(sport) && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="text-small font-semibold">
+            Level at full time: {sport === 'football' ? 'penalty shootout' : 'tie-breaker raids'}
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {order.map((side) => (
+              <TextField
+                key={side}
+                label={teams[side].name}
+                inputMode="numeric"
+                autoComplete="off"
+                value={shootout[side]}
+                onChange={(event) =>
+                  setShootout((current) => ({ ...current, [side]: event.target.value }))
+                }
+                placeholder="0"
+                maxLength={2}
+                className="tabular"
+              />
+            ))}
+          </div>
+        </fieldset>
+      )}
+      <p
+        aria-live="polite"
+        className={cn(
+          'min-h-6 text-body',
+          'result' in read ? 'font-semibold text-ice' : tried ? 'text-flare' : 'text-haze',
+        )}
+      >
+        {'result' in read
+          ? read.result.summary
+          : tried || touched
+            ? read.problem
+            : overs !== null
+              ? 'Enter both innings. Overs are written like 19.4.'
+              : 'Enter both scores.'}
+      </p>
+      <Button
+        type="submit"
+        className="w-fit"
+        loading={busy}
+        icon={<Flag className="size-4" aria-hidden />}
+      >
+        End the match
+      </Button>
+    </form>
+  );
+}
+
+// Sports with no score: the winner, or a shared result in the league
+function WinnerForm({
+  home,
+  away,
+  knockout,
+  busy,
+  onSubmit,
+}: {
+  home: TournamentTeam;
+  away: TournamentTeam;
+  knockout: boolean;
+  busy: boolean;
+  onSubmit: (result: MatchResult) => void;
+}) {
   const [pick, setPick] = useState<string>(home.franchiseId);
   const [margin, setMargin] = useState('');
   const winner = pick === home.franchiseId ? home : pick === away.franchiseId ? away : null;
@@ -286,59 +565,32 @@ function ResultForm({
             winnerId: winner.franchiseId,
             summary: `${winner.name} won${extra ? ` ${extra}` : ''}`.slice(0, 160),
           }
-        : {
-            outcome: shared,
-            winnerId: null,
-            summary: shared === 'draw' ? 'Match drawn' : 'Match tied',
-          },
+        : { outcome: 'tie', winnerId: null, summary: 'Match tied' },
     );
   }
 
-  const options = [
-    { value: home.franchiseId, label: `${home.name} won` },
-    { value: away.franchiseId, label: `${away.name} won` },
-    ...(knockout ? [] : [{ value: shared, label: shared === 'draw' ? 'Draw' : 'Tie' }]),
-  ];
   return (
     <form
       onSubmit={submit}
       className="flex flex-col gap-4 rounded-card bg-deck p-4 shadow-[inset_0_0_0_1px_var(--color-rail)]"
     >
-      <fieldset>
-        <legend className="text-small font-semibold">Result</legend>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {options.map((option) => (
-            <label
-              key={option.value}
-              className={cn(
-                'flex h-11 cursor-pointer items-center rounded-control px-4 text-small font-semibold',
-                'transition-[background-color,color,box-shadow,transform,translate,scale,rotate] duration-150 ease-snap active:scale-95',
-                'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-paddle',
-                pick === option.value
-                  ? 'bg-paddle text-paddle-ink'
-                  : 'bg-stand text-mist shadow-[inset_0_0_0_1px_var(--color-rail)] hover:text-chalk',
-              )}
-            >
-              <input
-                type="radio"
-                name="result"
-                checked={pick === option.value}
-                onChange={() => setPick(option.value)}
-                className="sr-only"
-              />
-              {option.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <Choice
+        legend="Result"
+        name="result"
+        value={pick}
+        onChange={setPick}
+        options={[
+          { value: home.franchiseId, label: `${home.name} won` },
+          { value: away.franchiseId, label: `${away.name} won` },
+          ...(knockout ? [] : [{ value: 'tie', label: 'Tie' }]),
+        ]}
+      />
       {winner && (
         <TextField
-          label="Margin (optional)"
+          label="How (optional)"
           value={margin}
           onChange={(event) => setMargin(event.target.value)}
-          placeholder={
-            sport === 'cricket' ? 'by 6 wickets' : sport === 'football' ? '2–1' : 'by 8 points'
-          }
+          placeholder="by pinfall"
           maxLength={60}
         />
       )}
