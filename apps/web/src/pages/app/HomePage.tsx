@@ -23,6 +23,7 @@ import { useFieldErrors } from '../../components/ui/useForm';
 import { api } from '../../lib/api';
 import { usePresetCatalogue } from '../../lib/auctions';
 import { useCurrentUser } from '../../lib/auth';
+import { DemoNotice } from '../../components/ui/DemoNotice';
 import { cn } from '../../lib/cn';
 import { lotNumber, timeAgo } from '../../lib/format';
 import { useOrganizations } from '../../lib/organizations';
@@ -317,6 +318,10 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <footer className="mt-16 border-t border-rail pt-6">
+        <DemoNotice />
+      </footer>
     </div>
   );
 }

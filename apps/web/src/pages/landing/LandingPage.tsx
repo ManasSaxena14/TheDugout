@@ -9,6 +9,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Bot, Gavel, Lock, Mic, MonitorPlay, Radio, UserRound, WifiOff, Zap } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { DemoNotice } from '../../components/ui/DemoNotice';
 import { Link } from 'react-router';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
 import { OrderOfPlay } from '../../components/home/OrderOfPlay';
@@ -174,7 +175,7 @@ function Landing() {
         <section className="relative isolate">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
             <Silk className="absolute inset-0" />
-            <span className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-void" />
+            <span className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-transparent to-void" />
           </div>
           <div className="mx-auto grid min-h-[min(100svh,58rem)] max-w-page items-center gap-12 px-5 pt-28 pb-16 sm:px-8 lg:px-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 lg:pt-24">
             <div className="relative z-10 min-w-0">
@@ -414,6 +415,7 @@ function Landing() {
             Match records from Cricsheet. Player photos from Wikimedia Commons, under their own
             licences.
           </p>
+          <DemoNotice className="mt-3" />
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <a

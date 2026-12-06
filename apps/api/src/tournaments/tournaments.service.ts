@@ -1,15 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import {
   can,
+  checkScoringEvent,
   commonMatchEvents,
   type MatchDetail,
   type MatchEvent,
   type MatchEventRequest,
   type MatchLength,
   type MatchResult,
+  type MatchScore,
   type MatchSide,
   type MatchSummary,
   planFor,
+  replayScore,
+  type ScoringContext,
+  scoringEventsBySport,
+  scoreSoFar,
+  type SquadMember,
   type SlotSource,
   type Sport,
   type TournamentDetail,
@@ -36,19 +43,12 @@ import { drawFixtures } from './fixtures.js';
 import { checkNext, effectiveEvents, lifecycleOf, type RecordedEvent } from './match-lifecycle.js';
 import { resultProblem } from './result-check.js';
 import { standings, tableRules } from './standings.js';
+import { recordUsage } from '../usage/usage.js';
+import { teamOrder } from '../auctions/team-order.js';
 
 type AuctionRow = typeof auctions.$inferSelect;
 type TournamentRow = typeof tournaments.$inferSelect;
 type MatchRow = typeof matches.$inferSelect;
-
-// The events every sport understands. Each sport's scoring module adds its own to this list.
-const sportEvents: Record<Sport, readonly string[]> = {
-  cricket: [],
-  kabaddi: [],
-  football: [],
-  basketball: [],
-  wrestling: [],
-};
 
 const ordinal = (n: number) => {
   const tens = n % 100;
@@ -179,12 +179,24 @@ export class TournamentsService {
         .where(and(eq(matchEvents.matchId, match.id), gt(matchEvents.seq, after)))
         .orderBy(asc(matchEvents.seq));
       const names = await this.teamNames(tx, auctionId);
+      const squads = await this.squads(tx, auctionId);
+      const live = await this.liveScores(
+        tx,
+        auction.sport,
+        [match],
+        this.planOf(tournament),
+        squads,
+      );
+      const sides = [match.homeFranchiseId, match.awayFranchiseId].filter(
+        (id): id is string => id !== null,
+      );
       return {
         tournamentId: tournament.id,
         sport: auction.sport,
         length: this.planOf(tournament).length,
-        match: this.summary(match, names),
+        match: this.summary(match, names, live.get(match.id) ?? null),
         events: events.map(toEvent),
+        squads: Object.fromEntries(sides.map((id) => [id, squads.get(id) ?? []])),
         canScore: this.isHost(actor, auction),
       };
     });
@@ -219,7 +231,7 @@ export class TournamentsService {
           },
         );
       }
-      const allowed = [...commonMatchEvents, ...sportEvents[auction.sport]];
+      const allowed = [...commonMatchEvents, ...scoringEventsBySport[auction.sport]];
       if (!allowed.includes(input.type)) {
         throw new AppError('validation_failed', `${input.type} is not an event this match knows`);
       }
@@ -239,8 +251,33 @@ export class TournamentsService {
       ).map(toEvent);
       const allowedNow = checkNext(history, input.type);
       if (!allowedNow.ok) throw new AppError('validation_failed', allowedNow.message);
+      const context = this.scoringContext(
+        match,
+        this.planOf(tournament).length.overs ?? 20,
+        await this.squads(tx, auction.id),
+      );
+      if (scoringEventsBySport[auction.sport].includes(input.type)) {
+        const problem = checkScoringEvent(
+          auction.sport,
+          effectiveEvents(history),
+          { type: input.type, payload: input.payload },
+          context,
+        );
+        if (problem) throw new AppError('validation_failed', problem);
+      }
       if (input.type === 'match_ended') {
         this.checkResult(input.payload, match, auction.sport, this.planOf(tournament).length);
+        // Once the match is scored live, its result is the live score
+        const live = scoreSoFar(
+          replayScore(auction.sport, effectiveEvents(history), context),
+          context,
+        );
+        if (live && !sameScore(live, (input.payload as Partial<MatchResult>).score)) {
+          throw new AppError(
+            'validation_failed',
+            'The result must match the score recorded during the match',
+          );
+        }
       }
       // Abandoning a knockout match would leave the next round without a team, for good
       if (input.type === 'match_abandoned' && match.stage === 'playoff') {
@@ -274,6 +311,7 @@ export class TournamentsService {
           updatedAt: new Date(),
         })
         .where(eq(matches.id, match.id));
+      if (status === 'completed') await recordUsage(tx, 'match_played', match.id, actor.orgId);
       await this.settle(tx, tournament, auction.sport);
       return true;
     });
@@ -405,7 +443,7 @@ export class TournamentsService {
       .select()
       .from(franchises)
       .where(eq(franchises.auctionId, auctionId))
-      .orderBy(asc(franchises.name));
+      .orderBy(...teamOrder);
     const teams: TournamentTeam[] = all
       .filter((team) =>
         tournament.status === 'planned'
@@ -421,6 +459,13 @@ export class TournamentsService {
         logoUrl: team.logoUrl,
       }));
     const names = new Map(all.map((team) => [team.id, team.name]));
+    const live = await this.liveScores(
+      tx,
+      auction.sport,
+      rows,
+      this.planOf(tournament),
+      await this.squads(tx, auctionId),
+    );
     const league = rows.filter((row) => row.stage === 'league');
     const table =
       league.length === 0
@@ -440,7 +485,7 @@ export class TournamentsService {
       status: tournament.status,
       plan: this.planOf(tournament),
       teams,
-      matches: rows.map((row) => this.summary(row, names)),
+      matches: rows.map((row) => this.summary(row, names, live.get(row.id) ?? null)),
       table,
       canScore: this.isHost(actor, auction),
       waitingFor:
@@ -452,7 +497,83 @@ export class TournamentsService {
     };
   }
 
-  private summary(row: MatchRow, names: Map<string, string>): MatchSummary {
+  // Every sold player of the auction, by team, for the scorer to pick from
+  private async squads(tx: Transaction, auctionId: string): Promise<Map<string, SquadMember[]>> {
+    const rows = await tx
+      .select({
+        id: players.id,
+        name: players.name,
+        role: players.role,
+        franchiseId: players.franchiseId,
+      })
+      .from(players)
+      .where(and(eq(players.auctionId, auctionId), eq(players.status, 'sold')))
+      .orderBy(asc(players.lot));
+    const byTeam = new Map<string, SquadMember[]>();
+    for (const row of rows) {
+      if (!row.franchiseId) continue;
+      const list = byTeam.get(row.franchiseId) ?? [];
+      list.push({ id: row.id, name: row.name, role: row.role });
+      byTeam.set(row.franchiseId, list);
+    }
+    return byTeam;
+  }
+
+  private scoringContext(
+    match: MatchRow,
+    overs: number,
+    squads: Map<string, SquadMember[]>,
+  ): ScoringContext {
+    const homeId = match.homeFranchiseId ?? '';
+    const awayId = match.awayFranchiseId ?? '';
+    return {
+      homeId,
+      awayId,
+      overs,
+      squads: {
+        [homeId]: (squads.get(homeId) ?? []).map((player) => player.id),
+        [awayId]: (squads.get(awayId) ?? []).map((player) => player.id),
+      },
+    };
+  }
+
+  // The score so far of each match being played, read from its events
+  private async liveScores(
+    tx: Transaction,
+    sport: Sport,
+    rows: MatchRow[],
+    plan: TournamentPlan,
+    squads: Map<string, SquadMember[]>,
+  ): Promise<Map<string, MatchScore>> {
+    const live = rows.filter(
+      (row) => row.status === 'live' && row.homeFranchiseId && row.awayFranchiseId,
+    );
+    const scores = new Map<string, MatchScore>();
+    if (live.length === 0 || scoringEventsBySport[sport].length === 0) return scores;
+    const events = await tx
+      .select()
+      .from(matchEvents)
+      .where(
+        inArray(
+          matchEvents.matchId,
+          live.map((row) => row.id),
+        ),
+      )
+      .orderBy(asc(matchEvents.seq));
+    for (const row of live) {
+      const context = this.scoringContext(row, plan.length.overs ?? 20, squads);
+      const mine = events.filter((event) => event.matchId === row.id).map(toEvent);
+      const score = scoreSoFar(replayScore(sport, effectiveEvents(mine), context), context);
+      if (score) scores.set(row.id, score);
+    }
+    return scores;
+  }
+
+  private summary(
+    row: MatchRow,
+    names: Map<string, string>,
+    live: MatchScore | null = null,
+  ): MatchSummary {
     const side = (
       franchiseId: string | null,
       source: Record<string, number> | null,
@@ -475,6 +596,7 @@ export class TournamentsService {
       venue: row.venue,
       status: row.status,
       result: (row.result as unknown as MatchResult | null) ?? null,
+      live,
       seq: row.seq,
     };
   }
@@ -492,7 +614,7 @@ export class TournamentsService {
       .select({ id: franchises.id })
       .from(franchises)
       .where(inArray(franchises.id, ids))
-      .orderBy(asc(franchises.name));
+      .orderBy(...teamOrder);
   }
 
   private async teamNames(tx: Transaction, auctionId: string) {
@@ -566,3 +688,18 @@ const asResult = (row: MatchRow) => ({
   status: row.status,
   result: (row.result as unknown as MatchResult | null) ?? null,
 });
+
+// Two scores agree when every side's runs, wickets and balls (where kept) are the same
+function sameScore(live: MatchScore, sent: MatchScore | undefined): boolean {
+  if (!sent) return false;
+  const side = (a: MatchScore['home'], b: MatchScore['home'] | undefined) =>
+    b !== undefined &&
+    a.total === b.total &&
+    (a.wickets === undefined || a.wickets === b.wickets) &&
+    (a.balls === undefined || a.balls === b.balls);
+  return (
+    side(live.home, sent.home) &&
+    side(live.away, sent.away) &&
+    (live.firstId === undefined || live.firstId === sent.firstId)
+  );
+}

@@ -1,4 +1,4 @@
-import type { MatchResult, MatchStatus } from '@thedugout/shared';
+import { effectiveMatchEvents, type MatchResult, type MatchStatus } from '@thedugout/shared';
 
 export interface RecordedEvent {
   seq: number;
@@ -8,14 +8,7 @@ export interface RecordedEvent {
 
 // The events still in force once every undo has taken back the latest event before it. Undo
 // is itself an event, so the record never loses what happened, only what counts.
-export function effectiveEvents<T extends RecordedEvent>(events: readonly T[]): T[] {
-  const kept: T[] = [];
-  for (const event of [...events].sort((a, b) => a.seq - b.seq)) {
-    if (event.type === 'undo') kept.pop();
-    else kept.push(event);
-  }
-  return kept;
-}
+export const effectiveEvents = effectiveMatchEvents;
 
 export interface MatchLifecycle {
   status: MatchStatus;

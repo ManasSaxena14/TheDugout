@@ -25,6 +25,8 @@ import { sideScore, tieBreak } from '../../lib/match-result';
 import { defaultPlan, tournamentKey, useMatchFeed } from '../../lib/tournament';
 import { MatchStatusLabel } from '../../components/tournament/MatchStatusLabel';
 import { useTitle } from '../../lib/useTitle';
+import { ShareCardButton } from '../../components/ui/ShareCard';
+import { tableCard } from '../../lib/share-cards';
 
 // The tournament the auction's teams play: who plays whom, in what order, and how it went.
 // Anyone in the league can follow it; only the host opens a match to score it.
@@ -78,10 +80,12 @@ export function TournamentPage() {
           <p className="tag text-ice">{tournamentFormatLabels[data.plan.format]}</p>
           <h2 className="shout mt-1 text-h2">Tournament</h2>
           <p className="mt-1 text-body text-haze tabular">
-            {data.matches.length === 0
-              ? `${data.teams.length} teams`
-              : `${data.teams.length} teams · ${played} of ${data.matches.length} matches played`}
-            {data.plan.length.overs ? ` · ${data.plan.length.overs} overs a side` : ''}
+            {data.teams.length === 1 ? '1 team' : `${data.teams.length} teams`}
+            {data.matches.length > 0 &&
+              ` · ${played} of ${data.matches.length} ${data.matches.length === 1 ? 'match' : 'matches'} played`}
+            {data.plan.length.overs
+              ? ` · ${data.plan.length.overs} ${data.plan.length.overs === 1 ? 'over' : 'overs'} a side`
+              : ''}
             {data.plan.length.halfMinutes ? ` · ${data.plan.length.halfMinutes} minute halves` : ''}
           </p>
         </div>
@@ -266,9 +270,20 @@ function PointsTable({
   const showForm = data.table.some((row) => (row.form ?? []).length > 0);
   return (
     <section aria-labelledby="points-table" className="flex max-w-4xl flex-col gap-3">
-      <h3 id="points-table" className="shout text-h3">
-        Points table
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="points-table" className="shout text-h3">
+          Points table
+        </h3>
+        {data.table.some((row) => row.played > 0) && (
+          <ShareCardButton
+            label="Share the table"
+            build={() => ({
+              spec: tableCard(data),
+              message: `${data.name}: the points table`,
+            })}
+          />
+        )}
+      </div>
       <div className="overflow-hidden rounded-card bg-deck shadow-[inset_0_0_0_1px_var(--color-rail)]">
         <table className="w-full table-fixed text-small tabular">
           <caption className="sr-only">
@@ -400,13 +415,19 @@ function MatchCard({ match, teams }: { match: MatchSummary; teams: Map<string, T
         side={match.home}
         teams={teams}
         won={match.result?.winnerId}
-        score={sideScore(match.result?.score?.home, match.result?.score?.shootout?.home)}
+        score={sideScore(
+          match.result?.score?.home ?? match.live?.home,
+          match.result?.score?.shootout?.home,
+        )}
       />
       <Side
         side={match.away}
         teams={teams}
         won={match.result?.winnerId}
-        score={sideScore(match.result?.score?.away, match.result?.score?.shootout?.away)}
+        score={sideScore(
+          match.result?.score?.away ?? match.live?.away,
+          match.result?.score?.shootout?.away,
+        )}
       />
       {match.result ? (
         <p className="text-small text-mist">{match.result.summary}</p>

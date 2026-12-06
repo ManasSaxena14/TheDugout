@@ -202,6 +202,15 @@ describe('tournaments', () => {
     const undone = (await host.browser.get(url)).json<{ match: MatchDetail }>().match;
     expect(undone.match).toMatchObject({ status: 'live', result: null, seq: 3 });
     expect((await record(host.browser, url, win(first.away.franchiseId!, 3))).statusCode).toBe(200);
+    // Ended, taken back and ended again is still one match played; the auction counts once too
+    const counted = await t.db.query<{ kind: string; n: number }>(
+      'SELECT kind, count(*)::int AS n FROM usage_events WHERE subject_id = ANY($1) GROUP BY kind',
+      [[first.id, auction.id]],
+    );
+    expect(Object.fromEntries(counted.rows.map((row) => [row.kind, row.n]))).toEqual({
+      auction_run: 1,
+      match_played: 1,
+    });
 
     // The rest of the league, then the final fills in from the table
     for (const match of tournament.matches.slice(1, 3)) {
@@ -408,6 +417,101 @@ describe('tournaments', () => {
           match.away.franchiseId === playable.away.franchiseId),
     );
     expect(next).toBeDefined();
+  });
+
+  it('scores a cricket match ball by ball and takes its result from the live score', async () => {
+    const { host, base } = await finishedAuction({ format: 'league', length: { overs: 1 } });
+    const tournament = (await host.browser.get(`${base}/tournament`)).json<{
+      tournament: TournamentDetail;
+    }>().tournament;
+    const match = tournament.matches[0]!;
+    const url = `${base}/tournament/matches/${match.id}`;
+    const homeId = match.home.franchiseId!;
+    const awayId = match.away.franchiseId!;
+    let seq = 0;
+    const send = async (type: string, payload: Record<string, unknown> = {}) => {
+      const reply = await record(host.browser, url, { type, expectedSeq: seq, payload });
+      if (reply.statusCode === 200) seq = reply.json<{ match: MatchDetail }>().match.match.seq;
+      return reply;
+    };
+    expect((await send('match_started')).statusCode).toBe(200);
+    const detail = (await host.browser.get(url)).json<{ match: MatchDetail }>().match;
+    // Each team's squad is there for the scorer to pick from
+    expect(detail.squads[homeId]!.length).toBeGreaterThan(0);
+    const homePlayer = detail.squads[homeId]![0]!.id;
+    const awayPlayer = detail.squads[awayId]![0]!.id;
+
+    // A ball before an innings, and an opener from the wrong team, are refused
+    expect((await send('ball', { runs: 1 })).statusCode).toBe(400);
+    const wrong = await send('innings_start', {
+      battingId: homeId,
+      strikerId: awayPlayer,
+      nonStrikerId: 'guest:Opener Two',
+      bowlerId: awayPlayer,
+    });
+    expect(wrong.statusCode).toBe(400);
+    expect(wrong.body).toMatch(/opening batters/);
+
+    expect(
+      (
+        await send('innings_start', {
+          battingId: homeId,
+          strikerId: homePlayer,
+          nonStrikerId: 'guest:Opener Two',
+          bowlerId: awayPlayer,
+        })
+      ).statusCode,
+    ).toBe(200);
+    for (const runs of [4, 1, 0, 6, 2, 1])
+      expect((await send('ball', { runs })).statusCode).toBe(200);
+    // The innings is over after its one over: no seventh ball
+    expect((await send('ball', { runs: 1 })).statusCode).toBe(400);
+
+    // The fixture list shows the score while the match is live
+    const midway = (await host.browser.get(`${base}/tournament`)).json<{
+      tournament: TournamentDetail;
+    }>().tournament;
+    expect(midway.matches[0]!.live).toMatchObject({ home: { total: 14, balls: 6 } });
+
+    await send('innings_start', {
+      battingId: awayId,
+      strikerId: awayPlayer,
+      nonStrikerId: 'guest:Chaser Two',
+      bowlerId: homePlayer,
+    });
+    for (const runs of [6, 6, 0]) await send('ball', { runs });
+    await send('ball', { runs: 0, wicket: { kind: 'bowled' } });
+    await send('new_batter', { playerId: 'guest:Number Four' });
+    await send('ball', { runs: 1 });
+    await send('ball', { runs: 0 });
+
+    // 14 to win, 13 scored: the side batting first won by one run
+    const score = {
+      home: { total: 14, wickets: 0, balls: 6 },
+      away: { total: 13, wickets: 1, balls: 6 },
+      firstId: homeId,
+    };
+    const typo = await send('match_ended', {
+      outcome: 'win',
+      winnerId: homeId,
+      summary: 'Won by 2 runs',
+      score: { ...score, away: { total: 12, wickets: 1, balls: 6 } },
+    });
+    expect(typo.statusCode).toBe(400);
+    expect(typo.body).toMatch(/score recorded during the match/);
+    const ended = await send('match_ended', {
+      outcome: 'win',
+      winnerId: homeId,
+      summary: 'Won by 1 run',
+      score,
+    });
+    expect(ended.statusCode, ended.body).toBe(200);
+
+    // Undo takes back the result, then the last ball
+    expect((await send('undo')).statusCode).toBe(200);
+    expect((await send('undo')).statusCode).toBe(200);
+    const back = (await host.browser.get(url)).json<{ match: MatchDetail }>().match;
+    expect(back.match).toMatchObject({ status: 'live', live: { away: { total: 13, balls: 5 } } });
   });
 
   it('adds a tournament to an auction created without one, for the host only', async () => {

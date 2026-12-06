@@ -1,6 +1,11 @@
 import {
+  cricketNext,
   hasScore,
   hasShootout,
+  type MatchScore,
+  oversFromBalls,
+  scoreSoFar,
+  type SideScore,
   type MatchDetail,
   type MatchEvent,
   type MatchResult,
@@ -10,8 +15,10 @@ import {
 } from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Ban, Flag, Play, Save, Undo2 } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Choice } from '../../components/tournament/Choice';
+import { LiveBoard, ScoringPad } from '../../components/tournament/LiveScoring';
 import { MatchStatusLabel } from '../../components/tournament/MatchStatusLabel';
 import { Button } from '../../components/ui/Button';
 import { Crest } from '../../components/ui/Crest';
@@ -21,9 +28,12 @@ import { Spinner } from '../../components/ui/Spinner';
 import { api, ApiError } from '../../lib/api';
 import { auctionPath, useAuctionContext } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
+import { useLiveScore } from '../../lib/live-scoring';
 import { emptyEntry, readResult, type ScoreEntry, sideScore } from '../../lib/match-result';
 import { matchKey, tournamentKey, useMatchFeed } from '../../lib/tournament';
 import { useTitle } from '../../lib/useTitle';
+import { ShareCardButton } from '../../components/ui/ShareCard';
+import { matchCard } from '../../lib/share-cards';
 
 const eventLabels: Record<string, string> = {
   match_started: 'Match started',
@@ -54,6 +64,11 @@ export function MatchPage() {
     refetchInterval: (query) => (query.state.data?.match.status === 'live' ? 15_000 : false),
   });
   useTitle(match.data ? `Match ${match.data.match.number}` : 'Match');
+  const teamNames = useMemo(
+    () => new Map((tournament.data?.teams ?? []).map((team) => [team.franchiseId, team.name])),
+    [tournament.data],
+  );
+  const live = useLiveScore(match.data, teamNames);
 
   const record = useMutation({
     // A fresh id per entry: if the reply is lost and the host taps again, it still counts once
@@ -132,9 +147,26 @@ export function MatchPage() {
         {summary.result && (
           <p className="shout text-center text-h3 text-ice">{summary.result.summary}</p>
         )}
+        {summary.status === 'completed' && summary.result && (
+          <div className="flex justify-center">
+            <ShareCardButton
+              label="Share the result"
+              build={() => ({
+                spec: matchCard(tournament.data, summary),
+                message: `${tournament.data.name}, ${summary.roundLabel}: ${summary.result!.summary}`,
+              })}
+            />
+          </div>
+        )}
       </header>
 
       {error && <Notice tone="danger">{error}</Notice>}
+
+      {live?.board &&
+        summary.status !== 'scheduled' &&
+        (summary.status === 'live' || live.board.events > 0) && (
+          <LiveBoard live={live} teams={teams} />
+        )}
 
       {detail.canScore && ready && (
         <section aria-labelledby="scoring" className="flex flex-col gap-4">
@@ -174,8 +206,22 @@ export function MatchPage() {
               </Button>
             )}
           </div>
-          {summary.status === 'live' && home && away && (
+          {summary.status === 'live' && live?.board && (
+            <ScoringPad
+              live={live}
+              events={detail.events}
+              busy={busy}
+              onRecord={(type, payload) =>
+                record.mutateAsync({ type, payload }).then(
+                  () => true,
+                  () => false,
+                )
+              }
+            />
+          )}
+          {summary.status === 'live' && home && away && resultReady(live) && (
             <ResultForm
+              fixed={live ? scoreSoFar(live.board, live.ctx) : null}
               home={home}
               away={away}
               knockout={summary.stage === 'playoff'}
@@ -204,7 +250,12 @@ export function MatchPage() {
         ) : (
           <ol className="flex flex-col divide-y divide-[var(--color-rail)]" aria-live="polite">
             {[...detail.events].reverse().map((event) => (
-              <TimelineRow key={event.seq} event={event} />
+              <TimelineRow
+                key={event.seq}
+                event={event}
+                line={live?.lines.get(event.seq)}
+                undone={live?.undone.has(event.seq) ?? false}
+              />
             ))}
           </ol>
         )}
@@ -255,64 +306,30 @@ function TeamBlock({
   );
 }
 
-function TimelineRow({ event }: { event: MatchEvent }) {
+function TimelineRow({
+  event,
+  line,
+  undone,
+}: {
+  event: MatchEvent;
+  line: string | undefined;
+  undone: boolean;
+}) {
   const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(
     new Date(event.recordedAt),
   );
   const result = event.type === 'match_ended' ? (event.payload as Partial<MatchResult>) : null;
+  const text =
+    line ??
+    `${eventLabels[event.type] ?? event.type.replace(/_/g, ' ')}${result?.summary ? `: ${result.summary}` : ''}`;
   return (
     <li className="flex items-baseline justify-between gap-4 py-2.5">
-      <span className="text-body">
-        {eventLabels[event.type] ?? event.type.replace(/_/g, ' ')}
-        {result?.summary ? `: ${result.summary}` : ''}
+      <span className={cn('text-body', undone && 'text-haze line-through')}>
+        {text}
+        {undone && <span className="sr-only"> (taken back)</span>}
       </span>
       <span className="shrink-0 text-caption text-haze tabular">{time}</span>
     </li>
-  );
-}
-
-// A row of pill-shaped radio buttons
-function Choice({
-  legend,
-  name,
-  value,
-  options,
-  onChange,
-}: {
-  legend: string;
-  name: string;
-  value: string | null;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <fieldset>
-      <legend className="text-small font-semibold">{legend}</legend>
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              'flex h-11 cursor-pointer items-center rounded-control px-4 text-small font-semibold',
-              'transition-[background-color,color,box-shadow,transform,translate,scale,rotate] duration-150 ease-snap active:scale-95',
-              'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-paddle',
-              value === option.value
-                ? 'bg-paddle text-paddle-ink'
-                : 'bg-stand text-mist shadow-[inset_0_0_0_1px_var(--color-rail)] hover:text-chalk',
-            )}
-          >
-            <input
-              type="radio"
-              name={name}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className="sr-only"
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 
@@ -326,7 +343,9 @@ function ResultForm({
   overs,
   busy,
   onSubmit,
+  fixed,
 }: {
+  fixed: MatchScore | null;
   home: TournamentTeam;
   away: TournamentTeam;
   knockout: boolean;
@@ -344,6 +363,7 @@ function ResultForm({
       overs={sport === 'cricket' ? (overs ?? 20) : null}
       busy={busy}
       onSubmit={onSubmit}
+      fixed={fixed}
     />
   ) : (
     <WinnerForm home={home} away={away} knockout={knockout} busy={busy} onSubmit={onSubmit} />
@@ -365,7 +385,9 @@ function ScoreForm({
   overs,
   busy,
   onSubmit,
+  fixed,
 }: {
+  fixed: MatchScore | null;
   home: TournamentTeam;
   away: TournamentTeam;
   knockout: boolean;
@@ -374,8 +396,11 @@ function ScoreForm({
   busy: boolean;
   onSubmit: (result: MatchResult) => void;
 }) {
-  const [entries, setEntries] = useState({ home: emptyEntry, away: emptyEntry });
-  const [firstId, setFirstId] = useState(home.franchiseId);
+  const [typedEntries, setEntries] = useState({ home: emptyEntry, away: emptyEntry });
+  const [chosenFirst, setFirstId] = useState(home.franchiseId);
+  // Scored live: the result is read from the live score, not typed
+  const entries = fixed ? { home: entryOf(fixed.home), away: entryOf(fixed.away) } : typedEntries;
+  const firstId = fixed?.firstId ?? chosenFirst;
   const [decidedBy, setDecidedBy] = useState<string | null>(null);
   const [shootout, setShootout] = useState({ home: '', away: '' });
   const [tried, setTried] = useState(false);
@@ -417,7 +442,12 @@ function ScoreForm({
       noValidate
       className="flex flex-col gap-5 rounded-card bg-deck p-4 shadow-[inset_0_0_0_1px_var(--color-rail)] sm:p-5"
     >
-      {overs !== null && (
+      {fixed && (
+        <p className="text-small text-mist">
+          The result comes from the live score. Undo the last entry to change it.
+        </p>
+      )}
+      {overs !== null && !fixed && (
         <Choice
           legend="Batted first"
           name="first"
@@ -426,7 +456,7 @@ function ScoreForm({
           options={[home, away].map((team) => ({ value: team.franchiseId, label: team.name }))}
         />
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={cn('grid gap-4 sm:grid-cols-2', fixed && 'hidden')}>
         {order.map((side) => (
           <fieldset key={side} className="flex min-w-0 flex-col gap-3">
             <legend className="flex min-w-0 items-center gap-2 text-small font-semibold">
@@ -682,4 +712,19 @@ function Schedule({
       )}
     </section>
   );
+}
+
+// A live score in the shape the result form reads
+const entryOf = (side: SideScore): ScoreEntry => ({
+  total: String(side.total),
+  wickets: side.wickets === undefined ? '' : String(side.wickets),
+  overs: side.balls === undefined ? '' : oversFromBalls(side.balls),
+});
+
+// A cricket match scored ball by ball is over once both innings are; until then there is no
+// result to record. Other sports can end whenever the final whistle goes.
+function resultReady(live: ReturnType<typeof useLiveScore>): boolean {
+  const board = live?.board;
+  if (!board || board.events === 0 || board.sport !== 'cricket') return true;
+  return cricketNext(board.state) === 'over';
 }

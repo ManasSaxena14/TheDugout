@@ -10,3 +10,5 @@ export * from './lot-order.js';
 export * from './squads.js';
 export * from './insights.js';
 export * from './tournaments.js';
+export * from './scoring.js';
+export * from './usage.js';

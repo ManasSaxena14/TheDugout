@@ -133,8 +133,17 @@ export interface MatchSummary {
   venue: string | null;
   status: MatchStatus;
   result: MatchResult | null;
+  // While the match is being scored live: the score so far
+  live: MatchScore | null;
   // How many events the scorer has recorded; a client that holds this many is up to date
   seq: number;
+}
+
+// A player in a team's squad, as the scorer picks them
+export interface SquadMember {
+  id: string;
+  name: string;
+  role: string;
 }
 
 export interface TournamentTeam {
@@ -227,6 +236,8 @@ export interface MatchDetail {
   length: MatchLength;
   match: MatchSummary;
   events: MatchEvent[];
+  // Each team's squad, keyed by franchise id
+  squads: Record<string, SquadMember[]>;
   canScore: boolean;
 }
 
