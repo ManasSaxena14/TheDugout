@@ -1,13 +1,5 @@
 import { z } from 'zod';
-import {
-  auctionFormats,
-  auctionModes,
-  currencies,
-  type PlayerRole,
-  playerRoles,
-  type Sport,
-  sports,
-} from './auctions.js';
+import { auctionFormats, auctionModes, currencies, type PlayerRole, sports } from './auctions.js';
 
 // Where a piece of writing came from: the language model, or the plain sentences the server
 // writes when the model is switched off, slow or wrong. The numbers behind both are the same.
@@ -159,8 +151,3 @@ export interface RoomAssist {
   understood: string[];
   source: InsightSource;
 }
-
-export const isSport = (value: unknown): value is Sport =>
-  (sports as readonly unknown[]).includes(value);
-export const isPlayerRole = (value: unknown): value is PlayerRole =>
-  (playerRoles as readonly unknown[]).includes(value);

@@ -41,7 +41,6 @@ export const signInSchema = z.object({
 });
 
 export const emailOnlySchema = z.object({ email: emailSchema });
-export const otpRequestSchema = z.object({ otp: otpSchema });
 export const resetPasswordSchema = z.object({ otp: otpSchema, password: passwordSchema });
 export const tokenRequestSchema = z.object({ token: tokenSchema });
 export const updateProfileRequestSchema = z.object({ displayName: displayNameSchema });

@@ -178,7 +178,6 @@ export type AutoBidAck = { ok: true; max: number | null } | { ok: false; message
 export const startRequestSchema = z.object({
   bots: z.array(z.uuid()).max(20).default([]),
 });
-export type StartRequest = z.infer<typeof startRequestSchema>;
 
 export const bidRequestSchema = z.object({
   auctionId: z.uuid(),

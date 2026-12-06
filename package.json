@@ -2,7 +2,7 @@
   "name": "dugout",
   "version": "0.1.0",
   "private": true,
-  "description": "Real-time, multi-sport player auction platform",
+  "description": "Real-time, multi-sport player auction and tournament platform",
   "type": "module",
   "workspaces": [
     "packages/shared",

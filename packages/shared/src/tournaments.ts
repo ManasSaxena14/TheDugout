@@ -47,7 +47,6 @@ export const defaultMatchLength: Record<Sport, MatchLength> = {
 
 // The sports scored live. The others still get fixtures and a result entered at the end.
 export const scoredSports = ['cricket', 'kabaddi', 'football'] as const;
-export const isScoredSport = (sport: Sport) => (scoredSports as readonly string[]).includes(sport);
 
 export const matchStages = ['league', 'playoff'] as const;
 export type MatchStage = (typeof matchStages)[number];

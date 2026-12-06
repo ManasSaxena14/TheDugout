@@ -21,31 +21,5 @@ export const formatDate = (iso: string) => absolute.format(new Date(iso));
 // Register rows are numbered like catalogue lots: 01, 02, 03
 export const lotNumber = (index: number) => String(index + 1).padStart(2, '0');
 
-export function describeDevice(userAgent: string | null): string {
-  if (!userAgent) return 'Unknown device';
-  const browser = /Edg\//.test(userAgent)
-    ? 'Edge'
-    : /Firefox\//.test(userAgent)
-      ? 'Firefox'
-      : /Chrome\//.test(userAgent)
-        ? 'Chrome'
-        : /Safari\//.test(userAgent)
-          ? 'Safari'
-          : null;
-  const os = /iPhone|iPad/.test(userAgent)
-    ? 'iOS'
-    : /Android/.test(userAgent)
-      ? 'Android'
-      : /Mac OS X/.test(userAgent)
-        ? 'macOS'
-        : /Windows/.test(userAgent)
-          ? 'Windows'
-          : /Linux/.test(userAgent)
-            ? 'Linux'
-            : null;
-  if (browser && os) return `${browser} on ${os}`;
-  return browser ?? os ?? userAgent.slice(0, 40);
-}
-
 // "1 player", "3 players"
 export const playerCount = (count: number) => `${count} ${count === 1 ? 'player' : 'players'}`;
