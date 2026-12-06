@@ -19,5 +19,8 @@ export default defineConfig({
   envDir: fileURLToPath(new URL('../..', import.meta.url)),
   // Same origin in development, so no cross-origin configuration is needed
   server: { proxy: { '/api': { target: `http://127.0.0.1:${apiPort()}`, ws: true } } },
+  // The content security policy allows fonts from the site only, so small font files stay files
+  // instead of being inlined as data URLs the browser would refuse
+  build: { assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
   test: { environment: 'jsdom' },
 });

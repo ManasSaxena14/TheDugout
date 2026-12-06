@@ -24,15 +24,18 @@
     "load:http": "node scripts/load/k6.mjs",
     "db:migrate": "npm run build:shared && npm run db:migrate -w @thedugout/api",
     "lint": "npm run build:shared && eslint .",
-    "typecheck": "npm run build:shared && npm run typecheck --workspaces",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces && tsc -p e2e/tsconfig.json",
     "test": "npm run build:shared && npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
-    "dev:auth": "npm run dev:auth -w @thedugout/api"
+    "dev:auth": "npm run dev:auth -w @thedugout/api",
+    "test:e2e": "playwright test -c e2e"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "concurrently": "^10.0.7",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",

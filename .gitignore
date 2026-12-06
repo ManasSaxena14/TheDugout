@@ -13,3 +13,6 @@ apps/web/public/presets/
 .cluster/
 load-results/
 dist-bundle/
+playwright-report/
+test-results/
+blob-report/
