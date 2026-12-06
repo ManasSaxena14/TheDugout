@@ -23,6 +23,8 @@ export interface ScoredPlayer {
   style: 'pace' | 'spin' | null;
   stats: PlayerStats | null;
   overseas: boolean;
+  // Bids placed on the player in the room, when known
+  bids?: number;
 }
 
 export interface ScoredTeamInput {
@@ -78,23 +80,36 @@ const pick = (player: ScoredPlayer): ReviewPick => ({
   imageUrl: player.imageUrl,
 });
 
-// The four players a report card names, each a different player, chosen in order: the best buy,
-// then the dearest, then the best rated, then the cheapest of who is left. A small squad
-// names fewer.
+// Up to four different players a report card names. Each list's true leader is found across the
+// whole squad: the best buy, the dearest, the best rated and the one with the most bids. A player
+// who leads two lists carries both labels, and any place left is given to the best of the rest,
+// so every label is earned. A small squad names fewer.
 export function standouts(priced: ScoredPlayer[], bestBuy: ScoredPlayer | undefined): TeamPick[] {
-  const chosen: TeamPick[] = [];
-  const taken = new Set<string>();
-  const take = (kind: ReviewPickKind, player: ScoredPlayer | undefined) => {
-    if (!player || taken.has(player.id)) return;
-    taken.add(player.id);
-    chosen.push({ ...pick(player), kind });
+  const bids = (p: ScoredPlayer) => p.bids ?? 0;
+  const leaders: [ReviewPickKind, ScoredPlayer | undefined][] = [
+    ['value', bestBuy],
+    ['marquee', [...priced].sort((a, b) => b.price - a.price || byRating(a, b))[0]],
+    ['star', [...priced].sort((a, b) => byRating(a, b) || a.price - b.price)[0]],
+    // A player bought with a single bid was not fought over
+    [
+      'contested',
+      [...priced]
+        .filter((p) => bids(p) >= 2)
+        .sort((a, b) => bids(b) - bids(a) || b.price - a.price)[0],
+    ],
+  ];
+  const chosen = new Map<string, TeamPick>();
+  const add = (kind: ReviewPickKind, player: ScoredPlayer) => {
+    const existing = chosen.get(player.id);
+    if (existing) existing.kinds.push(kind);
+    else chosen.set(player.id, { ...pick(player), kinds: [kind], bids: bids(player) });
   };
-  const left = () => priced.filter((p) => !taken.has(p.id));
-  take('value', bestBuy);
-  take('marquee', [...left()].sort((a, b) => b.price - a.price || byRating(a, b))[0]);
-  take('star', [...left()].sort((a, b) => byRating(a, b) || a.price - b.price)[0]);
-  take('bargain', [...left()].sort((a, b) => a.price - b.price || byRating(a, b))[0]);
-  return chosen;
+  for (const [kind, player] of leaders) if (player) add(kind, player);
+  for (const player of [...priced].sort((a, b) => byRating(a, b) || a.price - b.price)) {
+    if (chosen.size >= 4) break;
+    if (!chosen.has(player.id)) add('signing', player);
+  }
+  return [...chosen.values()].slice(0, 4);
 }
 
 // The side a team would put out. Cricket needs a keeper and five who can bowl before the best of

@@ -10,7 +10,7 @@ import {
   type TeamReview,
 } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Check, CircleAlert, Gem, Star, Tag, TrendingUp } from 'lucide-react';
+import { BadgeCheck, Check, CircleAlert, Gem, Star, Swords, TrendingUp } from 'lucide-react';
 import { api } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { useMoney } from '../../lib/money';
@@ -163,7 +163,7 @@ function ReportCard({ card, team, rank }: { card: TeamReview; team: ReportTeam; 
           className="grid grid-cols-1 gap-2 border-t border-rail pt-4 min-[480px]:grid-cols-2"
         >
           {(card.picks ?? []).map((pick) => (
-            <Pick key={pick.kind} pick={pick} />
+            <Pick key={pick.playerId} pick={pick} />
           ))}
         </ul>
       )}
@@ -213,21 +213,24 @@ function List({ items, label, good }: { items: string[]; label: string; good?: b
 }
 
 // Each kind of pick keeps one icon and one colour wherever it appears
-const pickStyle: Record<ReviewPickKind, { icon: typeof Star; tone: string; why: string }> = {
-  value: { icon: TrendingUp, tone: 'text-flash', why: 'Most rating for the money' },
-  marquee: { icon: Gem, tone: 'text-paddle', why: 'The most they paid' },
-  star: { icon: Star, tone: 'text-ice', why: 'Highest rated in the squad' },
-  bargain: { icon: Tag, tone: 'text-flare', why: 'Cheapest of the rest' },
+const pickStyle: Record<ReviewPickKind, { icon: typeof Star; tone: string }> = {
+  value: { icon: TrendingUp, tone: 'text-flash' },
+  marquee: { icon: Gem, tone: 'text-paddle' },
+  star: { icon: Star, tone: 'text-ice' },
+  contested: { icon: Swords, tone: 'text-flare' },
+  signing: { icon: BadgeCheck, tone: 'text-mist' },
 };
+
+// Picks saved before a player could carry several labels have one `kind`
+const kindsOf = (pick: TeamPick & { kind?: ReviewPickKind }) =>
+  Array.isArray(pick.kinds) ? pick.kinds : pick.kind ? [pick.kind] : [];
 
 function Pick({ pick }: { pick: TeamPick }) {
   const { format: money } = useMoney();
-  const { icon: Icon, tone, why } = pickStyle[pick.kind];
+  const kinds = kindsOf(pick).filter((kind) => kind in pickStyle);
+  const { icon: Icon, tone } = pickStyle[kinds[0] ?? 'signing'];
   return (
-    <li
-      className="flex items-center gap-3 rounded-control bg-stand/60 p-2.5 shadow-[inset_0_0_0_1px_var(--color-rail)]"
-      title={why}
-    >
+    <li className="flex items-center gap-3 rounded-control bg-stand/60 p-2.5 shadow-[inset_0_0_0_1px_var(--color-rail)]">
       <PlayerPhoto
         name={pick.name}
         imageUrl={pick.imageUrl}
@@ -235,12 +238,16 @@ function Pick({ pick }: { pick: TeamPick }) {
       />
       <div className="min-w-0">
         <p className={cn('flex items-center gap-1 text-caption font-semibold', tone)}>
-          <Icon aria-hidden className="size-3.5" /> {reviewPickLabels[pick.kind]}
+          <Icon aria-hidden className="size-3.5 shrink-0" />
+          <span className="truncate">
+            {kinds.map((kind) => reviewPickLabels[kind]).join(' · ')}
+          </span>
         </p>
         <p className="truncate text-small font-semibold text-chalk">{pick.name}</p>
         <p className="text-caption text-haze tabular">
           {money(pick.price)}
           {pick.rating !== null && ` · rated ${pick.rating}`}
+          {kinds.includes('contested') && pick.bids > 0 && ` · ${pick.bids} bids`}
         </p>
       </div>
     </li>

@@ -25,23 +25,29 @@ export interface ReviewPick {
   imageUrl: string | null;
 }
 
-// The four players a report card picks out of each squad, each a different player:
+// What a report card can say about a player in a squad:
 // value: the most rating for the money, the best buy of their auction
 // marquee: the most they paid for anyone
 // star: the best player they got
-// bargain: the cheapest of the rest
-export const reviewPickKinds = ['value', 'marquee', 'star', 'bargain'] as const;
+// contested: the player they fought hardest for, by bids
+// signing: one of their best other players, named so a card shows four
+export const reviewPickKinds = ['value', 'marquee', 'star', 'contested', 'signing'] as const;
 export type ReviewPickKind = (typeof reviewPickKinds)[number];
 
 export const reviewPickLabels: Record<ReviewPickKind, string> = {
   value: 'Best buy',
   marquee: 'Biggest buy',
   star: 'Best player',
-  bargain: 'Bargain',
+  contested: 'Hardest fought',
+  signing: 'Key signing',
 };
 
+// One of up to four different players on a report card. A player who tops more than one list
+// carries every label, so no label is ever given to someone who did not earn it.
 export interface TeamPick extends ReviewPick {
-  kind: ReviewPickKind;
+  kinds: ReviewPickKind[];
+  // Bids placed on the player in the room
+  bids: number;
 }
 
 // One team's report card. The score, grade, picks and side are worked out by the server; only

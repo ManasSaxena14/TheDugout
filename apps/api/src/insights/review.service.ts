@@ -91,8 +91,12 @@ export class ReviewService {
         .where(eq(auctionReviews.auctionId, auctionId));
       if (saved) {
         const kept = saved.review as unknown as AuctionReview;
-        if (kept.teams.every((team) => Array.isArray(team.picks))) return kept;
-        // Kept before report cards named four players: the words stay, the picks are added
+        const current = kept.teams.every(
+          (team) => Array.isArray(team.picks) && team.picks.every((p) => Array.isArray(p.kinds)),
+        );
+        if (current) return kept;
+        // Kept before report cards named their four players this way: the words stay, the picks
+        // are worked out again
         const facts = await this.gather(tx, auction);
         const picks = new Map(facts.scored.map((team) => [team.id, team.picks]));
         const updated: AuctionReview = {
@@ -158,8 +162,8 @@ export class ReviewService {
       .from(bids)
       .where(eq(bids.auctionId, auction.id))
       .groupBy(bids.playerId)
-      .orderBy(desc(count()))
-      .limit(5);
+      .orderBy(desc(count()));
+    const bidsOn = new Map(bidCounts.map(({ playerId, n }) => [playerId, n]));
     const balances = await purseBalances(
       tx,
       teams.map((team) => team.id),
@@ -176,6 +180,7 @@ export class ReviewService {
       style: row.style,
       stats: row.stats as PlayerStats | null,
       overseas: row.overseas,
+      bids: bidsOn.get(row.id) ?? 0,
     });
     const sold = pool.filter((row) => row.status === 'sold');
     const teamsById = new Map(
@@ -218,6 +223,7 @@ export class ReviewService {
         .slice(0, 5)
         .map((row) => ({ ...scoredPlayer(row), team: teamOf(row) })),
       wars: bidCounts
+        .slice(0, 5)
         .map(({ playerId, n }) => ({ row: byId.get(playerId), n }))
         .filter((war) => war.row?.status === 'sold' && war.n >= 3)
         .slice(0, 3)

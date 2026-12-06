@@ -354,6 +354,13 @@ export function RoomPage() {
   async function command(action: string, body?: unknown) {
     setBusy(action);
     try {
+      // A draft is marked ready on the way, as the setup page's Start does
+      if (action === 'start' && auction?.status === 'draft') {
+        await api('POST', `${auctionPath(orgId, auctionId)}/status`, {
+          status: 'ready',
+          expectedVersion: auction.version,
+        });
+      }
       await api('POST', `${auctionPath(orgId, auctionId)}/live/${action}`, body);
       if (action === 'start' || action === 'end') {
         await queryClient.invalidateQueries({ queryKey: keys.auction(orgId, auctionId) });
@@ -1083,12 +1090,12 @@ function NotStarted({
           ? `${owned} teams have owners, so only they take part, plus any bots you add when you start. Anyone who joins later can watch.`
           : 'Add bots for the empty teams when you start, or every team takes part and the auctioneer calls the bids.'}
       </p>
-      {auction.status === 'draft' && (
+      {!canRun && auction.status !== 'completed' && (
         <p className="text-body text-haze">
-          Mark the auction ready on the setup page, then start it here.
+          The host starts the auction; this screen follows along.
         </p>
       )}
-      {canRun && auction.status === 'ready' && (
+      {canRun && (auction.status === 'draft' || auction.status === 'ready') && (
         <>
           <Button
             size="lg"

@@ -68,12 +68,19 @@ async function running() {
   };
 }
 
-// Waits until the worker has written everything the stream holds
+// Waits until the worker has written everything the stream holds, and has finished the pass that
+// wrote it: a snapshot is saved after the last event, while the pass still holds its lock
 async function persisted(auctionId: string) {
   for (let i = 0; i < 200; i++) {
     await worker.drain(auctionId);
-    if ((await store.streamLength(auctionId)) === 0 && (await store.pendingCount(auctionId)) === 0)
+    if (
+      (await store.streamLength(auctionId)) === 0 &&
+      (await store.pendingCount(auctionId)) === 0 &&
+      (await store.acquireDrain(auctionId, 'test-settled', 1_000))
+    ) {
+      await store.releaseDrain(auctionId, 'test-settled');
       return;
+    }
     await sleep(20);
   }
   throw new Error('The worker did not catch up');

@@ -79,35 +79,55 @@ describe('scoreTeams', () => {
     expect(team!.overpay?.playerId).toBe(dear.id);
   });
 
-  it('names four different standout players: best buy, biggest buy, best player, bargain', () => {
-    const steal = player('batter', 80, 20 * LAKH);
-    const marquee = player('batter', 85, 12 * CRORE);
-    const star = player('bowler', 97, 6 * CRORE);
-    const cheap = player('bowler', 55, 25 * LAKH);
-    const other = player('all_rounder', 70, 3 * CRORE);
+  it('names the true leader of each list: best buy, biggest buy, best player, hardest fought', () => {
+    const steal = { ...player('batter', 80, 20 * LAKH), bids: 1 };
+    const marquee = { ...player('batter', 85, 12 * CRORE), bids: 6 };
+    const star = { ...player('bowler', 97, 6 * CRORE), bids: 3 };
+    const war = { ...player('bowler', 60, 2 * CRORE), bids: 14 };
+    const other = { ...player('all_rounder', 70, 3 * CRORE), bids: 2 };
     const [team] = scoreTeams('cricket', { squadMin: 5, squadMax: 15 }, [
       {
         id: 't',
         name: 'T',
         spent: 0,
         purseRemaining: 0,
-        squad: [other, cheap, star, marquee, steal],
+        squad: [other, war, star, marquee, steal],
       },
     ]);
-    expect(team!.picks.map((p) => [p.kind, p.playerId])).toEqual([
-      ['value', steal.id],
-      ['marquee', marquee.id],
-      ['star', star.id],
-      ['bargain', cheap.id],
+    expect(team!.picks.map((p) => [p.kinds, p.playerId])).toEqual([
+      [['value'], steal.id],
+      [['marquee'], marquee.id],
+      [['star'], star.id],
+      [['contested'], war.id],
+    ]);
+    expect(team!.picks[3]!.bids).toBe(14);
+  });
+
+  it('gives a player who leads two lists both labels and fills the card with the best of the rest', () => {
+    // The dearest player is also the best rated, so the card names them once with both labels
+    const both = { ...player('batter', 95, 10 * CRORE), bids: 1 };
+    const steal = { ...player('bowler', 88, 20 * LAKH), bids: 1 };
+    const next = { ...player('bowler', 82, 2 * CRORE), bids: 1 };
+    const last = { ...player('batter', 65, 2 * CRORE), bids: 1 };
+    const [team] = scoreTeams('cricket', { squadMin: 4, squadMax: 15 }, [
+      { id: 't', name: 'T', spent: 0, purseRemaining: 0, squad: [last, next, steal, both] },
+    ]);
+    expect(team!.picks.map((p) => [p.kinds, p.playerId])).toEqual([
+      [['value'], steal.id],
+      [['marquee', 'star'], both.id],
+      [['signing'], next.id],
+      [['signing'], last.id],
     ]);
   });
 
-  it('names fewer picks for a squad of fewer players, never the same player twice', () => {
+  it('names one pick, with every label it earns, for a squad of one', () => {
     const only = player('batter', 90, CRORE);
     const [team] = scoreTeams('cricket', { squadMin: 1, squadMax: 15 }, [
       { id: 't', name: 'T', spent: CRORE, purseRemaining: 0, squad: [only] },
     ]);
-    expect(team!.picks).toEqual([expect.objectContaining({ kind: 'value', playerId: only.id })]);
+    expect(team!.picks).toEqual([
+      expect.objectContaining({ kinds: ['value', 'marquee', 'star'], playerId: only.id }),
+    ]);
   });
 
   it('picks a keeper and five bowling options for a cricket side', () => {
