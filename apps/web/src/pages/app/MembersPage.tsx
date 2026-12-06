@@ -10,6 +10,7 @@ import {
   type Role,
   roleLabels,
   roles,
+  isGuestEmail,
 } from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal } from 'lucide-react';
@@ -26,7 +27,7 @@ import {
   MenuTrigger,
 } from '../../components/ui/Menu';
 import { Notice } from '../../components/ui/Notice';
-import { Paddle } from '../../components/ui/Paddle';
+import { RoleBadge } from '../../components/ui/RoleBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/toast-context';
 import { useFieldErrors } from '../../components/ui/useForm';
@@ -147,7 +148,7 @@ function PendingInvitations({ orgId }: { orgId: string }) {
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-rail py-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_5rem]"
           >
             <span className="min-w-0 truncate text-body text-chalk">{invitation.email}</span>
-            <Paddle role={invitation.role} className="justify-self-end sm:justify-self-auto" />
+            <RoleBadge role={invitation.role} className="justify-self-end sm:justify-self-auto" />
             <span className="text-small text-haze tabular">
               Expires {timeAgo(invitation.expiresAt)}
             </span>
@@ -245,7 +246,10 @@ export function MembersPage() {
                       {member.displayName}
                       {isSelf && <span className="ml-2 font-normal text-haze">(you)</span>}
                     </span>
-                    <span className="block truncate text-small text-haze">{member.email}</span>
+                    <span className="block truncate text-small text-haze">
+                      {/* A guest's address is a placeholder no one can write to */}
+                      {isGuestEmail(member.email) ? 'Guest' : member.email}
+                    </span>
                   </span>
                   <span
                     className="hidden text-small text-haze tabular sm:block"
@@ -254,7 +258,7 @@ export function MembersPage() {
                     Joined {timeAgo(member.joinedAt)}
                   </span>
                   <span className="flex items-center gap-1 justify-self-end">
-                    <Paddle role={member.role} />
+                    <RoleBadge role={member.role} />
                     {hasActions ? (
                       <MemberActions
                         member={member}

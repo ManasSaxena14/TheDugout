@@ -121,7 +121,7 @@ export function AccountPage() {
     <div className="flex max-w-4xl flex-col gap-6">
       <header className="mb-4">
         <p className="tag text-ice">Account</p>
-        <h1 className="shout mt-3 text-[clamp(2.25rem,6vw,4rem)] leading-[0.95]">
+        <h1 className="shout headline-sheen mt-3 text-[clamp(2.25rem,6vw,4rem)] leading-[0.95]">
           {user.displayName}
         </h1>
       </header>

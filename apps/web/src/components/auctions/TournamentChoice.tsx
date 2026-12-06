@@ -8,7 +8,7 @@ import {
 } from '@thedugout/shared';
 import { Gavel, Trophy } from 'lucide-react';
 import { cn } from '../../lib/cn';
-import { SelectedMark } from './ControlRoom';
+import { SelectedMark } from './SetupControls';
 
 import type { RunKind } from '../../lib/tournament';
 

@@ -3,12 +3,14 @@ import {
   type AuctionReview as Review,
   playerRoleLabels,
   type ReportTeam,
-  type ReviewPick,
+  type ReviewPickKind,
+  reviewPickLabels,
   type TeamGrade,
+  type TeamPick,
   type TeamReview,
 } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Check, CircleAlert, TrendingDown, TrendingUp } from 'lucide-react';
+import { Check, CircleAlert, Gem, Star, Tag, TrendingUp } from 'lucide-react';
 import { api } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { useMoney } from '../../lib/money';
@@ -155,11 +157,15 @@ function ReportCard({ card, team, rank }: { card: TeamReview; team: ReportTeam; 
         </div>
       )}
 
-      {(card.bestBuy || card.overpay) && (
-        <div className="grid gap-3 border-t border-rail pt-4 sm:grid-cols-2">
-          {card.bestBuy && <Pick label="Best buy" pick={card.bestBuy} good />}
-          {card.overpay && <Pick label="Paid the most for" pick={card.overpay} />}
-        </div>
+      {(card.picks ?? []).length > 0 && (
+        <ul
+          aria-label={`Standout buys for ${team.name}`}
+          className="grid grid-cols-1 gap-2 border-t border-rail pt-4 min-[480px]:grid-cols-2"
+        >
+          {(card.picks ?? []).map((pick) => (
+            <Pick key={pick.kind} pick={pick} />
+          ))}
+        </ul>
       )}
 
       {card.side.length > 0 && (
@@ -206,21 +212,30 @@ function List({ items, label, good }: { items: string[]; label: string; good?: b
   );
 }
 
-function Pick({ label, pick, good }: { label: string; pick: ReviewPick; good?: boolean }) {
+// Each kind of pick keeps one icon and one colour wherever it appears
+const pickStyle: Record<ReviewPickKind, { icon: typeof Star; tone: string; why: string }> = {
+  value: { icon: TrendingUp, tone: 'text-flash', why: 'Most rating for the money' },
+  marquee: { icon: Gem, tone: 'text-paddle', why: 'The most they paid' },
+  star: { icon: Star, tone: 'text-ice', why: 'Highest rated in the squad' },
+  bargain: { icon: Tag, tone: 'text-flare', why: 'Cheapest of the rest' },
+};
+
+function Pick({ pick }: { pick: TeamPick }) {
   const { format: money } = useMoney();
-  const Icon = good ? TrendingUp : TrendingDown;
+  const { icon: Icon, tone, why } = pickStyle[pick.kind];
   return (
-    <div className="flex items-center gap-3">
+    <li
+      className="flex items-center gap-3 rounded-control bg-stand/60 p-2.5 shadow-[inset_0_0_0_1px_var(--color-rail)]"
+      title={why}
+    >
       <PlayerPhoto
         name={pick.name}
         imageUrl={pick.imageUrl}
-        className="size-11 shrink-0 rounded-control"
+        className="size-12 shrink-0 rounded-control"
       />
       <div className="min-w-0">
-        <p
-          className={cn('flex items-center gap-1 text-caption', good ? 'text-flash' : 'text-flare')}
-        >
-          <Icon aria-hidden className="size-3.5" /> {label}
+        <p className={cn('flex items-center gap-1 text-caption font-semibold', tone)}>
+          <Icon aria-hidden className="size-3.5" /> {reviewPickLabels[pick.kind]}
         </p>
         <p className="truncate text-small font-semibold text-chalk">{pick.name}</p>
         <p className="text-caption text-haze tabular">
@@ -228,6 +243,6 @@ function Pick({ label, pick, good }: { label: string; pick: ReviewPick; good?: b
           {pick.rating !== null && ` · rated ${pick.rating}`}
         </p>
       </div>
-    </div>
+    </li>
   );
 }

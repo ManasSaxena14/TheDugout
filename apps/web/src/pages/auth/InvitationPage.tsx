@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Button } from '../../components/ui/Button';
 import { Notice } from '../../components/ui/Notice';
-import { Paddle } from '../../components/ui/Paddle';
+import { RoleBadge } from '../../components/ui/RoleBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import { api, ApiError } from '../../lib/api';
 import { readFragmentToken, useCurrentUser, useFragmentToken } from '../../lib/auth';
@@ -103,7 +103,7 @@ export function InvitationPage() {
       <dl className="mb-8 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 border-y border-rail py-4 text-body">
         <dt className="tag text-haze">Role</dt>
         <dd>
-          <Paddle role={invitation.role} />
+          <RoleBadge role={invitation.role} />
         </dd>
         <dt className="tag text-haze">Expires</dt>
         <dd className="text-mist tabular">{formatDate(invitation.expiresAt)}</dd>

@@ -25,8 +25,27 @@ export interface ReviewPick {
   imageUrl: string | null;
 }
 
-// One team's report card. The score, grade, best buy, overpay and side are worked out by the
-// server; only the verdict, strengths and gaps are put into words.
+// The four players a report card picks out of each squad, each a different player:
+// value: the most rating for the money, the best buy of their auction
+// marquee: the most they paid for anyone
+// star: the best player they got
+// bargain: the cheapest of the rest
+export const reviewPickKinds = ['value', 'marquee', 'star', 'bargain'] as const;
+export type ReviewPickKind = (typeof reviewPickKinds)[number];
+
+export const reviewPickLabels: Record<ReviewPickKind, string> = {
+  value: 'Best buy',
+  marquee: 'Biggest buy',
+  star: 'Best player',
+  bargain: 'Bargain',
+};
+
+export interface TeamPick extends ReviewPick {
+  kind: ReviewPickKind;
+}
+
+// One team's report card. The score, grade, picks and side are worked out by the server; only
+// the verdict, strengths and gaps are put into words.
 export interface TeamReview {
   franchiseId: string;
   grade: TeamGrade;
@@ -36,8 +55,8 @@ export interface TeamReview {
   verdict: string;
   strengths: string[];
   gaps: string[];
-  bestBuy: ReviewPick | null;
-  overpay: ReviewPick | null;
+  // Up to four, in the order of reviewPickKinds
+  picks: TeamPick[];
   side: ReviewPick[];
 }
 

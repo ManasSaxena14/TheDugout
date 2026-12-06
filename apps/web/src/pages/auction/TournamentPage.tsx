@@ -18,8 +18,8 @@ import { api, ApiError } from '../../lib/api';
 import { auctionPath, useAuctionContext } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
 import { keys } from '../../lib/query';
-import { defaultPlan, tournamentKey } from '../../lib/tournament';
-import { MatchState } from '../../components/tournament/MatchState';
+import { defaultPlan, tournamentKey, useMatchFeed } from '../../lib/tournament';
+import { MatchStatusLabel } from '../../components/tournament/MatchStatusLabel';
 import { useTitle } from '../../lib/useTitle';
 
 // The tournament the auction's teams play: who plays whom, in what order, and how it went.
@@ -32,9 +32,10 @@ export function TournamentPage() {
     queryKey: tournamentKey(orgId, auction.id),
     queryFn: async () => (await api<{ tournament: TournamentDetail }>('GET', path)).tournament,
     enabled: auction.tournament !== null,
-    // Scores move while matches are being played
-    refetchInterval: (query) => (query.state.data?.status === 'live' ? 5000 : false),
+    // Scores move while matches are being played. The live feed refreshes it at once; this only catches up if that link is down
+    refetchInterval: (query) => (query.state.data?.status === 'live' ? 15_000 : false),
   });
+  useMatchFeed(orgId, auction.id, auction.tournament !== null);
 
   if (auction.tournament === null) {
     return canManage ? (
@@ -252,7 +253,7 @@ function MatchCard({ match, teams }: { match: MatchSummary; teams: Map<string, T
           Match {match.number}
           {match.stage === 'playoff' ? ` · ${match.roundLabel}` : ''}
         </span>
-        <MatchState match={match} />
+        <MatchStatusLabel match={match} />
       </span>
       <Side side={match.home} teams={teams} won={match.result?.winnerId} />
       <Side side={match.away} teams={teams} won={match.result?.winnerId} />

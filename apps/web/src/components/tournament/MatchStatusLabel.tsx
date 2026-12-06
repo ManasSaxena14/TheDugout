@@ -1,7 +1,7 @@
 import type { MatchSummary } from '@thedugout/shared';
 
 // Where a match stands, in a word; a live match pulses
-export function MatchState({ match }: { match: MatchSummary }) {
+export function MatchStatusLabel({ match }: { match: MatchSummary }) {
   if (match.status === 'live') {
     return (
       <span className="flex items-center gap-1.5 font-semibold text-ice">

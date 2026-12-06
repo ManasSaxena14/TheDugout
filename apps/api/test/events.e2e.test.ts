@@ -186,7 +186,13 @@ describe('event log', () => {
     const ctx = await running();
     // Hold the background worker off, so the only reader is the node that is about to die
     const hold = 'test-hold';
-    expect(await store.acquireDrain(ctx.auction.id, hold, 10_000)).toBe(true);
+    // The worker may be mid-drain from the auction starting; wait for it to let go
+    let held = false;
+    for (let i = 0; i < 50 && !held; i++) {
+      held = await store.acquireDrain(ctx.auction.id, hold, 10_000);
+      if (!held) await sleep(20);
+    }
+    expect(held).toBe(true);
     await live.nextLot(ctx.actor, ctx.auction.id);
     // A node reads the entry and dies before acknowledging it
     const taken = await store.readNew(ctx.auction.id, 'node-that-died', 10);

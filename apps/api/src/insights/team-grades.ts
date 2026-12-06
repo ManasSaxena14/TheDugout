@@ -3,11 +3,13 @@ import {
   type PlayerRole,
   type PlayerStats,
   type ReviewPick,
+  type ReviewPickKind,
   sideSizes,
   type Sport,
   squadAdvice,
   suggestedSheet,
   type TeamGrade,
+  type TeamPick,
 } from '@thedugout/shared';
 
 export interface ScoredPlayer {
@@ -40,6 +42,7 @@ export interface ScoredTeam {
   advice: Advice[];
   bestBuy: ReviewPick | null;
   overpay: ReviewPick | null;
+  picks: TeamPick[];
   side: ReviewPick[];
 }
 
@@ -74,6 +77,25 @@ const pick = (player: ScoredPlayer): ReviewPick => ({
   rating: player.rating,
   imageUrl: player.imageUrl,
 });
+
+// The four players a report card names, each a different player, chosen in order: the best buy,
+// then the dearest, then the best rated, then the cheapest of who is left. A small squad
+// names fewer.
+export function standouts(priced: ScoredPlayer[], bestBuy: ScoredPlayer | undefined): TeamPick[] {
+  const chosen: TeamPick[] = [];
+  const taken = new Set<string>();
+  const take = (kind: ReviewPickKind, player: ScoredPlayer | undefined) => {
+    if (!player || taken.has(player.id)) return;
+    taken.add(player.id);
+    chosen.push({ ...pick(player), kind });
+  };
+  const left = () => priced.filter((p) => !taken.has(p.id));
+  take('value', bestBuy);
+  take('marquee', [...left()].sort((a, b) => b.price - a.price || byRating(a, b))[0]);
+  take('star', [...left()].sort((a, b) => byRating(a, b) || a.price - b.price)[0]);
+  take('bargain', [...left()].sort((a, b) => a.price - b.price || byRating(a, b))[0]);
+  return chosen;
+}
 
 // The side a team would put out. Cricket needs a keeper and five who can bowl before the best of
 // the rest; the other sports fill their usual shape with the best player for each place.
@@ -152,6 +174,7 @@ export function scoreTeams(
       const dear = priced.filter((p) => p.price >= median && p.id !== bestBuy?.id);
       const overpay =
         priced.length >= 3 ? [...dear].sort((a, b) => perRupee(a) - perRupee(b))[0] : undefined;
+      const picks = standouts(priced, bestBuy);
 
       return {
         id: team.id,
@@ -167,6 +190,7 @@ export function scoreTeams(
         advice,
         bestBuy: bestBuy ? pick(bestBuy) : null,
         overpay: overpay ? pick(overpay) : null,
+        picks,
         side: side.map(pick),
       };
     })

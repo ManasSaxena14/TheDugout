@@ -1,6 +1,6 @@
 import type { PlayerStats } from '@thedugout/shared';
 import { describe, expect, it } from 'vitest';
-import { profileTags } from './profile';
+import { profileTags } from './player-profile';
 
 const stats = (profile: PlayerStats['profile']): PlayerStats => ({
   matches: 10,

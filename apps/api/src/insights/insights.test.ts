@@ -3,10 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import type { Env } from '../config/env.js';
 import { plainPlan } from './assist.service.js';
-import { filledGaps } from './gaps.js';
+import { filledGaps } from './squad-gaps.js';
 import { GroqClient } from './groq.client.js';
 import { plainHint } from './hint.service.js';
-import { bestSide, gradeFor, type ScoredPlayer, scoreTeams } from './scoring.js';
+import { bestSide, gradeFor, type ScoredPlayer, scoreTeams } from './team-grades.js';
 import { applyTidy } from './tidy.service.js';
 
 let n = 0;
@@ -77,6 +77,37 @@ describe('scoreTeams', () => {
     ]);
     expect(team!.bestBuy?.playerId).toBe(steal.id);
     expect(team!.overpay?.playerId).toBe(dear.id);
+  });
+
+  it('names four different standout players: best buy, biggest buy, best player, bargain', () => {
+    const steal = player('batter', 80, 20 * LAKH);
+    const marquee = player('batter', 85, 12 * CRORE);
+    const star = player('bowler', 97, 6 * CRORE);
+    const cheap = player('bowler', 55, 25 * LAKH);
+    const other = player('all_rounder', 70, 3 * CRORE);
+    const [team] = scoreTeams('cricket', { squadMin: 5, squadMax: 15 }, [
+      {
+        id: 't',
+        name: 'T',
+        spent: 0,
+        purseRemaining: 0,
+        squad: [other, cheap, star, marquee, steal],
+      },
+    ]);
+    expect(team!.picks.map((p) => [p.kind, p.playerId])).toEqual([
+      ['value', steal.id],
+      ['marquee', marquee.id],
+      ['star', star.id],
+      ['bargain', cheap.id],
+    ]);
+  });
+
+  it('names fewer picks for a squad of fewer players, never the same player twice', () => {
+    const only = player('batter', 90, CRORE);
+    const [team] = scoreTeams('cricket', { squadMin: 1, squadMax: 15 }, [
+      { id: 't', name: 'T', spent: CRORE, purseRemaining: 0, squad: [only] },
+    ]);
+    expect(team!.picks).toEqual([expect.objectContaining({ kind: 'value', playerId: only.id })]);
   });
 
   it('picks a keeper and five bowling options for a cricket side', () => {

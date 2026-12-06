@@ -1,7 +1,7 @@
 import { can } from '@thedugout/shared';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { Notice } from '../../components/ui/Notice';
-import { Paddle } from '../../components/ui/Paddle';
+import { RoleBadge } from '../../components/ui/RoleBadge';
 import { PillTabs } from '../../components/ui/PillTabs';
 import { Spinner } from '../../components/ui/Spinner';
 import { ApiError } from '../../lib/api';
@@ -52,7 +52,7 @@ export function OrganizationLayout() {
           <p className="tag truncate text-ice">League · {org.slug}</p>
           <h1
             lang="en"
-            className="shout mt-3 text-[clamp(1.75rem,7vw,4.25rem)] leading-[0.92] break-words hyphens-auto"
+            className="shout headline-sheen mt-3 text-[clamp(1.75rem,7vw,4.25rem)] leading-[0.92] break-words hyphens-auto"
           >
             {org.name}
           </h1>
@@ -62,7 +62,7 @@ export function OrganizationLayout() {
             <span className="shout text-paddle tabular">{org.memberCount}</span>
             {org.memberCount === 1 ? 'member' : 'members'}
           </span>
-          <Paddle role={org.role} className="h-11 px-4" />
+          <RoleBadge role={org.role} className="h-11 px-4" />
         </div>
       </header>
 

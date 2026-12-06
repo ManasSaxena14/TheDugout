@@ -1,6 +1,6 @@
 import type { PlayerRole, PlayerStats } from '@thedugout/shared';
 import { cn } from '../../lib/cn';
-import { profileTags } from '../../lib/profile';
+import { profileTags } from '../../lib/player-profile';
 
 // The pool's own tiers read as filled chips, so a marquee name stands out from a style tag
 const tier = new Set(['Icon', 'Marquee', 'Star']);

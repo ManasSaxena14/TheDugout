@@ -245,7 +245,7 @@ export function AuctionLayout() {
               name={data.name}
               className="size-14 sm:size-18"
             />
-            <h1 className="shout min-w-0 text-[clamp(2rem,6.5vw,4.25rem)] leading-[0.92] break-words">
+            <h1 className="shout headline-sheen min-w-0 text-[clamp(2rem,6.5vw,4.25rem)] leading-[0.92] break-words">
               {data.name}
             </h1>
           </div>

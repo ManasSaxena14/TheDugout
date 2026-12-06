@@ -32,7 +32,7 @@ import { MetricsService } from '../metrics/metrics.service.js';
 import { RedisService } from '../redis/redis.service.js';
 import { auctions, franchises, memberships } from '../database/schema.js';
 import { UserSyncService } from '../users/user-sync.service.js';
-import { LiveHub, roomOf } from './live-hub.js';
+import { LiveHub, matchesRoomOf, roomOf } from './live-hub.js';
 import { LiveStore } from './live-store.js';
 import { LiveService } from './live.service.js';
 
@@ -133,6 +133,10 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
       socket.on('join', (payload: unknown, ack: unknown) => {
         void this.join(socket, payload).then(replyWith(ack));
       });
+      // Following a tournament's scores: a member of the league may listen, nothing else happens
+      socket.on('watch', (payload: unknown, ack: unknown) => {
+        void this.watch(socket, payload).then(replyWith(ack));
+      });
       socket.on('leave', (payload: unknown) => {
         const auctionId = (payload as { auctionId?: unknown } | null)?.auctionId;
         if (typeof auctionId !== 'string') return;
@@ -178,6 +182,35 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
   async onApplicationShutdown(): Promise<void> {
     await this.io?.close();
     await this.bus?.quit().catch(() => undefined);
+  }
+
+  private async watch(socket: LiveSocket, payload: unknown): Promise<{ ok: boolean }> {
+    const parsed = joinRequestSchema.safeParse(payload);
+    if (!parsed.success) return { ok: false };
+    const { orgId, auctionId } = parsed.data;
+    try {
+      const allowed = await this.database.withTenant(
+        { userId: socket.data.userId, orgId },
+        async (tx) => {
+          const [found] = await tx
+            .select({ id: auctions.id })
+            .from(auctions)
+            .innerJoin(
+              memberships,
+              and(
+                eq(memberships.organizationId, auctions.organizationId),
+                eq(memberships.userId, socket.data.userId),
+              ),
+            )
+            .where(and(eq(auctions.id, auctionId), eq(auctions.organizationId, orgId)));
+          return Boolean(found);
+        },
+      );
+      if (allowed) await socket.join(matchesRoomOf(auctionId));
+      return { ok: allowed };
+    } catch {
+      return { ok: false };
+    }
   }
 
   private async join(socket: LiveSocket, payload: unknown): Promise<JoinAck> {

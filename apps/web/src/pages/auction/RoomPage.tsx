@@ -55,7 +55,7 @@ import {
   UpNext,
 } from '../../components/room/RoomSides';
 import { SealedBid } from '../../components/room/SealedBid';
-import { SoldOverlay } from '../../components/room/SoldOverlay';
+import { HammerOverlay } from '../../components/room/HammerOverlay';
 import { TeamsPanel } from '../../components/room/TeamsPanel';
 import { Button } from '../../components/ui/Button';
 import { CompetitionLogo } from '../../components/ui/CompetitionLogo';
@@ -72,6 +72,7 @@ import { cn } from '../../lib/cn';
 import { type Connection, useLiveRoom } from '../../lib/live';
 import { MoneyContext } from '../../lib/money';
 import { keys } from '../../lib/query';
+import { type SaleRecord, saleRecord } from '../../lib/auction-record';
 import { RoomSound } from '../../lib/room-sound';
 import { useTitle } from '../../lib/useTitle';
 
@@ -118,6 +119,9 @@ export function RoomPage() {
   const [soundOn, setSoundOn] = useState(true);
   const [voiceOn, setVoiceOn] = useState(Announcer.supported());
   const [result, setResult] = useState<LiveResult | null>(null);
+  // Set when the sale on screen beat every price paid before it
+  const [record, setRecord] = useState<SaleRecord | null>(null);
+  const topBuysRef = useRef<AuctionReport['topBuys'] | undefined>(undefined);
   // Every result this screen has seen, newest first, for the news ticker
   const [recent, setRecent] = useState<LiveResult[]>([]);
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
@@ -166,15 +170,17 @@ export function RoomPage() {
 
   const onResult = useCallback(
     (outcome: LiveResult) => {
+      const best = saleRecord(outcome, topBuysRef.current);
       setResult(outcome);
+      setRecord(best);
       setRecent((current) =>
         [outcome, ...current.filter((item) => item.seq !== outcome.seq)].slice(0, 8),
       );
       if (outcome.type === 'sold') {
-        sound.current.sold();
+        sound.current.sold(Boolean(best));
         const buyer = outcome.franchiseId ? teamsByIdRef.current.get(outcome.franchiseId) : null;
         voice.current.say(
-          `Sold! ${outcome.name} to ${buyer?.name ?? 'a team'} for ${spokenMoney(outcome.price ?? 0, currency)}.`,
+          `Sold! ${outcome.name} to ${buyer?.name ?? 'a team'} for ${spokenMoney(outcome.price ?? 0, currency)}.${best ? ' A new auction record!' : ''}`,
           { interrupt: true },
         );
         release();
@@ -218,6 +224,9 @@ export function RoomPage() {
         .report,
     placeholderData: (previous) => previous,
   });
+  useEffect(() => {
+    topBuysRef.current = report.data?.topBuys;
+  }, [report.data]);
   const upcoming = useQuery({
     queryKey: ['up-next', orgId, auctionId, lastSeq],
     enabled: Boolean(snapshot) && auction?.rules.hideUpcoming === false,
@@ -795,7 +804,7 @@ export function RoomPage() {
         />
 
         {result && (
-          <SoldOverlay
+          <HammerOverlay
             key={result.seq}
             result={result}
             team={result.franchiseId ? (teamsById.get(result.franchiseId) ?? null) : null}
@@ -809,6 +818,7 @@ export function RoomPage() {
                 : undefined
             }
             returns={auction.rules.unsoldReturn}
+            record={record}
             onDone={() => setResult(null)}
           />
         )}

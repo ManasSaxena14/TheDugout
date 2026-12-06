@@ -157,6 +157,24 @@ describe('tournaments', () => {
 
     const finalUrl = `${base}/tournament/matches/${filled.id}`;
     await record(host.browser, finalUrl, { type: 'match_started', expectedSeq: 0 });
+    // The final has started with the league's top two, so a league result is now fixed
+    const lastLeague = `${base}/tournament/matches/${tournament.matches[2]!.id}`;
+    const late = await record(host.browser, lastLeague, { type: 'undo', expectedSeq: 2 });
+    expect(late.statusCode, late.body).toBe(409);
+    expect(late.body).toMatch(/Match 4 has already started/);
+    // A knockout match is never abandoned, and a result needs words
+    expect(
+      (await record(host.browser, finalUrl, { type: 'match_abandoned', expectedSeq: 1 }))
+        .statusCode,
+    ).toBe(400);
+    expect(
+      (
+        await record(host.browser, finalUrl, {
+          ...win(filled.home.franchiseId!, 1),
+          payload: { outcome: 'win', winnerId: filled.home.franchiseId, summary: '  ' },
+        })
+      ).statusCode,
+    ).toBe(400);
     const tied = await record(host.browser, finalUrl, {
       type: 'match_ended',
       expectedSeq: 1,

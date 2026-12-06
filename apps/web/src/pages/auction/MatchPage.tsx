@@ -9,7 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Ban, Flag, Play, Save, Undo2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { MatchState } from '../../components/tournament/MatchState';
+import { MatchStatusLabel } from '../../components/tournament/MatchStatusLabel';
 import { Button } from '../../components/ui/Button';
 import { Crest } from '../../components/ui/Crest';
 import { TextField } from '../../components/ui/Field';
@@ -18,7 +18,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { api, ApiError } from '../../lib/api';
 import { auctionPath, useAuctionContext } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
-import { matchKey, tournamentKey } from '../../lib/tournament';
+import { matchKey, tournamentKey, useMatchFeed } from '../../lib/tournament';
 import { useTitle } from '../../lib/useTitle';
 
 const eventLabels: Record<string, string> = {
@@ -37,6 +37,7 @@ export function MatchPage() {
   const base = `${auctionPath(orgId, auction.id)}/tournament`;
   const url = `${base}/matches/${matchId}`;
   const [error, setError] = useState<string | null>(null);
+  useMatchFeed(orgId, auction.id);
 
   const tournament = useQuery({
     queryKey: tournamentKey(orgId, auction.id),
@@ -45,7 +46,8 @@ export function MatchPage() {
   const match = useQuery({
     queryKey: matchKey(orgId, auction.id, matchId),
     queryFn: async () => (await api<{ match: MatchDetail }>('GET', url)).match,
-    refetchInterval: (query) => (query.state.data?.match.status === 'live' ? 3000 : false),
+    // The live feed refreshes it at once; this only catches up if that link is down
+    refetchInterval: (query) => (query.state.data?.match.status === 'live' ? 15_000 : false),
   });
   useTitle(match.data ? `Match ${match.data.match.number}` : 'Match');
 
@@ -105,7 +107,7 @@ export function MatchPage() {
           <span>
             Match {summary.number} · {summary.roundLabel}
           </span>
-          <MatchState match={summary} />
+          <MatchStatusLabel match={summary} />
         </p>
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
           <TeamBlock team={home} label={summary.home.label} won={summary.result?.winnerId} />
@@ -139,16 +141,18 @@ export function MatchPage() {
                 Start the match
               </Button>
             )}
-            {(summary.status === 'scheduled' || summary.status === 'live') && (
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => record.mutate({ type: 'match_abandoned' })}
-                icon={<Ban className="size-4" aria-hidden />}
-              >
-                Abandon
-              </Button>
-            )}
+            {/* A knockout match cannot be abandoned: the next round would never get its team */}
+            {(summary.status === 'scheduled' || summary.status === 'live') &&
+              summary.stage === 'league' && (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => record.mutate({ type: 'match_abandoned' })}
+                  icon={<Ban className="size-4" aria-hidden />}
+                >
+                  Abandon
+                </Button>
+              )}
             {summary.seq > 0 && (
               <Button
                 variant="secondary"
@@ -395,12 +399,18 @@ function Schedule({
           label="Date and time"
           type="datetime-local"
           value={when}
-          onChange={(event) => setWhen(event.target.value)}
+          onChange={(event) => {
+            setWhen(event.target.value);
+            save.reset();
+          }}
         />
         <TextField
           label="Ground"
           value={where}
-          onChange={(event) => setWhere(event.target.value)}
+          onChange={(event) => {
+            setWhere(event.target.value);
+            save.reset();
+          }}
           placeholder="Central Park ground"
           maxLength={80}
         />
@@ -413,6 +423,11 @@ function Schedule({
           {save.isSuccess ? 'Saved' : 'Save'}
         </Button>
       </form>
+      {save.isError && (
+        <Notice tone="danger">
+          {save.error instanceof ApiError ? save.error.message : 'Could not save. Try again.'}
+        </Notice>
+      )}
     </section>
   );
 }

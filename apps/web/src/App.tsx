@@ -109,7 +109,7 @@ const router = createBrowserRouter([
               },
               {
                 path: 'rating',
-                ...page(() => import('./pages/auction/RatingPage'), 'RatingPage'),
+                ...page(() => import('./pages/auction/ReportCardsPage'), 'ReportCardsPage'),
               },
               {
                 path: 'results',
@@ -134,7 +134,8 @@ const router = createBrowserRouter([
 ]);
 
 // Every navigation, from a link or from code, morphs the page in place of a hard cut where the
-// browser supports view transitions; the header keeps its own name in CSS so it holds still
+// browser supports view transitions; the header keeps its own name in CSS so it holds still.
+// A tab in the background gets none: the browser aborts it there, and nobody would see it.
 const navigate = router.navigate.bind(router);
 router.navigate = ((
   to: Parameters<typeof navigate>[0],
@@ -144,7 +145,7 @@ router.navigate = ((
     ? navigate(to)
     : navigate(to, {
         ...options,
-        viewTransition: options?.viewTransition ?? !prefersReducedMotion(),
+        viewTransition: options?.viewTransition ?? (!prefersReducedMotion() && !document.hidden),
       })) as typeof router.navigate;
 
 export function App() {

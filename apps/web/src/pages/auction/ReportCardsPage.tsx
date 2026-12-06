@@ -9,7 +9,7 @@ import { useTitle } from '../../lib/useTitle';
 
 // A grade, the good and the weak points for every team that took part, judged by the kind of
 // auction it was: a mega builds a whole squad, a mini only tops one up
-export function RatingPage() {
+export function ReportCardsPage() {
   const { orgId, auction } = useAuctionContext();
   useTitle(`${auction.name} AI rating`);
   const path = auctionPath(orgId, auction.id);

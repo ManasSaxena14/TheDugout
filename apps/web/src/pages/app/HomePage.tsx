@@ -17,7 +17,7 @@ import { Tilt } from '../../components/motion/Tilt';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
 import { Notice } from '../../components/ui/Notice';
-import { Paddle } from '../../components/ui/Paddle';
+import { RoleBadge } from '../../components/ui/RoleBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import { useFieldErrors } from '../../components/ui/useForm';
 import { api } from '../../lib/api';
@@ -295,7 +295,7 @@ export function HomePage() {
                   <div>
                     <h2 className="shout text-h3 break-words">{organization.name}</h2>
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-small text-[var(--muted)]">
-                      <Paddle role={organization.role} inverse={index % finishes.length !== 2} />
+                      <RoleBadge role={organization.role} inverse={index % finishes.length !== 2} />
                       <span>Created {timeAgo(organization.createdAt)}</span>
                     </div>
                   </div>

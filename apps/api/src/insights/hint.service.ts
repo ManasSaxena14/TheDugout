@@ -13,7 +13,7 @@ import { purseBalances } from '../auctions/ledger.js';
 import { AppError, notFound } from '../common/app-error.js';
 import { DatabaseService } from '../database/database.service.js';
 import { auctions, franchises, players } from '../database/schema.js';
-import { helpedGaps, realGaps } from './gaps.js';
+import { helpedGaps, realGaps } from './squad-gaps.js';
 import { GroqClient } from './groq.client.js';
 
 const hintWords = z.object({ text: z.string().trim().min(8).max(260) });

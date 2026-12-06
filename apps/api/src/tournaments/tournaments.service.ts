@@ -32,7 +32,7 @@ import {
 } from '../database/schema.js';
 import { LiveHub } from '../live/live-hub.js';
 import { drawFixtures } from './fixtures.js';
-import { checkNext, lifecycleOf } from './match-state.js';
+import { checkNext, effectiveEvents, lifecycleOf, type RecordedEvent } from './match-lifecycle.js';
 import { pointsFor, standings } from './standings.js';
 
 type AuctionRow = typeof auctions.$inferSelect;
@@ -240,6 +240,14 @@ export class TournamentsService {
       if (input.type === 'match_ended') {
         this.checkResult(input.payload, match);
       }
+      // Abandoning a knockout match would leave the next round without a team, for good
+      if (input.type === 'match_abandoned' && match.stage === 'playoff') {
+        throw new AppError(
+          'validation_failed',
+          'A knockout match needs a winner. Record the result instead.',
+        );
+      }
+      if (input.type === 'undo') await this.checkUndo(tx, tournament.id, match, history);
 
       const seq = match.seq + 1;
       await tx.insert(matchEvents).values({
@@ -269,7 +277,7 @@ export class TournamentsService {
     });
     const detail = await this.getMatch(actor, auctionId, matchId);
     if (written) {
-      this.hub.emit(auctionId, 'match:event', { matchId, seq: detail.match.seq });
+      this.hub.emitMatch(auctionId, { matchId, seq: detail.match.seq });
     }
     return detail;
   }
@@ -293,8 +301,38 @@ export class TournamentsService {
     if (match.stage === 'playoff' && result.outcome !== 'win') {
       throw new AppError('validation_failed', 'A knockout match needs a winner');
     }
-    if (typeof result.summary !== 'string' || result.summary.length > 160) {
+    if (
+      typeof result.summary !== 'string' ||
+      result.summary.trim().length === 0 ||
+      result.summary.length > 160
+    ) {
       throw new AppError('validation_failed', 'Add a short summary of the result');
+    }
+  }
+
+  // Taking back a result is refused once a later match has started with the team it sent
+  // through, since that match keeps its teams whatever happens before it
+  private async checkUndo(
+    tx: Transaction,
+    tournamentId: string,
+    match: MatchRow,
+    history: RecordedEvent[],
+  ): Promise<void> {
+    const last = effectiveEvents(history).at(-1);
+    if (last?.type !== 'match_ended' && last?.type !== 'match_abandoned') return;
+    const rows = await tx.select().from(matches).where(eq(matches.tournamentId, tournamentId));
+    const fedBy = (source: Record<string, number> | null) =>
+      source !== null &&
+      (source.winnerOf === match.number ||
+        (match.stage === 'league' && source.leaguePlace !== undefined));
+    const started = rows
+      .filter((row) => row.seq > 0 && (fedBy(row.homeSource) || fedBy(row.awaySource)))
+      .sort((a, b) => a.number - b.number)[0];
+    if (started) {
+      throw new AppError(
+        'conflict',
+        `Match ${started.number} has already started with this result. Undo that match first.`,
+      );
     }
   }
 

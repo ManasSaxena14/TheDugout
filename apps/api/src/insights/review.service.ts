@@ -16,7 +16,7 @@ import { AppError, notFound } from '../common/app-error.js';
 import { DatabaseService, type Transaction } from '../database/database.service.js';
 import { auctionReviews, auctions, bids, franchises, players } from '../database/schema.js';
 import { GroqClient } from './groq.client.js';
-import { type ScoredPlayer, type ScoredTeam, scoreTeams } from './scoring.js';
+import { type ScoredPlayer, type ScoredTeam, scoreTeams } from './team-grades.js';
 
 // A player rated this well going unsold makes the story
 const BIG_NAME = 80;
@@ -89,7 +89,32 @@ export class ReviewService {
         .select()
         .from(auctionReviews)
         .where(eq(auctionReviews.auctionId, auctionId));
-      if (saved) return saved.review as unknown as AuctionReview;
+      if (saved) {
+        const kept = saved.review as unknown as AuctionReview;
+        if (kept.teams.every((team) => Array.isArray(team.picks))) return kept;
+        // Kept before report cards named four players: the words stay, the picks are added
+        const facts = await this.gather(tx, auction);
+        const picks = new Map(facts.scored.map((team) => [team.id, team.picks]));
+        const updated: AuctionReview = {
+          ...kept,
+          teams: kept.teams.map((team): TeamReview => ({
+            franchiseId: team.franchiseId,
+            grade: team.grade,
+            score: team.score,
+            parts: team.parts,
+            verdict: team.verdict,
+            strengths: team.strengths,
+            gaps: team.gaps,
+            picks: picks.get(team.franchiseId) ?? [],
+            side: team.side,
+          })),
+        };
+        await tx
+          .update(auctionReviews)
+          .set({ review: updated as unknown as Record<string, unknown> })
+          .where(eq(auctionReviews.auctionId, auctionId));
+        return updated;
+      }
       return this.gather(tx, auction);
     });
     if ('createdAt' in facts) return facts;
@@ -274,8 +299,7 @@ export class ReviewService {
         verdict: mine?.verdict ?? plain.verdict,
         strengths: mine?.strengths.length ? mine.strengths : plain.strengths,
         gaps: mine ? mine.gaps : plain.gaps,
-        bestBuy: team.bestBuy,
-        overpay: team.overpay,
+        picks: team.picks,
         side: team.side,
       };
     });

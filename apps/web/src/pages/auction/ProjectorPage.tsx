@@ -1,18 +1,27 @@
 import { playerCount } from '../../lib/format';
-import { formatMoney, type LiveResult, liveTiming, playerRoleLabels } from '@thedugout/shared';
+import {
+  type AuctionReport,
+  formatMoney,
+  type LiveResult,
+  liveTiming,
+  playerRoleLabels,
+} from '@thedugout/shared';
+import { useQuery } from '@tanstack/react-query';
 import { Lock, Maximize2 } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../../lib/api';
+import { type SaleRecord, saleRecord } from '../../lib/auction-record';
 import { useParams } from 'react-router';
 import { Countdown } from '../../components/room/Countdown';
 import { ProfileTags } from '../../components/room/ProfileTags';
 import { RollingPrice } from '../../components/room/RollingPrice';
-import { SoldOverlay } from '../../components/room/SoldOverlay';
+import { HammerOverlay } from '../../components/room/HammerOverlay';
 import { Crest } from '../../components/ui/Crest';
 import { PlayerPhoto } from '../../components/ui/PlayerPhoto';
 import { RatingBadge } from '../../components/ui/RatingBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import { Wordmark } from '../../components/ui/Wordmark';
-import { useAuction } from '../../lib/auctions';
+import { auctionPath, useAuction } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
 import { useLiveRoom } from '../../lib/live';
 import { MoneyContext } from '../../lib/money';
@@ -25,9 +34,27 @@ export function ProjectorPage() {
   const { orgId = '', auctionId = '' } = useParams();
   const auction = useAuction(orgId, auctionId);
   const [result, setResult] = useState<LiveResult | null>(null);
+  const [record, setRecord] = useState<SaleRecord | null>(null);
+  const topBuys = useRef<AuctionReport['topBuys'] | undefined>(undefined);
   useTitle(auction.data ? `${auction.data.name} · Projector` : 'Projector');
-  const onResult = useCallback((outcome: LiveResult) => setResult(outcome), []);
+  const onResult = useCallback((outcome: LiveResult) => {
+    setRecord(saleRecord(outcome, topBuys.current));
+    setResult(outcome);
+  }, []);
   const room = useLiveRoom(orgId, auctionId, onResult);
+  // The prices paid so far, so a sale that beats them all is called a record
+  const lastSeq = room.snapshot?.lastResult?.seq ?? 0;
+  const report = useQuery({
+    queryKey: ['report', orgId, auctionId, lastSeq],
+    enabled: Boolean(room.snapshot),
+    queryFn: async () =>
+      (await api<{ report: AuctionReport }>('GET', `${auctionPath(orgId, auctionId)}/report`))
+        .report,
+    placeholderData: (previous) => previous,
+  });
+  useEffect(() => {
+    topBuys.current = report.data?.topBuys;
+  }, [report.data]);
   const teams = useMemo(
     () => new Map((auction.data?.franchises ?? []).map((team) => [team.id, team])),
     [auction.data],
@@ -36,7 +63,7 @@ export function ProjectorPage() {
   if (auction.isPending || !room.snapshot) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-void text-mist">
-        <Wordmark className="h-8" />
+        <Wordmark className="text-h3" />
         {auction.isError || room.connection === 'denied' ? (
           <p>{room.message ?? 'This auction is not available.'}</p>
         ) : (
@@ -67,7 +94,7 @@ export function ProjectorPage() {
       >
         <header className="flex items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <Wordmark className="h-[2.4vh] min-h-5" />
+            <Wordmark className="text-[max(1rem,2.4vh)]" />
             <span className="flex items-center gap-[0.8vw]">
               <CompetitionLogo
                 src={auction.data?.competitionLogoUrl}
@@ -248,10 +275,11 @@ export function ProjectorPage() {
         </footer>
 
         {result && (
-          <SoldOverlay
+          <HammerOverlay
             key={result.seq}
             result={result}
             team={result.franchiseId ? (teams.get(result.franchiseId) ?? null) : null}
+            record={record}
             onDone={() => setResult(null)}
           />
         )}

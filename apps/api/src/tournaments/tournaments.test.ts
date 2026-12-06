@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bracketOrder, drawFixtures, knockout, roundRobin } from './fixtures.js';
-import { checkNext, effectiveEvents, lifecycleOf } from './match-state.js';
+import { checkNext, effectiveEvents, lifecycleOf } from './match-lifecycle.js';
 import { standings } from './standings.js';
 
 const teams = (n: number) => Array.from({ length: n }, (_, i) => `t${i + 1}`);

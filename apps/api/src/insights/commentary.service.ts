@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { purseBalances } from '../auctions/ledger.js';
 import { DatabaseService } from '../database/database.service.js';
 import { auctions, bids, franchises, players } from '../database/schema.js';
-import { filledGaps } from './gaps.js';
+import { filledGaps } from './squad-gaps.js';
 import { GroqClient } from './groq.client.js';
 
 const commentaryLine = z.object({ line: z.string().trim().min(8).max(220) });

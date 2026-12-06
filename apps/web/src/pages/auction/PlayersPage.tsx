@@ -25,7 +25,7 @@ import { useFieldErrors } from '../../components/ui/useForm';
 import { api, ApiError } from '../../lib/api';
 import { auctionPath, useAuctionContext, usePlayers } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
-import { profileTags } from '../../lib/profile';
+import { profileTags } from '../../lib/player-profile';
 import { keys } from '../../lib/query';
 
 const formText = (value: FormDataEntryValue | null) =>

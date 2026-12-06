@@ -11,7 +11,7 @@ import type {
 } from '@thedugout/shared';
 import type { Redis } from 'ioredis';
 import { RedisService } from '../redis/redis.service.js';
-import { BID, CLOSE, END, OPEN, PAUSE, SEAL, UNDO } from './scripts.js';
+import { BID, CLOSE, END, OPEN, PAUSE, SEAL, UNDO } from './lua-scripts.js';
 
 const DEADLINES = 'live:deadlines';
 const NEXT = 'live:next';

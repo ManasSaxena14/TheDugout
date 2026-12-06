@@ -19,7 +19,7 @@ import {
   FranchisePicker,
   OverseasStepper,
   Switch,
-} from '../../components/auctions/ControlRoom';
+} from '../../components/auctions/SetupControls';
 import { DescribeRoom } from '../../components/auctions/DescribeRoom';
 import { ScratchRoomFields } from '../../components/auctions/ScratchRoom';
 import { Button } from '../../components/ui/Button';
@@ -76,7 +76,9 @@ function LeaguePicker({ presets }: { presets: AuctionPreset[] }) {
     <div className="flex flex-col gap-10">
       <div>
         <BackLink to="/">All auctions</BackLink>
-        <h1 className="shout mt-5 text-[clamp(2rem,6vw,3.5rem)] leading-[0.92]">Choose a league</h1>
+        <h1 className="shout headline-sheen mt-5 text-[clamp(2rem,6vw,3.5rem)] leading-[0.92]">
+          Choose a league
+        </h1>
         <p className="mt-4 max-w-xl text-lead text-mist">
           Each league opens its own control room: pick your franchise, a format and the rules of the
           room.

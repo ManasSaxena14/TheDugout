@@ -146,6 +146,22 @@
   letter-spacing: -0.035em;
 }
 
+/* Page titles catch the house lights: ivory at the top warming to champagne at the foot of
+   each line. The padding keeps descenders inside the painted box on tight leading. */
+@utility headline-sheen {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-chalk) 35%,
+    color-mix(in oklab, var(--color-chalk) 62%, var(--color-ice))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-bottom: 0.08em;
+}
+
 /* Small labels: sentence case, semibold, numbers that line up */
 @utility tag {
   font-family: var(--font-sans);

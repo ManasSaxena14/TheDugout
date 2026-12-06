@@ -11,7 +11,7 @@ const tone: Record<Role, string> = {
 };
 
 // `inverse` is for stickers that sit on a paddle or ice surface, where the role colours would vanish
-export function Paddle({
+export function RoleBadge({
   role,
   inverse = false,
   className,

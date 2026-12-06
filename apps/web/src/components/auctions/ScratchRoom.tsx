@@ -8,7 +8,7 @@ import {
 } from '@thedugout/shared';
 import { MAX_TEAMS, palette, resize, type ScratchPlan } from '../../lib/scratch-room';
 import { SelectField, TextField } from '../ui/Field';
-import { ClockChips, Switch } from './ControlRoom';
+import { ClockChips, Switch } from './SetupControls';
 
 const number = (value: string) => (value === '' ? 0 : Number(value));
 
