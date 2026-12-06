@@ -101,13 +101,17 @@
  },
  "Q17515": {
   "name": "Diego Maradona",
-  "file": "Argentina celebrando copa (cropped).jpg",
-  "source": "Wikimedia Commons"
+  "file": "Diego Maradona 2012 2.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "Doha Stadium Plus Qatar"
  },
  "Q171583": {
   "name": "Bobby Charlton",
-  "file": "Bobby Charlton en 1966 160.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Bobby Charlton.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "The Centre for School Design"
  },
  "Q48892": {
   "name": "Didier Drogba",
@@ -421,8 +425,10 @@
  },
  "Q43913": {
   "name": "Arjen Robben",
-  "file": "Arjen Robben 2013.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Arjen Robben travel.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "Alexander Hüsing"
  },
  "Q483846": {
   "name": "Gonzalo Higuaín",
@@ -556,8 +562,10 @@
  },
  "Q386876": {
   "name": "Emmanuel Adebayor",
-  "file": "Adebayor.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Emmanuel Adebayor - Lech - Manchester 026.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 3.0",
+  "artist": "Roger Gorączniak"
  },
  "Q204825": {
   "name": "Bebeto",
@@ -811,8 +819,10 @@
  },
  "Q137231": {
   "name": "Arkadiusz Milik",
-  "file": "Arkadiusz Milik 2016 (cropped).jpg",
-  "source": "Wikimedia Commons"
+  "file": "Arkadiusz Milik 2016.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Илья Хохлов"
  },
  "Q59306386": {
   "name": "Bukayo Saka",
@@ -1031,8 +1041,10 @@
  },
  "Q151838": {
   "name": "Axel Witsel",
-  "file": "Witsel celebrating bronze (cropped).jpg",
-  "source": "Wikimedia Commons"
+  "file": "Axel Witsel WC2022.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 4.0",
+  "artist": "Hossein Zohrevand"
  },
  "Q508711": {
   "name": "Didier Deschamps",
@@ -1186,8 +1198,10 @@
  },
  "Q201825": {
   "name": "Marek Hamšík",
-  "file": "Dinamo-Napoli (7).jpg",
-  "source": "Wikimedia Commons"
+  "file": "Marek Hamšík - SSC Neapel (2).jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Steindy (talk) 10:01, 26 July 2009 (UTC)"
  },
  "Q188720": {
   "name": "Michael Laudrup",
@@ -1221,8 +1235,10 @@
  },
  "Q52876": {
   "name": "Javier Zanetti",
-  "file": "Javier Adelmar Zanetti.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Javier Zanetti - Inter Mailand (1).jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Steindy (talk) 19:52, 28 November 2009 (UTC)"
  },
  "Q154708": {
   "name": "Shinji Kagawa",
@@ -1411,8 +1427,10 @@
  },
  "Q659634": {
   "name": "Deco",
-  "file": "Chelsea Deco.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Deco com o Fluminense em 2013 (cropped).jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "Fotos Flu"
  },
  "Q215890": {
   "name": "Dunga",
@@ -1551,8 +1569,10 @@
  },
  "Q201381": {
   "name": "Vincent Kompany",
-  "file": "Vincent Kompany Bayern Munich.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Vincent Kompany - Parade 2014.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "Mike Serigrapher"
  },
  "Q133903": {
   "name": "Virgil van Dijk",
@@ -1671,8 +1691,10 @@
  },
  "Q208050": {
   "name": "Leonardo Bonucci",
-  "file": "20150616 - Portugal - Italie - Genève - Leonardo Bonucci.jpg",
-  "source": "Wikimedia Commons"
+  "file": "20150616 - Portugal - Italie - Genève - Leonardo Bonucci (cropped 2).jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Clément Bucco-Lechat"
  },
  "Q192635": {
   "name": "Ronald Koeman",
@@ -1696,8 +1718,10 @@
  },
  "Q186330": {
   "name": "Rafael Márquez",
-  "file": "Mex-Kor (51).jpg",
-  "source": "Wikimedia Commons"
+  "file": "Rafael Márquez 2014.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "Presidencia de la República Mexicana"
  },
  "Q489039": {
   "name": "Raphaël Varane",
@@ -1791,8 +1815,10 @@
  },
  "Q570811": {
   "name": "Ricardo Carvalho",
-  "file": "Carvalho in 2010-11 Real Madrid.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Ricardo-Carvalho-2015-07.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Fuguito"
  },
  "Q59108": {
   "name": "Kyle Walker",
@@ -1851,8 +1877,10 @@
  },
  "Q206306": {
   "name": "Vedran Ćorluka",
-  "file": "Ćorluka 2012.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Vedran Ćorluka 2018.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Эдгар Брещанов"
  },
  "Q4599": {
   "name": "Raúl Albiol",
@@ -1866,8 +1894,10 @@
  },
  "Q314227": {
   "name": "Domagoj Vida",
-  "file": "Vida 2018 2.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Vida Domagoj - Croatia vs. Portugal, 10th June 2013 (cropped).jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Fanny Schertzer"
  },
  "Q208586": {
   "name": "Stephan Lichtsteiner",
@@ -2006,8 +2036,10 @@
  },
  "Q946457": {
   "name": "John Heitinga",
-  "file": "Heitinga 08.08.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Johnny Heitinga.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.5",
+  "artist": "Paul Blank"
  },
  "Q295262": {
   "name": "Carlos Alberto Torres",
@@ -2066,8 +2098,10 @@
  },
  "Q482955": {
   "name": "Edwin van der Sar",
-  "file": "Edwin van der Sar side.jpg",
-  "source": "Wikimedia Commons"
+  "file": "Edwin van der Sar 2015.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 2.0",
+  "artist": "Web Summit"
  },
  "Q294302": {
   "name": "Walter Zenga",
@@ -2081,8 +2115,10 @@
  },
  "Q128719": {
   "name": "Jasper Cillessen",
-  "file": "Save the Dream at the Match of Champions (31791512761) (cropped).jpg",
-  "source": "Wikimedia Commons"
+  "file": "Jasper Cillessen 3.jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 3.0",
+  "artist": "Rob Koppers"
  },
  "Q18237361": {
   "name": "Alisson Becker",
@@ -2131,8 +2167,10 @@
  },
  "Q313161": {
   "name": "Claudio Bravo",
-  "file": "Chile VS. Australia (1cropped).jpg",
-  "source": "Wikimedia Commons"
+  "file": "Claudio Bravo Footballteam of Chile - Spain vs. Chile, 10th September 2013 (cropped).jpg",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Fanny Schertzer"
  },
  "Q203002": {
   "name": "Igor Akinfeev",

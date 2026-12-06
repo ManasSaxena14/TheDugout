@@ -76,8 +76,10 @@
  },
  "Q1410430": {
   "name": "Sean Rooney",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sean%20Rooney%20%28footballer%29.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sean_Rooney_Bengaluru_FC.png?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "Coderzombie"
  },
  "Q2016940": {
   "name": "Bruno Pinheiro",
@@ -226,8 +228,10 @@
  },
  "Q488451": {
   "name": "Victor Sim\u00f5es",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Victor%20Sim%C3%B5es%20de%20Oliveira%20%28reserva%20Botafogo-2009%29.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Victor_Simoes_2011.png?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "OmarZi64"
  },
  "Q517113": {
   "name": "Andr\u00e9 Bikey",
@@ -251,8 +255,10 @@
  },
  "Q554845": {
   "name": "Dejan Leki\u0107",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Dejan%20Lekic.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Dejan_Lekic_Sporting.JPG?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "Juan David Presa"
  },
  "Q561004": {
   "name": "Sunil Chhetri",
@@ -566,8 +572,10 @@
  },
  "Q5576965": {
   "name": "Godwin Franco",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/It%20is%20a%20Godwin%20Franco%20image%202014-01-20%2009-20.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Godwin_Franco.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "Editorouno"
  },
  "Q5880304": {
   "name": "Halicharan Narzary",
@@ -626,8 +634,10 @@
  },
  "Q67852236": {
   "name": "Yaser Hamed",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Yaer%20Hamed%20playing%20for%20Al%20Qadsia%20in%202023.png?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Yaser_Hamed_2021_%28cropped%29.png?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY 3.0",
+  "artist": "FilGoal"
  },
  "Q115492240": {
   "name": "K. Lalrinfela",
@@ -666,8 +676,10 @@
  },
  "Q3979080": {
   "name": "Sylvester Igboun",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ros-Ufa%20%281%29.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sylvester_Igboun_2019_Dynamo.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0",
+  "artist": "\u0410\u043d\u043d\u0430 \u041d\u044d\u0441\u0441\u0438"
  },
  "Q5106344": {
   "name": "Chris Dagnall",
@@ -686,8 +698,10 @@
  },
  "Q721551": {
   "name": "Miroslav Slepi\u010dka",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Miroslav%20Slepi%C4%8Dka%2004-2009.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Miroslav_Slepi%C4%8Dka_2022.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "David Sedleck\u00fd"
  },
  "Q723919": {
   "name": "Bob\u00f4",
@@ -716,8 +730,10 @@
  },
  "Q957005": {
   "name": "Renedy Singh",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Renedy%20training.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Renedy_Singh.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 4.0",
+  "artist": "SabyaC"
  },
  "Q979993": {
   "name": "Gennaro Bracigliano",
@@ -756,13 +772,17 @@
  },
  "Q2310439": {
   "name": "Paul Rachubka",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paul%20Rachubka.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paul_Rachubka_-_53690456931.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "Chin Yu Chu"
  },
  "Q2394808": {
   "name": "Jamie McAllister",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jamie%20McAllister%2028-02-2015%201.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jamie_McAllister_-_53977106773.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "Chin Yu Chu"
  },
  "Q186415": {
   "name": "Carlos Marchena",
@@ -791,8 +811,10 @@
  },
  "Q211124": {
   "name": "Kostas Katsouranis",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kostas%20Katsouranis.jpg?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/20130814_AT-GR_Kostas_Katsouranis_2403.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 3.0 at",
+  "artist": "Ailura"
  },
  "Q218758": {
   "name": "John Goossens",
@@ -816,8 +838,10 @@
  },
  "Q311951": {
   "name": "Steven Taylor",
-  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Steven%20Taylor.png?width=480",
-  "source": "Wikimedia Commons"
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Steven_Taylor_2016.jpg?width=500",
+  "source": "Wikimedia Commons",
+  "licence": "CC BY-SA 2.0",
+  "artist": "Ray Terrill"
  },
  "Q314368": {
   "name": "Diomansy Kamara",
