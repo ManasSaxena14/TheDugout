@@ -70,3 +70,14 @@ export function LineupIcon(props: IconProps) {
     </Icon>
   );
 }
+
+// A fixture bracket: four sides drawn into two ties, then one final
+export function BracketIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 4.5h4.5v5H3M3 14.5h4.5v5H3" />
+      <path d="M7.5 7h3v10h-3M10.5 12H15" />
+      <path d="M15 8.5h6v7h-6z" />
+    </Icon>
+  );
+}

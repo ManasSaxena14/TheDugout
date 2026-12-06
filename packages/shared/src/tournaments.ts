@@ -243,5 +243,13 @@ export interface MatchDetail {
 
 // A plan with the sport's usual match length filled in wherever the organiser left it open
 export function planFor(sport: Sport, plan: TournamentPlan): TournamentPlan {
-  return { ...plan, length: { ...defaultMatchLength[sport], ...plan.length } };
+  const usual = defaultMatchLength[sport];
+  // Only the measures this sport uses: overs chosen before the sport changed to football are dropped
+  const length = Object.fromEntries(
+    Object.keys(usual).map((key) => {
+      const field = key as keyof MatchLength;
+      return [field, plan.length[field] ?? usual[field]];
+    }),
+  ) as MatchLength;
+  return { ...plan, length };
 }

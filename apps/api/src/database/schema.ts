@@ -136,6 +136,9 @@ export const auctions = pgTable('auctions', {
   unsoldReturn: boolean('unsold_return').notNull().default(true),
   hideUpcoming: boolean('hide_upcoming').notNull().default(false),
   mode: text('mode', { enum: ['mega', 'mini', 'small'] }),
+  kind: text('kind', { enum: ['auction', 'tournament'] })
+    .notNull()
+    .default('auction'),
   // Filled in by the database with a random code when the auction is created
   joinCode: text('join_code')
     .notNull()

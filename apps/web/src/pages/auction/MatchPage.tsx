@@ -29,6 +29,7 @@ import { api, ApiError } from '../../lib/api';
 import { auctionPath, useAuctionContext } from '../../lib/auctions';
 import { cn } from '../../lib/cn';
 import { useLiveScore } from '../../lib/live-scoring';
+import { GuestNames } from '../../components/tournament/guest-names';
 import { emptyEntry, readResult, type ScoreEntry, sideScore } from '../../lib/match-result';
 import { matchKey, tournamentKey, useMatchFeed } from '../../lib/tournament';
 import { useTitle } from '../../lib/useTitle';
@@ -112,155 +113,159 @@ export function MatchPage() {
   const busy = record.isPending;
 
   return (
-    <div className="flex flex-col gap-8">
-      <Link
-        to="../.."
-        relative="path"
-        className="inline-flex w-fit items-center gap-2 text-small font-semibold text-haze transition-colors hover:text-chalk"
-      >
-        <ArrowLeft aria-hidden className="size-4" /> All fixtures
-      </Link>
+    <GuestNames value={live?.guests ?? []}>
+      <div className="flex flex-col gap-8">
+        <Link
+          to="../.."
+          relative="path"
+          className="inline-flex w-fit items-center gap-2 text-small font-semibold text-haze transition-colors hover:text-chalk"
+        >
+          <ArrowLeft aria-hidden className="size-4" /> All fixtures
+        </Link>
 
-      <header className="flex flex-col gap-5 rounded-sheet bg-deck p-5 shadow-[inset_0_0_0_1px_var(--color-rail)] sm:p-8">
-        <p className="flex items-center justify-between text-small text-haze tabular">
-          <span>
-            Match {summary.number} · {summary.roundLabel}
-          </span>
-          <MatchStatusLabel match={summary} />
-        </p>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
-          <TeamBlock
-            team={home}
-            label={summary.home.label}
-            won={summary.result?.winnerId}
-            score={sideScore(summary.result?.score?.home, summary.result?.score?.shootout?.home)}
-          />
-          <span className="shout text-h3 text-haze">v</span>
-          <TeamBlock
-            team={away}
-            label={summary.away.label}
-            won={summary.result?.winnerId}
-            score={sideScore(summary.result?.score?.away, summary.result?.score?.shootout?.away)}
-            alignEnd
-          />
-        </div>
-        {summary.result && (
-          <p className="shout text-center text-h3 text-ice">{summary.result.summary}</p>
-        )}
-        {summary.status === 'completed' && summary.result && (
-          <div className="flex justify-center">
-            <ShareCardButton
-              label="Share the result"
-              build={() => ({
-                spec: matchCard(tournament.data, summary),
-                message: `${tournament.data.name}, ${summary.roundLabel}: ${summary.result!.summary}`,
-              })}
+        <header className="flex flex-col gap-5 rounded-sheet bg-deck p-5 shadow-[inset_0_0_0_1px_var(--color-rail)] sm:p-8">
+          <p className="flex items-center justify-between text-small text-haze tabular">
+            <span>
+              Match {summary.number} · {summary.roundLabel}
+            </span>
+            <MatchStatusLabel match={summary} />
+          </p>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
+            <TeamBlock
+              team={home}
+              label={summary.home.label}
+              won={summary.result?.winnerId}
+              score={sideScore(summary.result?.score?.home, summary.result?.score?.shootout?.home)}
+            />
+            <span className="shout text-h3 text-haze">v</span>
+            <TeamBlock
+              team={away}
+              label={summary.away.label}
+              won={summary.result?.winnerId}
+              score={sideScore(summary.result?.score?.away, summary.result?.score?.shootout?.away)}
+              alignEnd
             />
           </div>
-        )}
-      </header>
+          {summary.result && (
+            <p className="shout text-center text-h3 text-ice">{summary.result.summary}</p>
+          )}
+          {summary.status === 'completed' && summary.result && (
+            <div className="flex justify-center">
+              <ShareCardButton
+                label="Share the result"
+                build={() => ({
+                  spec: matchCard(tournament.data, summary),
+                  message: `${tournament.data.name}, ${summary.roundLabel}: ${summary.result!.summary}`,
+                })}
+              />
+            </div>
+          )}
+        </header>
 
-      {error && <Notice tone="danger">{error}</Notice>}
+        {error && <Notice tone="danger">{error}</Notice>}
 
-      {live?.board &&
-        summary.status !== 'scheduled' &&
-        (summary.status === 'live' || live.board.events > 0) && (
-          <LiveBoard live={live} teams={teams} />
-        )}
+        {live?.board &&
+          summary.status !== 'scheduled' &&
+          (summary.status === 'live' || live.board.events > 0) && (
+            <LiveBoard live={live} teams={teams} />
+          )}
 
-      {detail.canScore && ready && (
-        <section aria-labelledby="scoring" className="flex flex-col gap-4">
-          <h2 id="scoring" className="shout text-h3">
-            Scoring
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {summary.status === 'scheduled' && (
-              <Button
-                loading={busy}
-                onClick={() => record.mutate({ type: 'match_started' })}
-                icon={<Play className="size-4" aria-hidden />}
-              >
-                Start the match
-              </Button>
-            )}
-            {/* A knockout match cannot be abandoned: the next round would never get its team */}
-            {(summary.status === 'scheduled' || summary.status === 'live') &&
-              summary.stage === 'league' && (
+        {detail.canScore && ready && (
+          <section aria-labelledby="scoring" className="flex flex-col gap-4">
+            <h2 id="scoring" className="shout text-h3">
+              Scoring
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {summary.status === 'scheduled' && (
+                <Button
+                  loading={busy}
+                  onClick={() => record.mutate({ type: 'match_started' })}
+                  icon={<Play className="size-4" aria-hidden />}
+                >
+                  Start the match
+                </Button>
+              )}
+              {/* A knockout match cannot be abandoned: the next round would never get its team */}
+              {(summary.status === 'scheduled' || summary.status === 'live') &&
+                summary.stage === 'league' && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => record.mutate({ type: 'match_abandoned' })}
+                    icon={<Ban className="size-4" aria-hidden />}
+                  >
+                    Abandon
+                  </Button>
+                )}
+              {summary.seq > 0 && (
                 <Button
                   variant="secondary"
                   disabled={busy}
-                  onClick={() => record.mutate({ type: 'match_abandoned' })}
-                  icon={<Ban className="size-4" aria-hidden />}
+                  onClick={() => record.mutate({ type: 'undo' })}
+                  icon={<Undo2 className="size-4" aria-hidden />}
                 >
-                  Abandon
+                  Undo last
                 </Button>
               )}
-            {summary.seq > 0 && (
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => record.mutate({ type: 'undo' })}
-                icon={<Undo2 className="size-4" aria-hidden />}
-              >
-                Undo last
-              </Button>
+            </div>
+            {summary.status === 'live' && live?.board && (
+              <ScoringPad
+                live={live}
+                events={detail.events}
+                busy={busy}
+                onRecord={(type, payload) =>
+                  record.mutateAsync({ type, payload }).then(
+                    () => true,
+                    () => false,
+                  )
+                }
+              />
             )}
-          </div>
-          {summary.status === 'live' && live?.board && (
-            <ScoringPad
-              live={live}
-              events={detail.events}
-              busy={busy}
-              onRecord={(type, payload) =>
-                record.mutateAsync({ type, payload }).then(
-                  () => true,
-                  () => false,
-                )
-              }
-            />
-          )}
-          {summary.status === 'live' && home && away && resultReady(live) && (
-            <ResultForm
-              fixed={live ? scoreSoFar(live.board, live.ctx) : null}
-              home={home}
-              away={away}
-              knockout={summary.stage === 'playoff'}
-              sport={detail.sport}
-              overs={detail.length.overs ?? null}
-              busy={busy}
-              onSubmit={(result) => record.mutate({ type: 'match_ended', payload: { ...result } })}
-            />
+            {summary.status === 'live' && home && away && resultReady(live) && (
+              <ResultForm
+                fixed={live ? scoreSoFar(live.board, live.ctx) : null}
+                home={home}
+                away={away}
+                knockout={summary.stage === 'playoff'}
+                sport={detail.sport}
+                overs={detail.length.overs ?? null}
+                busy={busy}
+                onSubmit={(result) =>
+                  record.mutate({ type: 'match_ended', payload: { ...result } })
+                }
+              />
+            )}
+          </section>
+        )}
+        {detail.canScore && !ready && (
+          <Notice>Both teams are known once the matches before this one are played.</Notice>
+        )}
+
+        {detail.canScore && summary.status === 'scheduled' && (
+          <Schedule url={url} scheduledAt={summary.scheduledAt} venue={summary.venue} />
+        )}
+
+        <section aria-labelledby="timeline" className="flex flex-col gap-3">
+          <h2 id="timeline" className="shout text-h3">
+            Timeline
+          </h2>
+          {detail.events.length === 0 ? (
+            <p className="text-body text-haze">Nothing recorded yet.</p>
+          ) : (
+            <ol className="flex flex-col divide-y divide-[var(--color-rail)]" aria-live="polite">
+              {[...detail.events].reverse().map((event) => (
+                <TimelineRow
+                  key={event.seq}
+                  event={event}
+                  line={live?.lines.get(event.seq)}
+                  undone={live?.undone.has(event.seq) ?? false}
+                />
+              ))}
+            </ol>
           )}
         </section>
-      )}
-      {detail.canScore && !ready && (
-        <Notice>Both teams are known once the matches before this one are played.</Notice>
-      )}
-
-      {detail.canScore && summary.status === 'scheduled' && (
-        <Schedule url={url} scheduledAt={summary.scheduledAt} venue={summary.venue} />
-      )}
-
-      <section aria-labelledby="timeline" className="flex flex-col gap-3">
-        <h2 id="timeline" className="shout text-h3">
-          Timeline
-        </h2>
-        {detail.events.length === 0 ? (
-          <p className="text-body text-haze">Nothing recorded yet.</p>
-        ) : (
-          <ol className="flex flex-col divide-y divide-[var(--color-rail)]" aria-live="polite">
-            {[...detail.events].reverse().map((event) => (
-              <TimelineRow
-                key={event.seq}
-                event={event}
-                line={live?.lines.get(event.seq)}
-                undone={live?.undone.has(event.seq) ?? false}
-              />
-            ))}
-          </ol>
-        )}
-      </section>
-    </div>
+      </div>
+    </GuestNames>
   );
 }
 

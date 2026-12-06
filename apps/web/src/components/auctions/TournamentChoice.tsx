@@ -8,9 +8,9 @@ import {
 } from '@thedugout/shared';
 import { Gavel, Trophy } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { type RunKind, runsTournament } from '../../lib/tournament';
+import { BracketIcon } from '../ui/icons';
 import { SelectedMark } from './SetupControls';
-
-import type { RunKind } from '../../lib/tournament';
 
 const formatHints: Record<TournamentFormat, string> = {
   league: 'Every team plays every other. The top of the table wins.',
@@ -60,6 +60,12 @@ export function TournamentChoice({
       title: 'Auction + tournament',
       text: 'Then the teams play it out: fixtures, live scoring and a points table.',
     },
+    {
+      value: 'tournament_only' as const,
+      icon: BracketIcon,
+      title: 'Tournament only',
+      text: 'No auction. Enter the teams and the fixtures are drawn straight away.',
+    },
   ];
 
   return (
@@ -67,8 +73,8 @@ export function TournamentChoice({
       {!hideKind && (
         <>
           <legend className="tag text-mist">What are you running?</legend>
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {options.map((option) => {
+          <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+            {options.map((option, index) => {
               const selected = kind === option.value;
               const Icon = option.icon;
               return (
@@ -76,6 +82,8 @@ export function TournamentChoice({
                   key={option.value}
                   className={cn(
                     'relative flex cursor-pointer gap-4 rounded-card p-5',
+                    // The odd one out fills the row until there is room for three side by side
+                    index === options.length - 1 && 'sm:col-span-2 xl:col-span-1',
                     'transition-[box-shadow,background-color,transform,translate,scale,rotate] duration-200 ease-snap active:scale-[0.98]',
                     'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-paddle',
                     selected
@@ -105,7 +113,7 @@ export function TournamentChoice({
           </div>
         </>
       )}
-      {kind === 'tournament' && (
+      {runsTournament(kind) && (
         <div className="flex flex-col gap-5 rounded-card bg-deck p-5 shadow-[inset_0_0_0_1px_var(--color-rail)] motion-safe:animate-[rise_240ms_var(--ease-snap)]">
           <Chips
             label="Tournament format"
@@ -155,8 +163,9 @@ export function TournamentChoice({
             />
           )}
           <p className="text-caption text-haze">
-            Fixtures are drawn for the teams that buy players once the auction ends. You score every
-            match live as the host.
+            {kind === 'tournament_only'
+              ? 'The fixtures are drawn for every team as soon as you create it. You score every match live as the host.'
+              : 'Fixtures are drawn for the teams that buy players once the auction ends. You score every match live as the host.'}
           </p>
         </div>
       )}

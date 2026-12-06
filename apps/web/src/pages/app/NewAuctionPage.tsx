@@ -35,11 +35,12 @@ import { useCurrentUser } from '../../lib/auth';
 import { cn } from '../../lib/cn';
 import { defaultChoices, type RoomChoices } from '../../lib/room-choices';
 import { applyPlan, defaultScratch, scratchBody } from '../../lib/scratch-room';
-import { defaultPlan, type RunKind } from '../../lib/tournament';
+import { defaultPlan, type RunKind, runsTournament } from '../../lib/tournament';
 import { TournamentChoice } from '../../components/auctions/TournamentChoice';
 import { useOrganizations } from '../../lib/organizations';
 import { keys } from '../../lib/query';
 import { useTitle } from '../../lib/useTitle';
+import { BracketIcon } from '../../components/ui/icons';
 
 const NEW_LEAGUE = 'new';
 const SCRATCH = 'scratch';
@@ -83,6 +84,13 @@ function LeaguePicker({ presets }: { presets: AuctionPreset[] }) {
           Each league opens its own control room: pick your franchise, a format and the rules of the
           room.
         </p>
+        <Link
+          to={`?preset=${SCRATCH}&kind=tournament`}
+          className="mt-4 inline-flex min-h-11 items-center gap-2 text-small font-semibold text-ice transition-colors hover:text-chalk"
+        >
+          <BracketIcon aria-hidden className="size-4" />
+          Or skip the auction and run a tournament with your own teams
+        </Link>
       </div>
       <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {presets.map((preset) => (
@@ -131,6 +139,21 @@ function LeaguePicker({ presets }: { presets: AuctionPreset[] }) {
             </span>
           </Link>
         </li>
+        <li>
+          <Link
+            to={`?preset=${SCRATCH}&kind=tournament`}
+            className="group flex h-full min-h-40 flex-col justify-center gap-1 rounded-card p-5 shadow-[inset_0_0_0_1px_var(--color-rail)] transition-colors duration-200 hover:bg-deck"
+          >
+            <BracketIcon
+              aria-hidden
+              className="mb-2 size-6 text-haze transition-colors duration-200 group-hover:text-paddle"
+            />
+            <span className="shout text-body">Tournament only</span>
+            <span className="text-small text-haze">
+              No auction. Enter your teams, pick a format and start scoring.
+            </span>
+          </Link>
+        </li>
       </ul>
     </div>
   );
@@ -148,7 +171,6 @@ function BackLink({ to, children }: { to: string; children: string }) {
 }
 
 function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
-  useTitle(preset ? `${preset.name} control room` : 'Create an auction');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: user } = useCurrentUser();
@@ -160,7 +182,15 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
     preset ? defaultChoices(preset) : null,
   );
   const [scratch, setScratch] = useState(defaultScratch);
-  const [kind, setKind] = useState<RunKind>('auction');
+  const [params] = useSearchParams();
+  const [kind, setKind] = useState<RunKind>(() =>
+    params.get('kind') === 'tournament' ? 'tournament_only' : 'auction',
+  );
+  // A tournament on its own: no auction, so none of the room's rules are asked for
+  const only = kind === 'tournament_only';
+  useTitle(
+    preset ? `${preset.name} control room` : only ? 'Create a tournament' : 'Create an auction',
+  );
   const sport = preset?.sport ?? scratch.sport;
   const [plan, setPlan] = useState(() => defaultPlan(sport));
   const [name, setName] = useState<string | null>(null);
@@ -175,7 +205,13 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
   const mode = preset?.modes.find((item) => item.mode === choices?.mode);
   const team = preset?.teams.find((item) => item.code === choices?.franchiseCode);
   const squadLimit = mode?.squadMax ?? 0;
-  const auctionName = name ?? (preset ? `${preset.name}${mode ? ` · ${mode.label}` : ''}` : '');
+  const auctionName =
+    name ??
+    (preset
+      ? only
+        ? `${preset.name} tournament`
+        : `${preset.name}${mode ? ` · ${mode.label}` : ''}`
+      : '');
   const firstName = user?.displayName.split(' ')[0] ?? 'My';
   const update = (patch: Partial<RoomChoices>) =>
     setChoices((current) => (current ? { ...current, ...patch } : current));
@@ -263,20 +299,25 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
     }
     const parsed = validate(createAuctionRequestSchema, {
       name: auctionName,
-      ...(preset && choices
+      ...(only
         ? {
-            presetId: preset.id,
-            mode: choices.mode,
-            ...(choices.franchiseCode ? { franchiseCode: choices.franchiseCode } : {}),
-            settings: {
-              bidSeconds: choices.bidSeconds,
-              unsoldReturn: choices.unsoldReturn,
-              hideUpcoming: choices.hideUpcoming,
-              overseasMax: choices.overseasMax,
-            },
+            kind: 'tournament',
+            ...(preset ? { presetId: preset.id } : scratchBody(scratch)),
           }
-        : scratchBody(scratch)),
-      ...(kind === 'tournament' ? { tournament: plan } : {}),
+        : preset && choices
+          ? {
+              presetId: preset.id,
+              mode: choices.mode,
+              ...(choices.franchiseCode ? { franchiseCode: choices.franchiseCode } : {}),
+              settings: {
+                bidSeconds: choices.bidSeconds,
+                unsoldReturn: choices.unsoldReturn,
+                hideUpcoming: choices.hideUpcoming,
+                overseasMax: choices.overseasMax,
+              },
+            }
+          : scratchBody(scratch)),
+      ...(runsTournament(kind) ? { tournament: plan } : {}),
     });
     if (parsed) create.mutate({ league, leagueName: resolvedLeague, body: parsed });
   }
@@ -300,13 +341,13 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
           <div className="min-w-0">
             <p className="tag text-ice">Control room</p>
             <h1 className="shout mt-1 text-[clamp(1.75rem,5vw,3rem)] leading-[0.92]">
-              {preset?.name ?? 'Create your auction'}
+              {preset?.name ?? (only ? 'Create your tournament' : 'Create your auction')}
             </h1>
           </div>
         </div>
         {preset && (
           <p className="mt-3 text-small text-haze tabular">
-            {preset.franchiseCount} teams · {preset.playerCount} players
+            {preset.franchiseCount} teams{only ? '' : ` · ${preset.playerCount} players`}
           </p>
         )}
       </header>
@@ -324,16 +365,19 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
             onPlan={setPlan}
             sport={sport}
           />
-          <DescribeRoom
-            presetId={preset?.id}
-            placeholder={
-              preset
-                ? `Mini auction, I'll run ${preset.teams[0]?.name ?? 'a team'}, 15 second clock`
-                : '8 teams, ₹100 Cr purse, 18 players each, 15 second clock'
-            }
-            onPlan={fillFromPlan}
-          />
-          {preset && choices && (
+          {!only && (
+            <DescribeRoom
+              presetId={preset?.id}
+              placeholder={
+                preset
+                  ? `Mini auction, I'll run ${preset.teams[0]?.name ?? 'a team'}, 15 second clock`
+                  : '8 teams, ₹100 Cr purse, 18 players each, 15 second clock'
+              }
+              onPlan={fillFromPlan}
+            />
+          )}
+          {preset && only && <PresetTeams preset={preset} />}
+          {preset && choices && !only && (
             <>
               <FranchisePicker
                 preset={preset}
@@ -356,13 +400,22 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
               />
             </>
           )}
-          {!preset && <ScratchRoomFields plan={scratch} onChange={setScratch} errors={fields} />}
+          {!preset && (
+            <ScratchRoomFields
+              plan={scratch}
+              onChange={setScratch}
+              errors={fields}
+              teamsOnly={only}
+            />
+          )}
         </div>
 
         <aside className="glass flex flex-col gap-6 rounded-sheet p-5 sm:p-6 lg:sticky lg:top-24">
-          <h2 className="tag text-mist">{preset ? '03 · Your room' : 'Your room'}</h2>
+          <h2 className="tag text-mist">
+            {only ? 'Your tournament' : preset ? '03 · Your room' : 'Your room'}
+          </h2>
 
-          {preset && choices && mode && (
+          {preset && choices && mode && !only && (
             <div aria-live="polite" className="flex items-center gap-3 rounded-card bg-pit/60 p-3">
               {/* Keyed so the crest and summary pop in when the team or format changes */}
               {team ? (
@@ -391,7 +444,7 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
             </div>
           )}
 
-          {preset && choices && mode && (
+          {preset && choices && mode && !only && (
             <>
               <ClockChips
                 value={choices.bidSeconds}
@@ -420,12 +473,14 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
             </>
           )}
 
-          <div className={cn('flex flex-col gap-4', preset && 'border-t border-rail pt-5')}>
+          <div
+            className={cn('flex flex-col gap-4', preset && !only && 'border-t border-rail pt-5')}
+          >
             <TextField
-              label="Auction name"
+              label={only ? 'Tournament name' : 'Auction name'}
               value={auctionName}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Season 2026 auction"
+              placeholder={only ? 'Summer cup 2026' : 'Season 2026 auction'}
               error={fields.name}
             />
             {leagues.length > 0 && (
@@ -433,7 +488,11 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
                 label="League"
                 value={league}
                 onChange={(event) => setLeagueId(event.target.value)}
-                hint="The people who will run and bid in this auction."
+                hint={
+                  only
+                    ? 'The people who will follow this tournament.'
+                    : 'The people who will run and bid in this auction.'
+                }
               >
                 {leagues.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -462,14 +521,41 @@ function ControlRoomPage({ preset }: { preset: AuctionPreset | null }) {
             loading={create.isPending}
             icon={<Plus className="size-5" aria-hidden />}
           >
-            {kind === 'tournament' ? 'Create auction and tournament' : 'Create room'}
+            {only
+              ? 'Create tournament'
+              : kind === 'tournament'
+                ? 'Create auction and tournament'
+                : 'Create room'}
           </Button>
           <p className="-mt-2 text-caption text-haze">
-            Invite people from the setup room. Teams nobody runs can take floor bids from the
-            auctioneer.
+            {only
+              ? 'The fixtures are ready the moment it is created. Players can be added to each side as you score.'
+              : 'Invite people from the setup room. Teams nobody runs can take floor bids from the auctioneer.'}
           </p>
         </aside>
       </form>
     </div>
+  );
+}
+
+// A ready-made league played as a tournament: every one of its teams takes part
+function PresetTeams({ preset }: { preset: AuctionPreset }) {
+  return (
+    <section aria-labelledby="preset-teams" className="flex flex-col gap-4">
+      <h2 id="preset-teams" className="tag text-mist">
+        The teams · {preset.teams.length}
+      </h2>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {preset.teams.map((team) => (
+          <li
+            key={team.code}
+            className="flex min-h-14 items-center gap-3 rounded-card bg-deck px-3 py-2 shadow-[inset_0_0_0_1px_var(--color-rail)]"
+          >
+            <Crest franchise={team} className="size-9" />
+            <span className="min-w-0 truncate text-small font-semibold">{team.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

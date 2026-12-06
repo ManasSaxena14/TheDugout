@@ -109,7 +109,7 @@ export class TournamentsService {
       if (tournament.status !== 'planned' || auction.status !== 'completed') return false;
       const locked = await this.tournament(tx, auctionId, true);
       if (locked.status !== 'planned') return false;
-      const teams = await this.playingTeams(tx, auctionId);
+      const teams = await this.playingTeams(tx, auction);
       if (teams.length < 2) return false;
       // A fair draw: the order teams are seeded in is random
       const order = teams.map((team) => team.id).sort(() => Math.random() - 0.5);
@@ -437,7 +437,7 @@ export class TournamentsService {
       .from(matches)
       .where(eq(matches.tournamentId, tournament.id))
       .orderBy(asc(matches.number));
-    const playing = tournament.status === 'planned' ? await this.playingTeams(tx, auctionId) : [];
+    const playing = tournament.status === 'planned' ? await this.playingTeams(tx, auction) : [];
     const inFixtures = new Set(rows.flatMap((row) => [row.homeFranchiseId, row.awayFranchiseId]));
     const all = await tx
       .select()
@@ -491,9 +491,11 @@ export class TournamentsService {
       waitingFor:
         tournament.status !== 'planned'
           ? null
-          : auction.status !== 'completed'
-            ? 'The fixtures are drawn as soon as the auction ends.'
-            : 'At least two teams need players before the fixtures can be drawn.',
+          : auction.kind === 'tournament'
+            ? 'At least two teams are needed before the fixtures can be drawn.'
+            : auction.status !== 'completed'
+              ? 'The fixtures are drawn as soon as the auction ends.'
+              : 'At least two teams need players before the fixtures can be drawn.',
     };
   }
 
@@ -601,8 +603,17 @@ export class TournamentsService {
     };
   }
 
-  // The teams that take part: those that bought at least one player
-  private async playingTeams(tx: Transaction, auctionId: string) {
+  // The teams that take part: those that bought at least one player, or every team entered when
+  // the tournament was set up without an auction
+  private async playingTeams(tx: Transaction, auction: AuctionRow) {
+    const auctionId = auction.id;
+    if (auction.kind === 'tournament') {
+      return tx
+        .select({ id: franchises.id })
+        .from(franchises)
+        .where(eq(franchises.auctionId, auctionId))
+        .orderBy(...teamOrder);
+    }
     const rows = await tx
       .select({ id: players.franchiseId, size: count() })
       .from(players)

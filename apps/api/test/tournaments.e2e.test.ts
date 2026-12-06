@@ -534,4 +534,107 @@ describe('tournaments', () => {
       (await host.browser.get(base)).json<{ auction: AuctionDetail }>().auction.tournament,
     ).not.toBeNull();
   });
+
+  it('runs a tournament without an auction for every sport, drawn from the teams entered', async () => {
+    const host = await signUp(t);
+    const org = await host.browser.post('/api/orgs', { name: 'Straight Cup' });
+    const orgId = org.json<{ organization: { id: string } }>().organization.id;
+    const teams = ['AAA', 'BBB', 'CCC', 'DDD'].map((code) => ({
+      name: `Team ${code}`,
+      code,
+      primaryColor: '#112233',
+      secondaryColor: '#445566',
+    }));
+    for (const sport of ['cricket', 'football', 'kabaddi', 'basketball', 'wrestling'] as const) {
+      const created = await host.browser.post(`/api/orgs/${orgId}/auctions`, {
+        name: `${sport} cup ${randomBytes(3).toString('hex')}`,
+        sport,
+        kind: 'tournament',
+        teams,
+        // Overs left over from choosing cricket first only stay with cricket
+        tournament: { format: 'league', length: { overs: 6 } },
+      });
+      expect(created.statusCode, created.body).toBe(201);
+      const auction = created.json<{ auction: AuctionDetail }>().auction;
+      expect(auction).toMatchObject({ kind: 'tournament', status: 'completed', playerCount: 0 });
+      const base = `/api/orgs/${orgId}/auctions/${auction.id}`;
+      // No auction to wait for: every team entered is in the draw straight away
+      const tournament = (await host.browser.get(`${base}/tournament`)).json<{
+        tournament: TournamentDetail;
+      }>().tournament;
+      expect(tournament.status).not.toBe('planned');
+      expect(tournament.teams).toHaveLength(4);
+      expect(tournament.matches).toHaveLength(6);
+      expect(tournament.plan.length.overs).toBe(sport === 'cricket' ? 6 : undefined);
+      // Nor can it be turned into a live auction afterwards
+      expect(
+        (
+          await host.browser.post(`${base}/status`, {
+            status: 'ready',
+            expectedVersion: auction.version,
+          })
+        ).statusCode,
+      ).toBe(409);
+      expect((await host.browser.post(`${base}/live/start`)).statusCode).toBeGreaterThanOrEqual(
+        400,
+      );
+
+      const match = tournament.matches[0]!;
+      const url = `${base}/tournament/matches/${match.id}`;
+      const started = await record(host.browser, url, { type: 'match_started', expectedSeq: 0 });
+      expect(started.statusCode, started.body).toBe(200);
+      if (sport === 'cricket') continue;
+      const ended = await record(host.browser, url, {
+        type: 'match_ended',
+        expectedSeq: 1,
+        payload: {
+          outcome: 'win',
+          winnerId: match.home.franchiseId,
+          summary: 'Won',
+          // Basketball and wrestling record the winner only
+          ...(sport === 'football' || sport === 'kabaddi'
+            ? { summary: '3–1', score: { home: { total: 3 }, away: { total: 1 } } }
+            : {}),
+        },
+      });
+      expect(ended.statusCode, ended.body).toBe(200);
+    }
+  });
+
+  it('needs a plan and two teams to set up a tournament on its own', async () => {
+    const host = await signUp(t);
+    const org = await host.browser.post('/api/orgs', { name: 'Thin Cup' });
+    const orgId = org.json<{ organization: { id: string } }>().organization.id;
+    const refused = await host.browser.post(`/api/orgs/${orgId}/auctions`, {
+      name: 'Thin cup',
+      sport: 'football',
+      kind: 'tournament',
+      teams: [
+        { name: 'Only Team', code: 'ONE', primaryColor: '#112233', secondaryColor: '#445566' },
+      ],
+    });
+    expect(refused.statusCode).toBe(400);
+    expect(refused.body).toMatch(/at least two teams/);
+    expect(refused.body).toMatch(/how the tournament is played/);
+  });
+
+  it('plays a ready-made league as a tournament with every one of its teams and no players', async () => {
+    const host = await signUp(t);
+    const org = await host.browser.post('/api/orgs', { name: 'Preset Cup' });
+    const orgId = org.json<{ organization: { id: string } }>().organization.id;
+    const created = await host.browser.post(`/api/orgs/${orgId}/auctions`, {
+      name: `Preset cup ${randomBytes(3).toString('hex')}`,
+      presetId: 'sample-league',
+      kind: 'tournament',
+      tournament: { format: 'knockout' },
+    });
+    expect(created.statusCode, created.body).toBe(201);
+    const auction = created.json<{ auction: AuctionDetail }>().auction;
+    expect(auction).toMatchObject({ kind: 'tournament', status: 'completed', playerCount: 0 });
+    const tournament = (
+      await host.browser.get(`/api/orgs/${orgId}/auctions/${auction.id}/tournament`)
+    ).json<{ tournament: TournamentDetail }>().tournament;
+    expect(tournament.teams).toHaveLength(auction.franchises.length);
+    expect(tournament.matches.length).toBeGreaterThan(0);
+  });
 });

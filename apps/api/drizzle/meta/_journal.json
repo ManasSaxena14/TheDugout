@@ -183,6 +183,13 @@
       "when": 1797000012000,
       "tag": "0025_team_order",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797000013000,
+      "tag": "0026_tournament_only",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,9 @@ import { io } from 'socket.io-client';
 import { getApiToken } from './neon';
 import { keys } from './query';
 
-export type RunKind = 'auction' | 'tournament';
+// An auction, an auction whose teams then play a tournament, or a tournament on its own
+export type RunKind = 'auction' | 'tournament' | 'tournament_only';
+export const runsTournament = (kind: RunKind) => kind !== 'auction';
 
 // A league then a top-four knockout, at the sport's usual match length
 export const defaultPlan = (sport: Sport): TournamentPlan => ({

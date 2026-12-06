@@ -8,6 +8,11 @@ export const CRORE = 10_000_000;
 export const auctionStatuses = ['draft', 'ready', 'live', 'paused', 'completed'] as const;
 export type AuctionStatus = (typeof auctionStatuses)[number];
 
+// An auction builds squads and may go on to a tournament. A tournament on its own skips the
+// auction: the host enters the teams and the fixtures are drawn at once.
+export const auctionKinds = ['auction', 'tournament'] as const;
+export type AuctionKind = (typeof auctionKinds)[number];
+
 // Open: teams raise the price in turn and the clock extends after each bid. Sealed: each team
 // submits one hidden bid, which it may revise until the clock runs out; the highest wins at its
 // own price, and the earlier of two equal bids.
@@ -327,35 +332,50 @@ export const auctionNameSchema = z
   .min(2, 'Use at least 2 characters')
   .max(80, 'Use at most 80 characters');
 
-export const createAuctionRequestSchema = z.object({
-  name: auctionNameSchema,
-  sport: z.enum(sports).optional(),
-  presetId: z
-    .string()
-    .regex(/^[a-z0-9-]{1,60}$/)
-    .optional(),
-  // Only with a preset: which of its modes to play, the team the creator will run, and the rules
-  // chosen in the control room
-  mode: z.enum(auctionModes).optional(),
-  franchiseCode: z
-    .string()
-    .regex(/^[A-Z0-9]{2,5}$/)
-    .optional(),
-  settings: z
-    .object({
-      bidSeconds: z.number().int().min(3).max(60).optional(),
-      unsoldReturn: z.boolean().optional(),
-      hideUpcoming: z.boolean().optional(),
-      // null removes the limit on overseas players
-      overseasMax: z.number().int().min(0).max(40).nullable().optional(),
-    })
-    .optional(),
-  // Only without a preset: the rules and the teams of a room set up from scratch
-  rules: auctionRulesSchema.optional(),
-  teams: z.lazy(() => z.array(franchiseInputSchema).max(20)).optional(),
-  // Auction and tournament: the teams the auction builds then play this tournament
-  tournament: tournamentPlanSchema.optional(),
-});
+export const createAuctionRequestSchema = z
+  .object({
+    name: auctionNameSchema,
+    sport: z.enum(sports).optional(),
+    presetId: z
+      .string()
+      .regex(/^[a-z0-9-]{1,60}$/)
+      .optional(),
+    // Only with a preset: which of its modes to play, the team the creator will run, and the rules
+    // chosen in the control room
+    mode: z.enum(auctionModes).optional(),
+    franchiseCode: z
+      .string()
+      .regex(/^[A-Z0-9]{2,5}$/)
+      .optional(),
+    settings: z
+      .object({
+        bidSeconds: z.number().int().min(3).max(60).optional(),
+        unsoldReturn: z.boolean().optional(),
+        hideUpcoming: z.boolean().optional(),
+        // null removes the limit on overseas players
+        overseasMax: z.number().int().min(0).max(40).nullable().optional(),
+      })
+      .optional(),
+    // Only without a preset: the rules and the teams of a room set up from scratch
+    rules: auctionRulesSchema.optional(),
+    teams: z.lazy(() => z.array(franchiseInputSchema).max(20)).optional(),
+    // Auction and tournament: the teams the auction builds then play this tournament
+    tournament: tournamentPlanSchema.optional(),
+    kind: z.enum(auctionKinds).default('auction'),
+  })
+  .superRefine((input, ctx) => {
+    if (input.kind !== 'tournament') return;
+    if (!input.tournament) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['tournament'],
+        message: 'Choose how the tournament is played',
+      });
+    }
+    if (!input.presetId && (input.teams?.length ?? 0) < 2) {
+      ctx.addIssue({ code: 'custom', path: ['teams'], message: 'Add at least two teams' });
+    }
+  });
 
 export const updateAuctionRequestSchema = z.object({
   expectedVersion: z.number().int().positive(),
@@ -469,6 +489,7 @@ export interface AuctionSummary {
   id: string;
   name: string;
   status: AuctionStatus;
+  kind: AuctionKind;
   purse: number;
   sport: Sport;
   currency: Currency;

@@ -28,6 +28,8 @@ export interface LiveScore {
   nameOf: (ref: string | null | undefined) => string;
   teamName: (franchiseId: string) => string;
   squad: (franchiseId: string) => SquadMember[];
+  // Everyone named by hand so far in this match, in the order they first appeared
+  guests: string[];
 }
 
 const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
@@ -76,11 +78,19 @@ export function useLiveScore(
         }
       }
     }
+    const guests = new Set<string>();
+    for (const event of kept) {
+      for (const value of Object.values(event.payload)) {
+        const name = typeof value === 'string' ? guestName(value) : null;
+        if (name) guests.add(name);
+      }
+    }
     return {
       ctx,
       board,
       lines,
       undone,
+      guests: [...guests],
       nameOf,
       teamName,
       squad: (id: string) => detail.squads[id] ?? [],

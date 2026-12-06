@@ -1,4 +1,4 @@
-import { type AuctionDetail, can, formatMoney } from '@thedugout/shared';
+import { type AuctionDetail, can, formatMoney, sportLabels } from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Copy, Gavel, LockOpen, Play, Share2 } from 'lucide-react';
 import { useState } from 'react';
@@ -11,6 +11,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { StatusPill } from '../../components/ui/StatusPill';
 import { useToast } from '../../components/ui/toast-context';
 import { api, ApiError } from '../../lib/api';
+import { cn } from '../../lib/cn';
 import { type AuctionContext, auctionPath, storeAuction, useAuction } from '../../lib/auctions';
 import { keys } from '../../lib/query';
 import { MoneyContext } from '../../lib/money';
@@ -204,6 +205,13 @@ export function AuctionLayout() {
   }
 
   const data = auction.data;
+  const base = `/orgs/${orgId}/auctions/${auctionId}`;
+  const here = pathname.replace(/\/$/, '');
+  // A tournament with no auction behind it is only ever its fixtures, table and scoring
+  const only = data.kind === 'tournament';
+  if (only && here !== `${base}/tournament` && !here.startsWith(`${base}/tournament/`)) {
+    return <Navigate to={`${base}/tournament`} replace />;
+  }
   // A finished auction opens on its line-ups, not on the team list it started from
   if (
     data.status === 'completed' &&
@@ -213,14 +221,19 @@ export function AuctionLayout() {
   }
   const canManage = can(organization.data.role, 'auctions:manage');
   const context: AuctionContext = { orgId, auction: data, canManage };
-  const stats = [
-    ['Purse', formatMoney(data.rules.purse, data.rules.currency)],
-    ['Teams', data.franchises.length],
-    ['Pool', data.pool.total],
-    data.rules.overseasMax < data.rules.squadMax
-      ? ['Overseas', `${data.rules.overseasMax} max`]
-      : ['Squad', `${data.rules.squadMin} to ${data.rules.squadMax}`],
-  ] as const;
+  const stats = only
+    ? ([
+        ['Sport', sportLabels[data.sport]],
+        ['Teams', data.franchises.length],
+      ] as const)
+    : ([
+        ['Purse', formatMoney(data.rules.purse, data.rules.currency)],
+        ['Teams', data.franchises.length],
+        ['Pool', data.pool.total],
+        data.rules.overseasMax < data.rules.squadMax
+          ? ['Overseas', `${data.rules.overseasMax} max`]
+          : ['Squad', `${data.rules.squadMin} to ${data.rules.squadMax}`],
+      ] as const);
 
   return (
     <div>
@@ -234,10 +247,12 @@ export function AuctionLayout() {
       <header className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            <StatusPill status={data.status} />
-            <span className="tag text-ice">
-              Squads {data.rules.squadMin}–{data.rules.squadMax}
-            </span>
+            <StatusPill status={data.status} kind={data.kind} />
+            {!only && (
+              <span className="tag text-ice">
+                Squads {data.rules.squadMin}–{data.rules.squadMax}
+              </span>
+            )}
           </div>
           <div className="mt-4 flex items-center gap-4">
             <CompetitionLogo
@@ -251,9 +266,9 @@ export function AuctionLayout() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ShareRoom auction={data} />
+          {!only && <ShareRoom auction={data} />}
           {canManage && <HostActions orgId={orgId} auction={data} />}
-          {data.status !== 'draft' && (
+          {data.status !== 'draft' && !only && (
             <Link
               to="room"
               className="sheen shout inline-flex h-11 items-center gap-2 rounded-control bg-ice px-5 text-small text-ice-ink shadow-[0_6px_0_var(--color-ice-deep)] transition-[transform,translate,scale,rotate,box-shadow] duration-150 ease-snap hover:brightness-110 active:translate-y-[5px] active:shadow-[0_1px_0_var(--color-ice-deep)]"
@@ -265,7 +280,9 @@ export function AuctionLayout() {
         </div>
       </header>
 
-      <dl className="stagger mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <dl
+        className={cn('stagger mt-8 grid grid-cols-2 gap-3', only ? 'max-w-xl' : 'md:grid-cols-4')}
+      >
         {stats.map(([label, value]) => (
           <div key={label} className="glass spotlight relative rounded-card px-5 py-4">
             <dt className="tag text-haze">{label}</dt>
@@ -276,29 +293,31 @@ export function AuctionLayout() {
         ))}
       </dl>
 
-      <div className="mt-10">
-        <PillTabs
-          label="Auction"
-          tabs={
-            data.status === 'completed'
-              ? [
-                  { to: 'lineups', label: 'Line-ups' },
-                  { to: 'rating', label: 'AI rating' },
-                  { to: 'results', label: 'Overview' },
-                  ...(data.tournament || canManage
-                    ? [{ to: 'tournament', label: 'Tournament' }]
-                    : []),
-                ]
-              : [
-                  { to: '', label: 'Teams', end: true },
-                  { to: 'players', label: 'Players' },
-                  { to: 'rules', label: 'Rules' },
-                  ...(data.status === 'draft' ? [] : [{ to: 'results', label: 'Results' }]),
-                  ...(data.tournament ? [{ to: 'tournament', label: 'Tournament' }] : []),
-                ]
-          }
-        />
-      </div>
+      {!only && (
+        <div className="mt-10">
+          <PillTabs
+            label="Auction"
+            tabs={
+              data.status === 'completed'
+                ? [
+                    { to: 'lineups', label: 'Line-ups' },
+                    { to: 'rating', label: 'AI rating' },
+                    { to: 'results', label: 'Overview' },
+                    ...(data.tournament || canManage
+                      ? [{ to: 'tournament', label: 'Tournament' }]
+                      : []),
+                  ]
+                : [
+                    { to: '', label: 'Teams', end: true },
+                    { to: 'players', label: 'Players' },
+                    { to: 'rules', label: 'Rules' },
+                    ...(data.status === 'draft' ? [] : [{ to: 'results', label: 'Results' }]),
+                    ...(data.tournament ? [{ to: 'tournament', label: 'Tournament' }] : []),
+                  ]
+            }
+          />
+        </div>
+      )}
 
       <div key={pathname} className="mt-8 animate-[rise_320ms_var(--ease-snap)]">
         <MoneyContext value={data.rules.currency}>

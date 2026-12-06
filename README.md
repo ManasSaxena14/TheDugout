@@ -2,7 +2,7 @@
 
 Real-time multi-sport auction, tournament and live scoring platform, built with TypeScript, React,
 NestJS, PostgreSQL and Redis. Run a player auction, then let the teams it builds play a league or
-knockout that the host scores live. Bidding and scoring are event-sourced and pushed to every screen
+knockout that the host scores live, or run the tournament on its own with teams entered by hand. Bidding and scoring are event-sourced and pushed to every screen
 over WebSockets.
 
 > **Demo project.** Every auction and tournament in The Dugout is for demonstration only. The
@@ -199,6 +199,9 @@ over WebSockets.
   scratch, name it, and choose a league, or create one on the spot
 - Featured status, order and coming-soon entries are plain data in a preset's `preset.json` and an
   `upcoming.json`, so adding a league needs no code
+- Tournament only: for any sport, skip the auction, enter the teams (or play every team of a
+  ready-made league) and pick a format. The fixtures are drawn the moment it is created, and the
+  scorer names players by hand as the match goes, with names already used offered again
 
 **Ratings and statistics**
 

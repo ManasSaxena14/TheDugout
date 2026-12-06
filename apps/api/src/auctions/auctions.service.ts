@@ -259,9 +259,11 @@ export class AuctionsService {
     // A room from scratch may bring its own rules; a ready-made league always uses its own
     const base = preset?.rules ?? (input.rules ? { ...input.rules } : defaultAuctionRules);
     const rules = roomRules(base, mode, input.settings);
-    const pool = preset
-      ? samplePool(preset.players, mode?.poolSize ?? null, Math.random, preset.keep)
-      : [];
+    const tournamentOnly = input.kind === 'tournament';
+    const pool =
+      preset && !tournamentOnly
+        ? samplePool(preset.players, mode?.poolSize ?? null, Math.random, preset.keep)
+        : [];
 
     const auctionId = await this.tenant(actor, async (tx) => {
       const [auction] = await tx
@@ -273,6 +275,9 @@ export class AuctionsService {
           createdBy: actor.userId,
           sport,
           mode: mode?.mode ?? null,
+          kind: input.kind,
+          // With no auction to run, the teams are final from the start
+          ...(tournamentOnly ? { status: 'completed' as const } : {}),
           ...rulesColumns(rules),
         })
         .returning()
@@ -297,8 +302,10 @@ export class AuctionsService {
               .where(eq(franchises.id, id));
           }
         }
-        await this.insertPlayers(tx, auction, pool, 1);
-        await arrangeLots(tx, auction.id, sport);
+        if (pool.length > 0) {
+          await this.insertPlayers(tx, auction, pool, 1);
+          await arrangeLots(tx, auction.id, sport);
+        }
       } else {
         for (const team of input.teams ?? []) {
           await this.insertFranchise(tx, auction, { ...team, logoUrl: team.logoUrl ?? null });
@@ -318,7 +325,12 @@ export class AuctionsService {
         organizationId: actor.orgId,
         targetType: 'auction',
         targetId: auction.id,
-        metadata: { name: input.name, preset: preset?.id ?? null, mode: mode?.mode ?? null },
+        metadata: {
+          name: input.name,
+          preset: preset?.id ?? null,
+          mode: mode?.mode ?? null,
+          kind: input.kind,
+        },
         ip: client.ip,
       });
       return auction.id;
@@ -1054,6 +1066,7 @@ export class AuctionsService {
       id: row.id,
       name: row.name,
       status: row.status,
+      kind: row.kind,
       purse: row.purse,
       sport: row.sport,
       currency: row.currency,

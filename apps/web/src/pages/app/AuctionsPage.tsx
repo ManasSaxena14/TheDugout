@@ -3,6 +3,7 @@ import {
   can,
   createAuctionRequestSchema,
   formatMoney,
+  sportLabels,
 } from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Check, Gavel, Plus } from 'lucide-react';
@@ -202,7 +203,7 @@ export function AuctionsPage() {
                       name={auction.name}
                       className="size-11"
                     />
-                    <StatusPill status={auction.status} />
+                    <StatusPill status={auction.status} kind={auction.kind} />
                   </div>
                   <span className="flex size-10 items-center justify-center rounded-full bg-stand transition-transform duration-200 ease-spring group-hover:rotate-45">
                     <ArrowUpRight aria-hidden className="size-5" />
@@ -211,11 +212,17 @@ export function AuctionsPage() {
                 <div>
                   <h2 className="shout text-h2 break-words">{auction.name}</h2>
                   <dl className="mt-4 grid grid-cols-3 gap-3">
-                    {[
-                      ['Purse', formatMoney(auction.purse, auction.currency)],
-                      ['Teams', auction.franchiseCount],
-                      ['Players', auction.playerCount],
-                    ].map(([label, value]) => (
+                    {(auction.kind === 'tournament'
+                      ? [
+                          ['Sport', sportLabels[auction.sport]],
+                          ['Teams', auction.franchiseCount],
+                        ]
+                      : [
+                          ['Purse', formatMoney(auction.purse, auction.currency)],
+                          ['Teams', auction.franchiseCount],
+                          ['Players', auction.playerCount],
+                        ]
+                    ).map(([label, value]) => (
                       <div key={label}>
                         <dt className="tag text-haze">{label}</dt>
                         <dd className="shout mt-1 text-h3 text-paddle tabular">{value}</dd>
