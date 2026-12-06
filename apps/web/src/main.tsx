@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installSpotlight } from './components/motion/spotlight';
 import { ToastProvider } from './components/ui/Toast';
+import { WakeNotice } from './components/ui/WakeNotice';
 import { queryClient } from './lib/query';
 import './index.css';
 
@@ -20,6 +21,7 @@ createRoot(container).render(
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <App />
+        <WakeNotice />
       </ToastProvider>
     </QueryClientProvider>
   </StrictMode>,

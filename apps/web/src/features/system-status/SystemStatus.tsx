@@ -18,14 +18,14 @@ export function SystemStatus() {
   return (
     <section aria-labelledby="system-status" className="max-w-xl">
       <h2 id="system-status" className="tag text-haze">
-        System status
+        Services
       </h2>
       <p role="status" className="mt-3 flex items-center gap-3 shout text-h2">
         <span
           aria-hidden
           className={cn(
             'size-2.5 rounded-full',
-            state.kind === 'loading' ? 'bg-fog' : healthy ? 'bg-paddle' : 'bg-leather',
+            state.kind === 'loading' ? 'bg-smoke' : healthy ? 'bg-flash' : 'bg-flare',
           )}
         />
         {summarize(state)}
@@ -45,7 +45,7 @@ export function SystemStatus() {
                   <span
                     className={cn(
                       'font-mono text-small tabular',
-                      status === 'up' ? 'text-paddle' : 'text-flare',
+                      status === 'up' ? 'text-flash' : 'text-flare',
                     )}
                   >
                     {status === 'up' ? `Up · ${latencyMs} ms` : 'Down'}

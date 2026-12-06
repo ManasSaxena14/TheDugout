@@ -1,0 +1,103 @@
+name: Database backup
+
+# Neon's free plan keeps only a short restore window, so a nightly copy is kept here as well.
+# Every run proves the copy is usable: it is restored into a fresh PostgreSQL on the runner and
+# checked before it is kept. The file is encrypted before upload, because workflow artifacts on a
+# public repository can be downloaded by anyone signed in to GitHub.
+# Needs two repository secrets: BACKUP_DATABASE_URL and BACKUP_PASSPHRASE. The app's own role
+# cannot see past row-level security, so the copy is taken as a role that can: on Neon, the owner
+# role the project was created with; elsewhere, one with BYPASSRLS and pg_read_all_data.
+on:
+  schedule:
+    # 03:10 in India, when no auction is running
+    - cron: '40 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      # The server's major version; Neon's default is 17
+      PG_MAJOR: ${{ vars.PG_MAJOR || '17' }}
+    steps:
+      - name: Check the secrets are set
+        id: ready
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::notice::Set BACKUP_DATABASE_URL and BACKUP_PASSPHRASE to turn on backups"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # pg_dump must be at least as new as the server, so the PostgreSQL project's own packages
+      # are used rather than the runner's older client
+      - name: Install PostgreSQL ${{ env.PG_MAJOR }}
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install --yes "postgresql-$PG_MAJOR" "postgresql-client-$PG_MAJOR"
+          echo "/usr/lib/postgresql/$PG_MAJOR/bin" >> "$GITHUB_PATH"
+
+      - name: Dump the database
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          pg_dump --format=custom --compress=9 --no-owner --no-acl \
+            --file="dugout-$stamp.dump" "$DATABASE_URL"
+          ls -l "dugout-$stamp.dump"
+
+      - name: Restore it into a fresh database and check it
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          port=$(pg_lsclusters --no-header | awk -v v="$PG_MAJOR" '$1 == v { print $3 }')
+          sudo pg_ctlcluster "$PG_MAJOR" main start
+          sudo -u postgres createuser --superuser runner
+          createdb --port="$port" drill
+          pg_restore --no-owner --no-acl --exit-on-error --port="$port" --dbname=drill \
+            "dugout-$STAMP.dump"
+          count() { psql --port="$port" --dbname=drill -Atc "select count(*) from $1"; }
+          tables=$(psql --port="$port" --dbname=drill -Atc \
+            "select count(*) from information_schema.tables where table_schema = 'public'")
+          [ "$tables" -gt 0 ] || { echo "::error::The restored copy has no tables"; exit 1; }
+          {
+            echo "### Backup $STAMP"
+            echo ""
+            echo "| | Rows |"
+            echo "| --- | --: |"
+            for table in users organizations auctions players bids tournaments matches match_events; do
+              echo "| $table | $(count "$table" 2>/dev/null || echo 'n/a') |"
+            done
+            echo ""
+            echo "Restored into a fresh PostgreSQL $PG_MAJOR and checked."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Encrypt the copy
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 0 \
+            --output "dugout-$STAMP.dump.gpg" "dugout-$STAMP.dump" <<< "$BACKUP_PASSPHRASE"
+          rm "dugout-$STAMP.dump"
+
+      - name: Keep the encrypted copy for 30 days
+        if: steps.ready.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dugout-${{ env.STAMP }}
+          path: dugout-${{ env.STAMP }}.dump.gpg
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0

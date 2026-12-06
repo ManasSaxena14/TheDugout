@@ -31,19 +31,43 @@ export const onSessionEnded = (listener: () => void) => {
 const WAKE_DELAYS_MS = [400, 900, 1800, 3500];
 const waking = (status: number) => status === 502 || status === 503 || status === 504;
 
+// Reads waiting on a server that has not answered properly yet, so the page can say it is waking
+let wakingReads = 0;
+const wakeListeners = new Set<() => void>();
+const setWaking = (change: 1 | -1) => {
+  wakingReads += change;
+  wakeListeners.forEach((listener) => listener());
+};
+export const serverWaking = {
+  subscribe: (listener: () => void) => {
+    wakeListeners.add(listener);
+    return () => {
+      wakeListeners.delete(listener);
+    };
+  },
+  get: () => wakingReads > 0,
+};
+
 async function send(method: Method, path: string, body: unknown, token: string | null) {
   if (method !== 'GET') return request(method, path, body, token);
-  for (const delay of WAKE_DELAYS_MS) {
-    try {
-      const response = await request(method, path, body, token);
-      // Readiness reports 503 on purpose; it is a real answer, not a server still waking
-      if (!waking(response.status) || path.startsWith('/api/health/')) return response;
-    } catch {
-      // No answer at all: try again after the pause
+  let retrying = false;
+  try {
+    for (const delay of WAKE_DELAYS_MS) {
+      try {
+        const response = await request(method, path, body, token);
+        // Readiness reports 503 on purpose; it is a real answer, not a server still waking
+        if (!waking(response.status) || path.startsWith('/api/health/')) return response;
+      } catch {
+        // No answer at all: try again after the pause
+      }
+      if (!retrying) setWaking(1);
+      retrying = true;
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
-    await new Promise((resolve) => setTimeout(resolve, delay));
+    return await request(method, path, body, token);
+  } finally {
+    if (retrying) setWaking(-1);
   }
-  return request(method, path, body, token);
 }
 
 function request(method: Method, path: string, body: unknown, token: string | null) {

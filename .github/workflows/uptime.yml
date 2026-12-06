@@ -1,0 +1,60 @@
+name: Uptime
+
+# Checks every hour that the site answers and can reach its database and Redis. When it cannot,
+# an issue labelled "outage" is opened, which GitHub emails to the repository's watchers; when the
+# site is back, the issue is closed with the time it recovered. Hourly rather than every few
+# minutes, because the readiness check wakes the free database, and its monthly hours are limited.
+# Uses the same DUGOUT_URL repository variable as the keep-warm ping.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    if: vars.DUGOUT_URL != ''
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      URL: ${{ vars.DUGOUT_URL }}
+    steps:
+      # A sleeping service and database take up to a minute to wake, so a slow first answer is
+      # given time before it counts as down
+      - name: Check readiness
+        id: probe
+        run: |
+          code=$(curl --silent --output body.json --write-out '%{http_code}' --max-time 90 \
+            --retry 3 --retry-delay 15 --retry-all-errors "$URL/api/health/ready" || true)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Readiness answered $code"
+          cat body.json 2>/dev/null || true
+
+      - name: Open or update the outage issue
+        if: steps.probe.outputs.code != '200'
+        run: |
+          gh label create outage --color B60205 --description "The site is not answering" 2>/dev/null || true
+          open=$(gh issue list --label outage --state open --json number --jq '.[0].number')
+          note="Readiness answered \`${{ steps.probe.outputs.code }}\` at $(date -u '+%Y-%m-%d %H:%M UTC'). [Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "Still down. $note"
+          else
+            gh issue create --label outage --title "The Dugout is down" \
+              --body "The hourly uptime check could not get a healthy answer from \`/api/health/ready\`. $note"
+          fi
+          exit 1
+
+      - name: Close the outage issue once the site is back
+        if: steps.probe.outputs.code == '200'
+        run: |
+          for number in $(gh issue list --label outage --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "Back up at $(date -u '+%Y-%m-%d %H:%M UTC')."
+          done

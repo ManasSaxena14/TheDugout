@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./neon', () => ({ getApiToken: () => Promise.resolve(null) }));
-const { api, ApiError } = await import('./api');
+const { api, ApiError, serverWaking } = await import('./api');
 
 const fetchMock = vi.fn<typeof fetch>();
 const reply = (status: number, body: unknown = {}) =>
@@ -27,6 +27,18 @@ describe('api while the server wakes', () => {
     await vi.runAllTimersAsync();
     await expect(result).resolves.toEqual({ ok: 1 });
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('says the server is waking only while a read is waiting on it', async () => {
+    fetchMock.mockResolvedValueOnce(reply(503)).mockResolvedValueOnce(reply(200, {}));
+    const seen: boolean[] = [];
+    const stop = serverWaking.subscribe(() => seen.push(serverWaking.get()));
+    const result = api('GET', '/api/orgs');
+    await vi.runAllTimersAsync();
+    await result;
+    stop();
+    expect(seen).toEqual([true, false]);
+    expect(serverWaking.get()).toBe(false);
   });
 
   it('never repeats a write', async () => {
