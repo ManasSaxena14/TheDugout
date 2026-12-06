@@ -719,11 +719,23 @@ export class LiveStore {
 
   // Whether the room has already brought its unsold players back for their second chance
   async unsoldReturned(auctionId: string): Promise<boolean> {
-    return (await this.redis.hget(keys(auctionId).live, 'unsoldRound')) === '1';
+    return (await this.unsoldReturnedAt(auctionId)) !== null;
+  }
+
+  // The sequence number the room had reached when the unsold players came back. An unsold call
+  // from before then that the event writer has not caught up with must not mark them unsold again.
+  async unsoldReturnedAt(auctionId: string): Promise<number | null> {
+    const value = await this.redis.hget(keys(auctionId).live, 'unsoldRound');
+    return value ? Number(value) : null;
   }
 
   async markUnsoldReturned(auctionId: string): Promise<void> {
-    await this.redis.hset(keys(auctionId).live, 'unsoldRound', '1');
+    const k = keys(auctionId).live;
+    await this.redis.hset(k, 'unsoldRound', String(Number((await this.redis.hget(k, 'seq')) ?? 0)));
+  }
+
+  async clearUnsoldReturned(auctionId: string): Promise<void> {
+    await this.redis.hdel(keys(auctionId).live, 'unsoldRound');
   }
 
   async setAwayHold(auctionId: string, on: boolean): Promise<void> {

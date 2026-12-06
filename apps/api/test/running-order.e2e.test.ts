@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { AuctionDetail, LiveSnapshot, PlayerPage } from '@thedugout/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LiveService } from '../src/live/live.service.js';
+import { PersistenceWorker } from '../src/live/persistence.worker.js';
 import type { Browser } from './support/app.js';
 import { signUp, startTestApp, type TestApp } from './support/app.js';
 
@@ -9,7 +10,12 @@ let t: TestApp;
 let live: LiveService;
 
 beforeAll(async () => {
-  t = await startTestApp({ LIVE_OPEN_MS: '60000', LIVE_EXTEND_MS: '30000' });
+  // The event writer only runs when a test asks, so the order it catches up in is fixed
+  t = await startTestApp({
+    LIVE_OPEN_MS: '60000',
+    LIVE_EXTEND_MS: '30000',
+    LIVE_WORKER_INTERVAL_MS: '10000',
+  });
   live = t.app.get(LiveService);
 });
 
@@ -132,12 +138,15 @@ describe('running order', () => {
   });
 
   it('brings unsold players back once, then ends', async () => {
-    const { owner, base } = await smallRoom(['Lonely', 'Unloved']);
+    const { owner, auction, base } = await smallRoom(['Lonely', 'Unloved']);
     await begin(owner.browser, base);
     const called: string[] = [];
     // Two in the first pass, the same two again in the unsold round
     for (let i = 0; i < 4; i++) {
       called.push((await next(owner.browser, base, `call ${i}`)).lot!.playerId);
+      // The event writer catches up only now, after the unsold players have come back: their
+      // first-round unsold calls must not mark them unsold again
+      if (i === 2) await t.app.get(PersistenceWorker).drain(auction.id);
       expect((await owner.browser.post(`${base}/live/unsold`)).statusCode).toBe(200);
     }
     expect(new Set(called).size).toBe(2);

@@ -183,6 +183,9 @@ export class PersistenceWorker implements OnApplicationBootstrap, OnApplicationS
           })
           .onConflictDoNothing();
       } else if (type === 'sold' || type === 'unsold') {
+        // An unsold call from before the unsold round: the player has already been brought back
+        const returnedAt = type === 'unsold' ? await this.store.unsoldReturnedAt(auctionId) : null;
+        if (returnedAt !== null && seq <= returnedAt) return;
         await applyResult(tx, orgId, auctionId, {
           type,
           playerId: required(fields.player, 'player'),

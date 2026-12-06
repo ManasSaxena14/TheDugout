@@ -134,9 +134,9 @@ export class LiveService {
     await this.store.setAwayHold(auctionId, false);
     const after = await this.store.lastLot(auctionId);
     const roundUsed = await this.store.unsoldReturned(auctionId);
-    const { player, returned } = await this.database.withTenant(
-      { orgId: actor.orgId },
-      async (tx) => {
+    let marked = false;
+    const { player, returned } = await this.database
+      .withTenant({ orgId: actor.orgId }, async (tx) => {
         const [room] = await tx
           .select({ hideUpcoming: auctions.hideUpcoming, unsoldReturn: auctions.unsoldReturn })
           .from(auctions)
@@ -164,17 +164,24 @@ export class LiveService {
         };
         const first = await pick();
         if (first || !room?.unsoldReturn || roundUsed) return { player: first, returned: 0 };
+        // Marked before the players come back, so the event writer never sees them returned
+        // without knowing which of its unsold calls are now out of date
+        await this.store.markUnsoldReturned(auctionId);
+        marked = true;
         const back = await tx
           .update(players)
           .set({ status: 'available', updatedAt: new Date() })
           .where(and(eq(players.auctionId, auctionId), eq(players.status, 'unsold')))
           .returning({ id: players.id });
         return { player: back.length > 0 ? await pick() : undefined, returned: back.length };
-      },
-    );
+      })
+      .catch(async (error: unknown) => {
+        // Nobody came back, so the round is still to come
+        if (marked) await this.store.clearUnsoldReturned(auctionId);
+        throw error;
+      });
     if (!player) throw new AppError('conflict', 'Every player has been through the hammer');
     if (returned > 0) {
-      await this.store.markUnsoldReturned(auctionId);
       await this.store.addRemainingLots(auctionId, returned);
       await this.cache.invalidate(actor.orgId, auctionId);
     }
