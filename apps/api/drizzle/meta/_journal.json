@@ -162,6 +162,27 @@
       "when": 1797000009000,
       "tag": "0022_tournaments",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797000010000,
+      "tag": "0023_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797000011000,
+      "tag": "0024_room_pace",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797000012000,
+      "tag": "0025_team_order",
+      "breakpoints": true
     }
   ]
 }

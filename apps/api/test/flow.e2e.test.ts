@@ -17,6 +17,7 @@ beforeAll(async () => {
     LIVE_EXTEND_MS: '10000',
     LIVE_AUTO_NEXT: 'true',
     LIVE_NEXT_MS: '600',
+    LIVE_SALE_MS: '1200',
   });
   live = t.app.get(LiveService);
   store = t.app.get(LiveStore);
@@ -150,7 +151,8 @@ describe('the flow of a live room', () => {
     expect((await host.browser.post(`${base}/live/unsold`)).statusCode).toBe(200);
     const between = await snapshotOf(host.browser, base);
     expect(between.phase).toBe('idle');
-    expect(between.nextLotAt).not.toBeNull();
+    // The next player waits for the unsold moment to play out on every screen, then the break
+    expect(between.nextLotAt! - between.now).toBeGreaterThan(1200 + 600 - 300);
     const second = await until(host.browser, base, (s) => s.phase === 'bidding');
     expect(second.lot?.lot).toBe(2);
 

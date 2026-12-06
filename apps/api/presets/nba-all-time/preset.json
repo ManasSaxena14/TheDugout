@@ -38,13 +38,6 @@
   },
   "franchises": [
     {
-      "name": "Boston Celtics",
-      "code": "BOS",
-      "primaryColor": "#007a33",
-      "secondaryColor": "#ba9653",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Boston_Celtics.svg"
-    },
-    {
       "name": "Los Angeles Lakers",
       "code": "LAL",
       "primaryColor": "#552583",
@@ -59,6 +52,13 @@
       "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Golden_State_Warriors_logo.svg"
     },
     {
+      "name": "Boston Celtics",
+      "code": "BOS",
+      "primaryColor": "#007a33",
+      "secondaryColor": "#ba9653",
+      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Boston_Celtics.svg"
+    },
+    {
       "name": "Chicago Bulls",
       "code": "CHI",
       "primaryColor": "#ce1141",
@@ -66,18 +66,18 @@
       "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Logo_of_Chicago_Bulls.svg"
     },
     {
-      "name": "San Antonio Spurs",
-      "code": "SAS",
-      "primaryColor": "#c4ced4",
-      "secondaryColor": "#1a1a1a",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/San_Antonio_Spurs.svg"
-    },
-    {
       "name": "Miami Heat",
       "code": "MIA",
       "primaryColor": "#98002e",
       "secondaryColor": "#f9a01b",
       "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Miami_Heat_logo.svg"
+    },
+    {
+      "name": "San Antonio Spurs",
+      "code": "SAS",
+      "primaryColor": "#c4ced4",
+      "secondaryColor": "#1a1a1a",
+      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/San_Antonio_Spurs.svg"
     },
     {
       "name": "Philadelphia 76ers",

@@ -5,6 +5,11 @@ NestJS, PostgreSQL and Redis. Run a player auction, then let the teams it builds
 knockout that the host scores live. Bidding and scoring are event-sourced and pushed to every screen
 over WebSockets.
 
+> **Demo project.** Every auction and tournament in The Dugout is for demonstration only. The
+> ready-made leagues use real player names, linked Wikimedia Commons photos and league-style
+> presets purely for illustration; the project is not affiliated with or endorsed by any player,
+> team, league or board, and it is not a commercial product.
+
 [![CI](https://github.com/ManasSaxena14/TheDugout/actions/workflows/ci.yml/badge.svg)](https://github.com/ManasSaxena14/TheDugout/actions/workflows/ci.yml)
 
 ## Features
@@ -90,9 +95,15 @@ over WebSockets.
   offset estimation, and connection state shown to every bidder
 - Sales settle into PostgreSQL once, with a balanced ledger entry; a running auction is rebuilt from
   PostgreSQL if Redis loses its state
-- Players come up one after another on their own: the next lot opens straight after each hammer
-  (or after `LIVE_NEXT_MS`), scheduled in a Redis sorted set and claimed by exactly one node. The
-  auctioneer can pause, bring a player up, or undo, which holds the flow until they resume
+- Players come up one after another on their own: the next lot opens once the sold or unsold
+  moment has played out on every screen (`LIVE_SALE_MS`, 3.8 seconds), so nobody bids while the
+  room is still watching the last sale, then after the room's break. It is scheduled in a Redis
+  sorted set and claimed by exactly one node. The auctioneer can pause, bring a player up, or undo,
+  which holds the flow until they resume
+- Room settings mid-auction: the auctioneer can change the pace (Quick, Standard or Relaxed, or the
+  time for the first bid, the time per bid and the break between players one by one), hide the
+  player list, and turn the unsold round on or off while the auction runs. Changes reach every
+  screen at once and are kept on the auction; a player already under the hammer keeps the time left
 - Only teams with owners take part once two or more are taken; with fewer, every team plays and the
   auctioneer calls the bids. The Lua bid script refuses any team outside the room
 - A real auction's running order in every sport: two marquee sets of the best-rated players, then
@@ -106,7 +117,10 @@ over WebSockets.
   only players in the playing side can be captain or vice-captain
 - When the auction ends, each owner picks their playing side, formation and captain and presses
   Confirm side; bot teams lock in their natural side on their own. A Line-ups page then shows
-  every team's side next to the others, refreshing as sides come in
+  every team's side next to the others with each team's score out of 100, best rated first,
+  refreshing as sides come in
+- Ready-made leagues list their teams by following, best-known first (Mumbai Indians first in the
+  IPL), and that order holds on every page
 - Opening your own team in the room shows squad advice for its sport, such as too few proper
   bowlers, no left-hander or anchor in a cricket side, or no left-footed player in a football one
 - An All players list in the room shows the whole pool set by set, who is still to come by role, and
@@ -168,6 +182,15 @@ over WebSockets.
   injection blocked) and prints to PDF
 - End-to-end tests run a complete auction from setup to the final report
 
+**Sharing with the league**
+
+- Share cards: the auction's results, any team's squad, the points table and a finished match each
+  become a picture sized for a phone (1080 by 1350), drawn in the browser on a canvas with no
+  server or extra dependency. On a phone, Share picture opens the system sheet so the card goes
+  straight into a WhatsApp group; on a computer it downloads, and a WhatsApp button sends the link
+  with a line of text
+- Each card says where it came from and that The Dugout is a demo project
+
 **Home and creating auctions**
 
 - Signing in lands on featured auctions, each a ready-made league with its teams, size and a one-click
@@ -216,6 +239,10 @@ over WebSockets.
 - Transactional email outbox with retries, backoff and safe concurrent workers
 - Same-origin checks on every state-changing request, plus strict security headers
 - Consistent JSON errors carrying a request ID that matches the server logs
+- Usage counts: auctions run and matches played each month, and how many leagues come back in a
+  later month, at `GET /api/usage` and on the status page. They are kept in a table of their own
+  that holds only which league, what and which month, never names, scores or people, and that is
+  deleted with its league
 
 **Interface**
 
@@ -324,6 +351,8 @@ possible:
   time a suspended free database needs to wake, so the first request does not fail
 - The web app repeats a read through the few seconds a waking or redeploying server answers 502 to
   504, and never repeats a write
+- While a waking server makes the page wait, a notice says so after a second, rather than leaving
+  a page that looks broken
 - `.github/workflows/keep-warm.yml` pings the service every 5 minutes once the `DUGOUT_URL`
   repository variable is set (Settings, Secrets and variables, Actions, Variables), so it does not
   sleep; one always-on service fits the free hours. GitHub can run a scheduled job late, so for a
@@ -332,6 +361,26 @@ possible:
   The ping and Render's health check use the liveness endpoint, which leaves the database free to
   sleep between real visits
 - A running auction is rebuilt from PostgreSQL on its first request after a restart
+
+Keeping the free deployment safe:
+
+- **Backups:** `.github/workflows/backup.yml` dumps the database every night, restores the copy into
+  a fresh PostgreSQL on the runner and checks it, then keeps it for 30 days as a workflow artifact,
+  encrypted with AES-256, since artifacts on a public repository can be downloaded by anyone signed
+  in to GitHub. It needs the `BACKUP_DATABASE_URL` and `BACKUP_PASSPHRASE` secrets. The app's own
+  role cannot read past row-level security, so the URL is for a role that can: on Neon, the owner
+  role the project was created with. Set the `PG_MAJOR` variable if the server is not PostgreSQL 17.
+  To restore a copy:
+
+  ```bash
+  gh run download --name dugout-<time> && gpg --decrypt dugout-<time>.dump.gpg > dugout.dump
+  pg_restore --no-owner --no-acl --dbname="$TARGET_DATABASE_URL" dugout.dump
+  ```
+
+- **Uptime:** `.github/workflows/uptime.yml` checks readiness, which covers the database and Redis,
+  every hour. When the site is down it opens an issue labelled `outage`, which GitHub emails to the
+  repository's watchers, adds a comment each hour it stays down, and closes it once the site is
+  back. It runs hourly rather than every few minutes so it does not keep the free database awake
 
 ## Demo
 
@@ -408,6 +457,21 @@ npm run dev
 
 The web app runs at http://localhost:5173 and the API at http://127.0.0.1:4000. In development,
 emails are printed to the API log, so invitation links can be followed from there.
+
+### Browser tests
+
+Playwright drives the built app in Chromium: a host starting a draft room while a second browser
+joins by the room link and bids, a cricket match scored ball by ball from the scorer's pad through
+to the points table and its net run rate, the demo notice, an accessibility scan with axe (any
+serious or critical WCAG 2.2 AA problem fails the run), and twelve pages on a phone screen checked
+for sideways scrolling. They start the API and the offline sign-in stand-in themselves, and run in
+CI on every push, keeping the report and traces of a failed run.
+
+```bash
+npx playwright install chromium
+VITE_NEON_AUTH_URL=http://localhost:4400/neondb/auth npm run build
+npm run test:e2e
+```
 
 ### Run as a cluster
 
@@ -530,6 +594,7 @@ synthesises its own fanfare.
 | `npm run cluster:smoke` | Check a running cluster through Nginx    |
 | `npm run db:migrate`    | Apply database migrations                |
 | `npm test`              | Run tests (needs PostgreSQL and Redis)   |
+| `npm run test:e2e`      | Run the browser tests with Playwright    |
 | `npm run check`         | Formatting, lint, types, tests and build |
 
 ## Project structure

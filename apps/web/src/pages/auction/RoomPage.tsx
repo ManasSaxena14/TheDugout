@@ -5,6 +5,7 @@ import {
   formatMoney,
   type LiveLot,
   type LiveResult,
+  type LiveSettingsInput,
   type LiveSnapshot,
   type SaleCommentary,
   liveTiming,
@@ -75,6 +76,7 @@ import { keys } from '../../lib/query';
 import { type SaleRecord, saleRecord } from '../../lib/auction-record';
 import { RoomSound } from '../../lib/room-sound';
 import { useTitle } from '../../lib/useTitle';
+import { RoomSettings } from '../../components/room/RoomSettings';
 
 // How long the voice holds the next player's introduction for a sale's commentary
 const COMMENTARY_WAIT_MS = 2500;
@@ -229,7 +231,9 @@ export function RoomPage() {
   }, [report.data]);
   const upcoming = useQuery({
     queryKey: ['up-next', orgId, auctionId, lastSeq],
-    enabled: Boolean(snapshot) && auction?.rules.hideUpcoming === false,
+    enabled:
+      Boolean(snapshot) &&
+      (snapshot?.settings?.hideUpcoming ?? auction?.rules.hideUpcoming) === false,
     queryFn: async () =>
       (
         await api<PlayerPage>(
@@ -362,7 +366,7 @@ export function RoomPage() {
         });
       }
       await api('POST', `${auctionPath(orgId, auctionId)}/live/${action}`, body);
-      if (action === 'start' || action === 'end') {
+      if (action === 'start' || action === 'end' || action === 'settings') {
         await queryClient.invalidateQueries({ queryKey: keys.auction(orgId, auctionId) });
       }
     } catch (error) {
@@ -714,6 +718,12 @@ export function RoomPage() {
                     leader={leader}
                     sealed={sealed}
                     serverNow={serverNow}
+                    windowMs={
+                      snapshot?.settings
+                        ? Math.max(snapshot.settings.openSeconds, snapshot.settings.bidSeconds) *
+                          1000
+                        : Math.max(liveTiming.openMs, liveTiming.extendMs)
+                    }
                     onTick={() => sound.current.tick()}
                   />
                 </PlayerStage>
@@ -752,7 +762,12 @@ export function RoomPage() {
             )}
 
             {canRun && snapshot && snapshot.phase !== 'ended' && (
-              <AuctioneerControls snapshot={snapshot} busy={busy} onCommand={command} />
+              <AuctioneerControls
+                snapshot={snapshot}
+                busy={busy}
+                onCommand={command}
+                onSettings={(change) => command('settings', change)}
+              />
             )}
           </section>
 
@@ -873,22 +888,19 @@ function PriceDesk({
   leader,
   sealed,
   serverNow,
+  windowMs,
   onTick,
 }: {
   lot: LiveLot;
   leader: FranchiseSummary | undefined;
   sealed: boolean;
   serverNow: () => number;
+  windowMs: number;
   onTick: () => void;
 }) {
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 p-5 sm:gap-7 sm:px-8 sm:py-6">
-      <Countdown
-        lot={lot}
-        serverNow={serverNow}
-        windowMs={Math.max(liveTiming.openMs, liveTiming.extendMs)}
-        onTick={onTick}
-      />
+      <Countdown lot={lot} serverNow={serverNow} windowMs={windowMs} onTick={onTick} />
       {sealed ? (
         <div className="min-w-0">
           <p className="tag text-haze">Sealed bids</p>
@@ -950,10 +962,12 @@ function AuctioneerControls({
   snapshot,
   busy,
   onCommand,
+  onSettings,
 }: {
   snapshot: LiveSnapshot;
   busy: string | null;
   onCommand: (action: string) => Promise<void>;
+  onSettings: (change: LiveSettingsInput) => Promise<void>;
 }) {
   const { phase, lot } = snapshot;
   const idle = phase === 'idle';
@@ -1038,6 +1052,11 @@ function AuctioneerControls({
           End
         </Button>
       </div>
+      {snapshot.settings && (
+        <div className="mt-2 border-t border-rail pt-2">
+          <RoomSettings settings={snapshot.settings} onChange={onSettings} />
+        </div>
+      )}
       <ConfirmDialog
         open={ending}
         onOpenChange={setEnding}

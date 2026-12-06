@@ -18,10 +18,22 @@
     "format": "open",
     "currency": "INR",
     "increments": [
-      { "upTo": 20000000, "step": 1000000 },
-      { "upTo": 50000000, "step": 2500000 },
-      { "upTo": 100000000, "step": 5000000 },
-      { "upTo": null, "step": 10000000 }
+      {
+        "upTo": 20000000,
+        "step": 1000000
+      },
+      {
+        "upTo": 50000000,
+        "step": 2500000
+      },
+      {
+        "upTo": 100000000,
+        "step": 5000000
+      },
+      {
+        "upTo": null,
+        "step": 10000000
+      }
     ]
   },
   "franchises": [
@@ -40,25 +52,18 @@
       "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/WWE_SmackDown_(2024)_Logo.svg"
     },
     {
-      "name": "NXT",
-      "code": "NXT",
-      "primaryColor": "#e8c21a",
-      "secondaryColor": "#111111",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/WWE_NXT_2024_Logo.svg"
-    },
-    {
-      "name": "TNA",
-      "code": "TNA",
-      "primaryColor": "#0e7490",
-      "secondaryColor": "#f1f5f9",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/TNA-logo-June-2024-v2.png"
-    },
-    {
       "name": "AEW",
       "code": "AEW",
       "primaryColor": "#b8924a",
       "secondaryColor": "#0b0b0b",
       "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/All_Elite_Wrestling_logo_2024.svg"
+    },
+    {
+      "name": "NXT",
+      "code": "NXT",
+      "primaryColor": "#e8c21a",
+      "secondaryColor": "#111111",
+      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/WWE_NXT_2024_Logo.svg"
     },
     {
       "name": "WCW",
@@ -68,6 +73,13 @@
       "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/WCW_(1988-1999)_Logo.svg"
     },
     {
+      "name": "New Japan",
+      "code": "NJPW",
+      "primaryColor": "#7f1d1d",
+      "secondaryColor": "#fbbf24",
+      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/New_Japan_Pro_Wrestling_Logo_2.svg"
+    },
+    {
       "name": "ECW",
       "code": "ECW",
       "primaryColor": "#3f3f46",
@@ -75,11 +87,11 @@
       "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/ECW_logo_2001.svg"
     },
     {
-      "name": "New Japan",
-      "code": "NJPW",
-      "primaryColor": "#7f1d1d",
-      "secondaryColor": "#fbbf24",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/New_Japan_Pro_Wrestling_Logo_2.svg"
+      "name": "TNA",
+      "code": "TNA",
+      "primaryColor": "#0e7490",
+      "secondaryColor": "#f1f5f9",
+      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/TNA-logo-June-2024-v2.png"
     }
   ],
   "modes": [

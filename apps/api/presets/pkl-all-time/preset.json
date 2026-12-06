@@ -62,11 +62,11 @@
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/7/7a/Bengaluru_Bulls.svg"
     },
     {
-      "name": "Bengal Warriorz",
-      "code": "BEN",
-      "primaryColor": "#f47920",
-      "secondaryColor": "#1b3e8f",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/9/9d/Bengal_Warriors_Logo.png"
+      "name": "Puneri Paltan",
+      "code": "PUN",
+      "primaryColor": "#f68b1f",
+      "secondaryColor": "#1f2a5c",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/3/36/Puneri_Paltan_logo.png"
     },
     {
       "name": "Dabang Delhi K.C.",
@@ -76,11 +76,11 @@
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/8/82/Dabang_Delhi_logo.png"
     },
     {
-      "name": "Puneri Paltan",
-      "code": "PUN",
-      "primaryColor": "#f68b1f",
-      "secondaryColor": "#1f2a5c",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/3/36/Puneri_Paltan_logo.png"
+      "name": "Bengal Warriorz",
+      "code": "BEN",
+      "primaryColor": "#f47920",
+      "secondaryColor": "#1b3e8f",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/9/9d/Bengal_Warriors_Logo.png"
     },
     {
       "name": "Haryana Steelers",

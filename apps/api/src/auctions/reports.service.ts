@@ -11,6 +11,7 @@ import { DatabaseService } from '../database/database.service.js';
 import { auctions, bids, franchises, players } from '../database/schema.js';
 import type { Actor } from './auctions.service.js';
 import { purseBalances } from './ledger.js';
+import { teamOrder } from './team-order.js';
 
 type PlayerRow = typeof players.$inferSelect;
 
@@ -53,7 +54,7 @@ export class ReportsService {
         .select()
         .from(franchises)
         .where(eq(franchises.auctionId, auctionId))
-        .orderBy(asc(franchises.name));
+        .orderBy(...teamOrder);
       const pool = await tx
         .select()
         .from(players)

@@ -17,6 +17,7 @@ import { useMoney } from '../../lib/money';
 import { Crest } from '../ui/Crest';
 import { runBy } from '../../lib/run-by';
 import { SquadAdvice } from './SquadAdvice';
+import { PlayerPhoto } from '../ui/PlayerPhoto';
 
 const short: Record<PlayerRole, string> = {
   batter: 'BAT',
@@ -175,9 +176,17 @@ export function TeamsPanel({
                           {players.map((player) => (
                             <li
                               key={player.id}
-                              className="flex items-center justify-between gap-2 py-0.5 text-small"
+                              className="flex items-center gap-2.5 py-1 text-small"
                             >
-                              <span className="min-w-0 truncate text-chalk">{player.name}</span>
+                              <PlayerPhoto
+                                name={player.name}
+                                imageUrl={player.imageUrl}
+                                accent={team.primaryColor}
+                                className="size-8 shrink-0"
+                              />
+                              <span className="min-w-0 flex-1 truncate text-chalk">
+                                {player.name}
+                              </span>
                               <span className="shrink-0 text-mist tabular">
                                 {money(player.price ?? 0)}
                               </span>

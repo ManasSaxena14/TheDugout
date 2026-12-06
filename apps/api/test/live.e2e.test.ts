@@ -105,6 +105,50 @@ describe('live auction', () => {
     expect((await owner.browser.post(`${base}/live/next`)).statusCode).toBe(409);
   });
 
+  it('lets the auctioneer change the pace and what the room shows while it runs', async () => {
+    const { owner, auction, base } = await runningAuction();
+    const started = await start(owner.browser, base, auction.version);
+    // The room starts with the server's clocks and the auction's own choices
+    expect(started.settings).toEqual({
+      bidSeconds: 1,
+      openSeconds: 1.5,
+      breakSeconds: 0,
+      hideUpcoming: false,
+      unsoldReturn: true,
+    });
+
+    const changed = await owner.browser.post(`${base}/live/settings`, {
+      bidSeconds: 20,
+      openSeconds: 30,
+      hideUpcoming: true,
+    });
+    expect(changed.statusCode, changed.body).toBe(200);
+    expect(changed.json<{ snapshot: LiveSnapshot }>().snapshot.settings).toMatchObject({
+      bidSeconds: 20,
+      openSeconds: 30,
+      breakSeconds: 0,
+      hideUpcoming: true,
+    });
+
+    // The next player gets the new opening clock, and a bid the new bid clock
+    const lot = (await openLot(owner.browser, base)).lot!;
+    expect(lot.deadline! - Date.now()).toBeGreaterThan(20_000);
+    const team = auction.franchises[0]!;
+    expect((await bid(owner.userId, auction.id, team.id, lot.basePrice)).ok).toBe(true);
+    const after = (await owner.browser.get(`${base}/live`)).json<{ snapshot: LiveSnapshot }>()
+      .snapshot;
+    expect(after.lot!.deadline! - Date.now()).toBeGreaterThan(15_000);
+
+    // Kept on the auction, so the room comes back the same after a restart
+    const saved = (await owner.browser.get(base)).json<{ auction: AuctionDetail }>().auction;
+    expect(saved.rules).toMatchObject({ bidSeconds: 20, openSeconds: 30, hideUpcoming: true });
+
+    expect((await owner.browser.post(`${base}/live/settings`, {})).statusCode).toBe(400);
+    expect((await owner.browser.post(`${base}/live/settings`, { bidSeconds: 1 })).statusCode).toBe(
+      400,
+    );
+  });
+
   it('accepts only the next valid amount, in order, and never lets a team outbid itself', async () => {
     const { owner, auction, base } = await runningAuction();
     await start(owner.browser, base, auction.version);

@@ -21,6 +21,36 @@ export type AuctionMode = (typeof auctionModes)[number];
 
 // Seconds the clock gives after each bid; the auction can be set to any of these
 export const bidClockOptions = [3, 5, 10, 15, 20, 30] as const;
+// Seconds a new player waits for the first bid
+export const openClockOptions = [5, 10, 15, 20, 30] as const;
+// Seconds between the hammer and the next player
+export const breakOptions = [0, 3, 5, 10] as const;
+
+// The room's pace and visibility, which the auctioneer can change while the auction runs. Every
+// field is optional: only what is sent changes.
+export const liveSettingsSchema = z
+  .object({
+    bidSeconds: z.number().int().min(3).max(60),
+    openSeconds: z.number().int().min(5).max(60),
+    breakSeconds: z.number().int().min(0).max(30),
+    hideUpcoming: z.boolean(),
+    unsoldReturn: z.boolean(),
+  })
+  .partial()
+  .refine((settings) => Object.keys(settings).length > 0, 'Change at least one setting');
+export type LiveSettingsInput = z.infer<typeof liveSettingsSchema>;
+export type LiveSettings = Required<LiveSettingsInput>;
+
+// One tap to set the pace: the clock for the first bid, for each bid after it, and the break
+export const pacePresets = {
+  quick: { openSeconds: 10, bidSeconds: 5, breakSeconds: 0 },
+  standard: { openSeconds: 15, bidSeconds: 10, breakSeconds: 3 },
+  relaxed: { openSeconds: 30, bidSeconds: 20, breakSeconds: 10 },
+} as const satisfies Record<
+  string,
+  Pick<LiveSettings, 'openSeconds' | 'bidSeconds' | 'breakSeconds'>
+>;
+export type Pace = keyof typeof pacePresets;
 
 export const bowlingStyles = ['pace', 'spin'] as const;
 export type BowlingStyle = (typeof bowlingStyles)[number];
@@ -221,6 +251,10 @@ export const auctionRulesSchema = z
     currency: z.enum(currencies).default('INR'),
     // Seconds on the clock after each bid; null keeps the server's default
     bidSeconds: z.number().int().min(3).max(60).nullable().default(null),
+    // Seconds a new player waits for the first bid; null keeps the server's default
+    openSeconds: z.number().int().min(5).max(60).nullable().default(null),
+    // Seconds between the hammer and the next player; null keeps the server's default
+    breakSeconds: z.number().int().min(0).max(30).nullable().default(null),
     // After the last player, unsold players come back in rounds until a round sells nobody
     unsoldReturn: z.boolean().default(true),
     // Players not yet called are hidden from everyone but the organisers, and come up in a random
@@ -274,6 +308,8 @@ export const defaultAuctionRules: AuctionRules = {
   format: 'open',
   currency: 'INR',
   bidSeconds: null,
+  openSeconds: null,
+  breakSeconds: null,
   unsoldReturn: true,
   hideUpcoming: false,
 };

@@ -8,7 +8,7 @@ import {
   type ReviewPick,
   type TeamReview,
 } from '@thedugout/shared';
-import { and, asc, count, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Actor } from '../auctions/auctions.service.js';
 import { purseBalances } from '../auctions/ledger.js';
@@ -17,6 +17,7 @@ import { DatabaseService, type Transaction } from '../database/database.service.
 import { auctionReviews, auctions, bids, franchises, players } from '../database/schema.js';
 import { GroqClient } from './groq.client.js';
 import { type ScoredPlayer, type ScoredTeam, scoreTeams } from './team-grades.js';
+import { teamOrder } from '../auctions/team-order.js';
 
 // A player rated this well going unsold makes the story
 const BIG_NAME = 80;
@@ -155,7 +156,7 @@ export class ReviewService {
       .select()
       .from(franchises)
       .where(eq(franchises.auctionId, auction.id))
-      .orderBy(asc(franchises.name));
+      .orderBy(...teamOrder);
     const pool = await tx.select().from(players).where(eq(players.auctionId, auction.id));
     const bidCounts = await tx
       .select({ playerId: bids.playerId, n: count() })

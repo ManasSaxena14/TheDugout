@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { RoomPreview } from '@thedugout/shared';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { AppError } from '../common/app-error.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ClientInfo } from '../common/decorators.js';
@@ -8,6 +8,7 @@ import { DatabaseService, type Transaction } from '../database/database.service.
 import { auctions, franchises, memberships, organizations, users } from '../database/schema.js';
 import { AuctionCache } from './auction-cache.js';
 import { PresetsService } from './presets.service.js';
+import { teamOrder } from './team-order.js';
 
 type AuctionRow = typeof auctions.$inferSelect;
 
@@ -202,7 +203,7 @@ export class RoomsService {
       .from(franchises)
       .leftJoin(users, eq(users.id, franchises.ownerUserId))
       .where(eq(franchises.auctionId, auction.id))
-      .orderBy(asc(franchises.name));
+      .orderBy(...teamOrder);
     return {
       orgId: auction.organizationId,
       auctionId: auction.id,

@@ -30,6 +30,7 @@ describe('loadEnv', () => {
       LIVE_EXTEND_MS: 10_000,
       LIVE_AUTO_NEXT: true,
       LIVE_NEXT_MS: 0,
+      LIVE_SALE_MS: 3800,
       LIVE_WORKER_INTERVAL_MS: 100,
       LIVE_RETRY_IDLE_MS: 3000,
       LIVE_MAX_DELIVERIES: 5,

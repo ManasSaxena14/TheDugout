@@ -2,6 +2,7 @@ import {
   bigint,
   boolean,
   customType,
+  date,
   inet,
   integer,
   jsonb,
@@ -130,6 +131,8 @@ export const auctions = pgTable('auctions', {
     .default('INR'),
   presetId: text('preset_id'),
   bidSeconds: integer('bid_seconds'),
+  openSeconds: integer('open_seconds'),
+  breakSeconds: integer('break_seconds'),
   unsoldReturn: boolean('unsold_return').notNull().default(true),
   hideUpcoming: boolean('hide_upcoming').notNull().default(false),
   mode: text('mode', { enum: ['mega', 'mini', 'small'] }),
@@ -152,6 +155,7 @@ export const franchises = pgTable('franchises', {
   primaryColor: text('primary_color').notNull(),
   secondaryColor: text('secondary_color').notNull(),
   logoUrl: text('logo_url'),
+  position: integer('position'),
   ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'set null' }),
   // Bid for by the server for a team nobody took, chosen when the auction starts
   bot: boolean('bot').notNull().default(false),
@@ -317,3 +321,14 @@ export const matchEvents = pgTable('match_events', {
   recordedBy: uuid('recorded_by'),
   recordedAt: timestamptz('recorded_at').notNull().defaultNow(),
 });
+
+export const usageEvents = pgTable(
+  'usage_events',
+  {
+    kind: text('kind', { enum: ['auction_run', 'match_played'] }).notNull(),
+    subjectId: uuid('subject_id').notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    month: date('month').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.kind, table.subjectId] })],
+);

@@ -1,4 +1,4 @@
-import { startRequestSchema } from '@thedugout/shared';
+import { liveSettingsSchema, startRequestSchema } from '@thedugout/shared';
 import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { Auth, Membership } from '../common/decorators.js';
@@ -36,6 +36,25 @@ export class LiveController {
     const { bots } = parseInput(startRequestSchema, body);
     return {
       snapshot: await this.live.start(actorOf(auth, membership), parseId(id, 'Auction'), bots),
+    };
+  }
+
+  // Pace and visibility, changed while the auction runs
+  @Post('settings')
+  @HttpCode(200)
+  @RequirePermission('auctions:run')
+  async settings(
+    @Auth() auth: AuthContext,
+    @Membership() membership: MembershipContext,
+    @Param('auctionId') id: string,
+    @Body() body: unknown,
+  ) {
+    return {
+      snapshot: await this.live.updateSettings(
+        actorOf(auth, membership),
+        parseId(id, 'Auction'),
+        parseInput(liveSettingsSchema, body),
+      ),
     };
   }
 

@@ -52,11 +52,11 @@
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg"
     },
     {
-      "name": "Bayern Munich",
-      "code": "BAY",
-      "primaryColor": "#dc052d",
-      "secondaryColor": "#0066b2",
-      "logoUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Bayern%20München%20logo%20(2024).svg?width=256"
+      "name": "Manchester United",
+      "code": "MUN",
+      "primaryColor": "#da291c",
+      "secondaryColor": "#fbe122",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg"
     },
     {
       "name": "Liverpool",
@@ -66,25 +66,11 @@
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg"
     },
     {
-      "name": "Manchester United",
-      "code": "MUN",
-      "primaryColor": "#da291c",
-      "secondaryColor": "#fbe122",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg"
-    },
-    {
-      "name": "AC Milan",
-      "code": "MIL",
-      "primaryColor": "#fb090b",
-      "secondaryColor": "#1a1a1a",
-      "logoUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Logo%20of%20AC%20Milan.svg?width=256"
-    },
-    {
-      "name": "Inter Milan",
-      "code": "INT",
-      "primaryColor": "#0068a8",
-      "secondaryColor": "#1a1a1a",
-      "logoUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Internazionale%20Milano%202021.svg?width=256"
+      "name": "Bayern Munich",
+      "code": "BAY",
+      "primaryColor": "#dc052d",
+      "secondaryColor": "#0066b2",
+      "logoUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Bayern%20München%20logo%20(2024).svg?width=256"
     },
     {
       "name": "Manchester City",
@@ -99,6 +85,20 @@
       "primaryColor": "#ef0107",
       "secondaryColor": "#063672",
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg"
+    },
+    {
+      "name": "AC Milan",
+      "code": "MIL",
+      "primaryColor": "#fb090b",
+      "secondaryColor": "#1a1a1a",
+      "logoUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Logo%20of%20AC%20Milan.svg?width=256"
+    },
+    {
+      "name": "Inter Milan",
+      "code": "INT",
+      "primaryColor": "#0068a8",
+      "secondaryColor": "#1a1a1a",
+      "logoUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Internazionale%20Milano%202021.svg?width=256"
     }
   ],
   "modes": [

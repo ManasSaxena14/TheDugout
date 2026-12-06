@@ -63,11 +63,25 @@
   ],
   "franchises": [
     {
-      "name": "Adelaide Strikers",
-      "code": "ADS",
-      "primaryColor": "#0084d1",
-      "secondaryColor": "#0b2341",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/7/72/Adelaide_Strikers_logo.svg"
+      "name": "Sydney Sixers",
+      "code": "SYS",
+      "primaryColor": "#e3007e",
+      "secondaryColor": "#2a0a1c",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/9/95/Sydney_Sixers_logo.svg"
+    },
+    {
+      "name": "Perth Scorchers",
+      "code": "PRS",
+      "primaryColor": "#f47920",
+      "secondaryColor": "#231f20",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/1/15/Perth_Scorchers_logo.svg"
+    },
+    {
+      "name": "Melbourne Stars",
+      "code": "MLS",
+      "primaryColor": "#00a651",
+      "secondaryColor": "#0c2a1e",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/7/74/Melbourne_Stars_logo.svg"
     },
     {
       "name": "Brisbane Heat",
@@ -75,6 +89,20 @@
       "primaryColor": "#00b2a9",
       "secondaryColor": "#ec1c2d",
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/c/cf/Brisbane_Heat_logo.svg"
+    },
+    {
+      "name": "Adelaide Strikers",
+      "code": "ADS",
+      "primaryColor": "#0084d1",
+      "secondaryColor": "#0b2341",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/7/72/Adelaide_Strikers_logo.svg"
+    },
+    {
+      "name": "Sydney Thunder",
+      "code": "SYT",
+      "primaryColor": "#8dc63f",
+      "secondaryColor": "#1b2a10",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/8/86/Sydney_Thunder_logo.svg"
     },
     {
       "name": "Hobart Hurricanes",
@@ -89,34 +117,6 @@
       "primaryColor": "#e4002b",
       "secondaryColor": "#1b1b1b",
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/6/63/Melbourne_Renegades_Logo.svg"
-    },
-    {
-      "name": "Melbourne Stars",
-      "code": "MLS",
-      "primaryColor": "#00a651",
-      "secondaryColor": "#0c2a1e",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/7/74/Melbourne_Stars_logo.svg"
-    },
-    {
-      "name": "Perth Scorchers",
-      "code": "PRS",
-      "primaryColor": "#f47920",
-      "secondaryColor": "#231f20",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/1/15/Perth_Scorchers_logo.svg"
-    },
-    {
-      "name": "Sydney Sixers",
-      "code": "SYS",
-      "primaryColor": "#e3007e",
-      "secondaryColor": "#2a0a1c",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/9/95/Sydney_Sixers_logo.svg"
-    },
-    {
-      "name": "Sydney Thunder",
-      "code": "SYT",
-      "primaryColor": "#8dc63f",
-      "secondaryColor": "#1b2a10",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/8/86/Sydney_Thunder_logo.svg"
     }
   ]
 }

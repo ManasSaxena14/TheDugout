@@ -5,6 +5,7 @@ import type {
   LiveLot,
   LivePhase,
   LiveResult,
+  LiveSettings,
   LiveSnapshot,
   LiveTeam,
   PauseReason,
@@ -108,6 +109,8 @@ export interface LoadInput {
   overseasMax: number;
   // The room's own time per bid; null keeps the server default
   bidMs?: number | null;
+  // The pace and visibility in force, with the server's defaults filled in
+  settings: LiveSettings;
   increments: IncrementBand[];
   teams: Record<string, LiveTeam>;
   lastLot: number;
@@ -193,6 +196,7 @@ export class LiveStore {
         squadMax: input.squadMax,
         overseasMax: input.overseasMax,
         bidMs: input.bidMs ?? '',
+        settings: JSON.stringify(input.settings),
         increments: JSON.stringify(input.increments),
         lastLot: input.lastLot,
         remainingLots: input.remainingLots,
@@ -308,7 +312,21 @@ export class LiveStore {
             : null,
       held: live.held === '1' || live.awayHold === '1',
       recovered: live.recovered === '1' && live.phase === 'paused',
+      settings: JSON.parse(live.settings ?? 'null') as LiveSettings,
     };
+  }
+
+  async settings(auctionId: string): Promise<LiveSettings | null> {
+    const raw = await this.redis.hget(keys(auctionId).live, 'settings');
+    return raw ? (JSON.parse(raw) as LiveSettings) : null;
+  }
+
+  // Takes effect at once: the next bid gets the new clock, the next player the new opening clock
+  async setSettings(auctionId: string, settings: LiveSettings): Promise<void> {
+    await this.redis.hset(keys(auctionId).live, {
+      settings: JSON.stringify(settings),
+      bidMs: settings.bidSeconds * 1000,
+    });
   }
 
   async undo(auctionId: string): Promise<LiveResult | null> {

@@ -5,7 +5,6 @@ import {
   type ReportTeam,
   type ReviewPickKind,
   reviewPickLabels,
-  type TeamGrade,
   type TeamPick,
   type TeamReview,
 } from '@thedugout/shared';
@@ -13,22 +12,12 @@ import { useQuery } from '@tanstack/react-query';
 import { BadgeCheck, Check, CircleAlert, Gem, Star, Swords, TrendingUp } from 'lucide-react';
 import { api } from '../../lib/api';
 import { cn } from '../../lib/cn';
+import { gradeTone } from '../../lib/review';
 import { useMoney } from '../../lib/money';
 import { Crest } from '../ui/Crest';
 import { Notice } from '../ui/Notice';
 import { PlayerPhoto } from '../ui/PlayerPhoto';
 import { Spinner } from '../ui/Spinner';
-
-// The grade's colour says how it went at a glance: jade for the A's, champagne for the B's,
-// amber for the C's and crimson for a D
-const gradeTone = (grade: TeamGrade) =>
-  grade.startsWith('A')
-    ? 'text-flash'
-    : grade.startsWith('B')
-      ? 'text-ice'
-      : grade.startsWith('C')
-        ? 'text-flare'
-        : 'text-paddle';
 
 const partLabels: [keyof TeamReview['parts'], string][] = [
   ['strength', 'Playing side'],

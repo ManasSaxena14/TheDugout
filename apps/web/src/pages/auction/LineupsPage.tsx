@@ -11,6 +11,7 @@ import {
   type Sport,
   suggestedSheet,
   type TeamSheet,
+  type TeamReview,
   type TeamSheetView,
 } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -24,6 +25,7 @@ import { api } from '../../lib/api';
 import { auctionPath, useAuctionContext } from '../../lib/auctions';
 import { useCurrentUser } from '../../lib/auth';
 import { cn } from '../../lib/cn';
+import { gradeTone, useReview } from '../../lib/review';
 import { useTitle } from '../../lib/useTitle';
 
 interface Placed {
@@ -71,6 +73,8 @@ export function LineupsPage() {
     refetchInterval: (query) =>
       query.state.data?.teams.every((team) => team.sheet.confirmedAt) ? false : 5000,
   });
+  // Once the auction is over every side is scored out of 100, and the best leads the page
+  const review = useReview(auctionPath(orgId, auction.id), auction.status === 'completed');
 
   if (lineups.isPending) {
     return (
@@ -81,7 +85,14 @@ export function LineupsPage() {
   }
   if (lineups.isError) return <Notice tone="danger">Could not load the line-ups.</Notice>;
 
-  const teams = lineups.data.teams;
+  const scores = new Map(
+    (review.data?.teams ?? []).map((card, index) => [card.franchiseId, { card, rank: index + 1 }]),
+  );
+  const teams = [...lineups.data.teams].sort(
+    (a, b) =>
+      (scores.get(a.sheet.franchiseId)?.rank ?? Infinity) -
+      (scores.get(b.sheet.franchiseId)?.rank ?? Infinity),
+  );
   const franchises = new Map(auction.franchises.map((team) => [team.id, team]));
   const locked = teams.filter((team) => team.sheet.confirmedAt).length;
   const mine = teams.find(
@@ -94,6 +105,7 @@ export function LineupsPage() {
         <div>
           <h2 className="shout text-h2">Line-ups</h2>
           <p className="mt-1 text-body text-haze tabular">
+            {scores.size > 0 && teams.length > 1 ? 'Best rated first. ' : ''}
             {teams.length === 0
               ? 'No team bought anyone.'
               : locked === teams.length
@@ -113,14 +125,18 @@ export function LineupsPage() {
         )}
       </div>
 
-      {/* One column per team, side by side, scrolling across when they do not all fit */}
-      <ol className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:-mx-0 sm:px-0">
+      <ol className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
         {teams.map((view) => {
           const team = franchises.get(view.sheet.franchiseId);
           if (!team) return null;
           return (
-            <li key={view.sheet.franchiseId} className="w-[19rem] shrink-0 snap-start">
-              <LineupCard view={view} team={team} sport={auction.sport} />
+            <li key={view.sheet.franchiseId} className="min-w-0">
+              <LineupCard
+                view={view}
+                team={team}
+                sport={auction.sport}
+                score={scores.get(view.sheet.franchiseId)}
+              />
             </li>
           );
         })}
@@ -133,10 +149,12 @@ function LineupCard({
   view,
   team,
   sport,
+  score,
 }: {
   view: TeamSheetView;
   team: FranchiseSummary;
   sport: Sport;
+  score: { card: TeamReview; rank: number } | undefined;
 }) {
   const confirmed = view.sheet.confirmedAt !== null;
   // A team still picking shows the sheet so far, or the natural side if it has not started
@@ -152,33 +170,59 @@ function LineupCard({
       className="flex h-full flex-col overflow-hidden rounded-sheet bg-deck shadow-[inset_0_0_0_1px_var(--color-rail-strong)]"
       style={{ borderTop: `3px solid ${team.primaryColor}` }}
     >
-      <header className="flex items-center gap-3 p-4">
-        <Crest franchise={team} className="size-11 shrink-0" />
+      <header className="flex items-center gap-4 p-5 sm:p-6">
+        <Crest franchise={team} className="size-14 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold text-chalk">{team.name}</h3>
-          <p className="truncate text-small text-haze">
-            {team.bot ? 'Bot' : (team.owner?.displayName ?? 'No owner')}
+          <h3 className="shout truncate text-h3 text-chalk">{team.name}</h3>
+          <p className="mt-1 flex min-w-0 items-center gap-2 text-small text-haze">
+            <span className="truncate">
+              {team.bot ? 'Bot' : (team.owner?.displayName ?? 'No owner')}
+            </span>
+            <span
+              className={cn(
+                'tag inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-bold',
+                confirmed
+                  ? 'bg-paddle/15 text-paddle'
+                  : 'text-haze shadow-[inset_0_0_0_1px_var(--color-rail)]',
+              )}
+            >
+              {confirmed ? (
+                <Check className="size-3.5" aria-hidden />
+              ) : (
+                <Hourglass className="size-3.5 motion-safe:animate-pulse" aria-hidden />
+              )}
+              {confirmed ? 'Locked in' : 'Picking'}
+            </span>
           </p>
         </div>
-        <span
-          className={cn(
-            'tag inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-bold',
-            confirmed
-              ? 'bg-paddle text-paddle-ink'
-              : 'text-haze shadow-[inset_0_0_0_1px_var(--color-rail)]',
-          )}
-        >
-          {confirmed ? (
-            <Check className="size-3.5" aria-hidden />
-          ) : (
-            <Hourglass className="size-3.5 motion-safe:animate-pulse" aria-hidden />
-          )}
-          {confirmed ? 'Locked in' : 'Picking'}
-        </span>
+        {score && (
+          <div className="shrink-0 text-right">
+            <p className="tag text-haze tabular">#{score.rank}</p>
+            <p className="flex items-baseline justify-end gap-1">
+              <span
+                className={cn(
+                  'shout text-[2.5rem] leading-none tabular',
+                  gradeTone(score.card.grade),
+                )}
+              >
+                {score.card.score}
+              </span>
+              <span className="text-small text-haze">/100</span>
+            </p>
+            <p className={cn('tag font-bold', gradeTone(score.card.grade))}>
+              Grade {score.card.grade}
+            </p>
+          </div>
+        )}
       </header>
 
-      <div className={cn('flex flex-1 flex-col gap-3 px-4 pb-4', !confirmed && 'opacity-70')}>
-        <p className="flex items-baseline justify-between gap-2 border-y border-rail py-2">
+      <div
+        className={cn(
+          'flex flex-1 flex-col gap-4 px-5 pb-5 sm:px-6 sm:pb-6',
+          !confirmed && 'opacity-75',
+        )}
+      >
+        <p className="flex items-baseline justify-between gap-2 border-y border-rail py-2.5">
           <span className="tag font-bold text-paddle">
             {sheet.formation || (sport === 'cricket' && view.squad.length >= sideSizes.cricket)
               ? sideNames[sport]
@@ -188,18 +232,26 @@ function LineupCard({
             {sheet.formation ? formationLabel(sheet.formation) : playerCount(playing.length)}
           </span>
         </p>
-        <ol className="flex flex-col gap-1">
+        <ol className="flex flex-col gap-1.5">
           {playing.map(({ label, player }) => (
-            <li key={player.id} className="flex items-center gap-2.5 py-0.5">
-              <span className="w-7 shrink-0 text-right font-mono text-caption text-haze tabular">
+            <li key={player.id} className="flex items-center gap-3 py-1">
+              <span className="w-7 shrink-0 text-right text-small font-semibold text-haze tabular">
                 {label}
               </span>
               <PlayerPhoto
                 name={player.name}
                 imageUrl={player.imageUrl}
-                className="size-7 shrink-0 rounded-full"
+                accent={team.primaryColor}
+                className="size-11 shrink-0"
               />
-              <span className="min-w-0 flex-1 truncate text-small text-chalk">{player.name}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-body font-semibold text-chalk">
+                  {player.name}
+                </span>
+                <span className="block truncate text-caption text-haze">
+                  {playerRoleLabels[player.role]}
+                </span>
+              </span>
               {player.id === sheet.captainId && <Mark>C</Mark>}
               {player.id === sheet.viceCaptainId && <Mark vice>VC</Mark>}
             </li>
@@ -227,7 +279,7 @@ function Mark({ children, vice }: { children: string; vice?: boolean }) {
   return (
     <span
       className={cn(
-        'inline-flex h-5 shrink-0 items-center rounded-full px-1.5 font-mono text-caption font-semibold',
+        'inline-flex h-6 shrink-0 items-center rounded-full px-2 text-caption font-bold',
         vice ? 'bg-ice/20 text-ice' : 'bg-paddle text-paddle-ink',
       )}
       title={vice ? 'Vice-captain' : 'Captain'}

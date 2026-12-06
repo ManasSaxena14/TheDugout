@@ -283,8 +283,8 @@ export function AuctionLayout() {
             data.status === 'completed'
               ? [
                   { to: 'lineups', label: 'Line-ups' },
-                  { to: 'results', label: 'Overview' },
                   { to: 'rating', label: 'AI rating' },
+                  { to: 'results', label: 'Overview' },
                   ...(data.tournament || canManage
                     ? [{ to: 'tournament', label: 'Tournament' }]
                     : []),

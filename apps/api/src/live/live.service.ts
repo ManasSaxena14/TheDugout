@@ -6,6 +6,8 @@ import {
   nextBid,
   type LiveEventRecord,
   type LiveResult,
+  type LiveSettings,
+  type LiveSettingsInput,
   type LiveSnapshot,
   type LiveTeam,
   type PlayerStats,
@@ -33,6 +35,7 @@ import { applyResult, revertResult } from './live-effects.js';
 import { PersistenceWorker } from './persistence.worker.js';
 import { LiveHub } from './live-hub.js';
 import { LiveStore } from './live-store.js';
+import { recordUsage } from '../usage/usage.js';
 
 // The user recorded as opening a lot that came up on its own
 const SYSTEM_ACTOR = '00000000-0000-0000-0000-000000000000';
@@ -116,7 +119,7 @@ export class LiveService {
     });
     await this.cache.invalidate(actor.orgId, auctionId);
     // The first player comes up on their own too, the same way as every other
-    await this.queueNext(actor.orgId, auctionId, this.env.LIVE_NEXT_MS);
+    await this.queueNext(actor.orgId, auctionId, (await this.pace(auctionId)).breakMs);
     return this.broadcastSnapshot(actor.orgId, auctionId);
   }
 
@@ -176,7 +179,11 @@ export class LiveService {
       await this.cache.invalidate(actor.orgId, auctionId);
     }
 
-    const seq = await this.store.open(auctionId, lotDetails(player), this.env.LIVE_OPEN_MS);
+    const seq = await this.store.open(
+      auctionId,
+      lotDetails(player),
+      (await this.pace(auctionId)).openMs,
+    );
     if (seq === null) throw new AppError('conflict', 'Close the current lot first');
     return this.broadcastSnapshot(actor.orgId, auctionId);
   }
@@ -245,6 +252,7 @@ export class LiveService {
         metadata: userId ? {} : { reason: 'nothing left to sell' },
       });
       await this.botsPickSides(tx, auction.organizationId, auctionId, auction.sport);
+      await recordUsage(tx, 'auction_run', auctionId, orgId);
     });
     await this.cache.invalidate(orgId, auctionId);
     return true;
@@ -525,7 +533,12 @@ export class LiveService {
     } catch (error) {
       this.logger.error(`Could not record lot result ${result.seq}: ${(error as Error).message}`);
     }
-    await this.queueNext(orgId, auctionId, this.env.LIVE_NEXT_MS);
+    // The next player waits for the sold or unsold moment to finish on every screen, then the break
+    await this.queueNext(
+      orgId,
+      auctionId,
+      this.env.LIVE_SALE_MS + (await this.pace(auctionId)).breakMs,
+    );
     const snapshot = await this.store.snapshot(
       auctionId,
       await this.remainingLots(orgId, auctionId),
@@ -547,6 +560,50 @@ export class LiveService {
     const snapshot = await this.snapshot(orgId, auctionId);
     if (!snapshot) throw new AppError('conflict', 'This auction is not running');
     return snapshot;
+  }
+
+  // The room's clocks, falling back to the server's own for a room loaded before they were kept
+  private async pace(auctionId: string): Promise<{ openMs: number; breakMs: number }> {
+    const settings = await this.store.settings(auctionId);
+    return {
+      openMs: settings ? settings.openSeconds * 1000 : this.env.LIVE_OPEN_MS,
+      breakMs: settings ? settings.breakSeconds * 1000 : this.env.LIVE_NEXT_MS,
+    };
+  }
+
+  // The auctioneer changes the pace or what the room shows while it runs. The new clocks apply
+  // from the next bid and the next player; a lot already open keeps the time it has.
+  async updateSettings(
+    actor: Actor,
+    auctionId: string,
+    input: LiveSettingsInput,
+  ): Promise<LiveSnapshot> {
+    await this.requireRunning(actor.orgId, auctionId);
+    const current = await this.store.settings(auctionId);
+    if (!current) throw new AppError('conflict', 'This auction is not running');
+    const settings: LiveSettings = { ...current, ...input };
+    await this.database.withTenant({ userId: actor.userId, orgId: actor.orgId }, async (tx) => {
+      const auction = await this.lockAuction(tx, actor.orgId, auctionId);
+      await tx
+        .update(auctions)
+        .set({
+          ...input,
+          version: auction.version + 1,
+          updatedAt: new Date(),
+        })
+        .where(eq(auctions.id, auctionId));
+      await this.audit.record(tx, {
+        action: 'auction.settings_changed',
+        actorUserId: actor.userId,
+        organizationId: actor.orgId,
+        targetType: 'auction',
+        targetId: auctionId,
+        metadata: { ...input },
+      });
+    });
+    await this.store.setSettings(auctionId, settings);
+    await this.cache.invalidate(actor.orgId, auctionId);
+    return this.broadcastSnapshot(actor.orgId, auctionId);
   }
 
   private async requireRunning(orgId: string, auctionId: string): Promise<void> {
@@ -652,6 +709,13 @@ export class LiveService {
       squadMax: auction.squadMax,
       overseasMax: auction.overseasMax,
       bidMs: auction.bidSeconds ? auction.bidSeconds * 1000 : null,
+      settings: {
+        bidSeconds: auction.bidSeconds ?? this.env.LIVE_EXTEND_MS / 1000,
+        openSeconds: auction.openSeconds ?? this.env.LIVE_OPEN_MS / 1000,
+        breakSeconds: auction.breakSeconds ?? this.env.LIVE_NEXT_MS / 1000,
+        hideUpcoming: auction.hideUpcoming,
+        unsoldReturn: auction.unsoldReturn,
+      },
       increments: auction.increments,
       teams,
       lastLot: Number(last?.lot ?? 0),

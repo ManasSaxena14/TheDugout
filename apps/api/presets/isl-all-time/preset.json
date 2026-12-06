@@ -64,34 +64,6 @@
   ],
   "franchises": [
     {
-      "name": "Bengaluru FC",
-      "code": "BFC",
-      "primaryColor": "#0a4ea2",
-      "secondaryColor": "#e31e24",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/5/52/Bengaluru_FC_logo.svg"
-    },
-    {
-      "name": "Chennaiyin FC",
-      "code": "CFC",
-      "primaryColor": "#1f3f99",
-      "secondaryColor": "#f4b223",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/6/6c/Chennaiyin_FC_logo.svg"
-    },
-    {
-      "name": "East Bengal FC",
-      "code": "EBFC",
-      "primaryColor": "#c8102e",
-      "secondaryColor": "#f6c700",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/1/15/East_Bengal_FC_logo.svg"
-    },
-    {
-      "name": "FC Goa",
-      "code": "FCG",
-      "primaryColor": "#f26722",
-      "secondaryColor": "#1a3a8a",
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/2/22/FC_Goa_logo.svg"
-    },
-    {
       "name": "Kerala Blasters FC",
       "code": "KBFC",
       "primaryColor": "#fdb913",
@@ -106,11 +78,39 @@
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/3/32/Mohun_Bagan_Super_Giant.svg"
     },
     {
+      "name": "East Bengal FC",
+      "code": "EBFC",
+      "primaryColor": "#c8102e",
+      "secondaryColor": "#f6c700",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/1/15/East_Bengal_FC_logo.svg"
+    },
+    {
+      "name": "Bengaluru FC",
+      "code": "BFC",
+      "primaryColor": "#0a4ea2",
+      "secondaryColor": "#e31e24",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/5/52/Bengaluru_FC_logo.svg"
+    },
+    {
+      "name": "FC Goa",
+      "code": "FCG",
+      "primaryColor": "#f26722",
+      "secondaryColor": "#1a3a8a",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/2/22/FC_Goa_logo.svg"
+    },
+    {
       "name": "Mumbai City FC",
       "code": "MCFC",
       "primaryColor": "#39a9e0",
       "secondaryColor": "#14284b",
       "logoUrl": "https://upload.wikimedia.org/wikipedia/en/6/68/Mumbai_City_FC_logo.svg"
+    },
+    {
+      "name": "Chennaiyin FC",
+      "code": "CFC",
+      "primaryColor": "#1f3f99",
+      "secondaryColor": "#f4b223",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/6/6c/Chennaiyin_FC_logo.svg"
     },
     {
       "name": "NorthEast United FC",

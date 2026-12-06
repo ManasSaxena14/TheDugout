@@ -67,6 +67,7 @@ const envSchema = databaseEnvSchema
     // off the auctioneer brings each player up
     LIVE_AUTO_NEXT: booleanFlag.default(true),
     LIVE_NEXT_MS: z.coerce.number().int().min(0).max(60_000).default(liveTiming.nextMs),
+    LIVE_SALE_MS: z.coerce.number().int().min(0).max(20_000).default(liveTiming.saleMs),
     // The persistence worker: how often it polls, how long an unacknowledged event waits before
     // another attempt, how many attempts before it is set aside, and how often a replay is saved
     LIVE_WORKER_INTERVAL_MS: z.coerce.number().int().min(20).max(10_000).default(100),

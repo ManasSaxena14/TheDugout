@@ -51,6 +51,7 @@ import { movePurse, purseBalances } from './ledger.js';
 import { type PlayerRow, parsePlayers } from './player-csv.js';
 import { PresetsService } from './presets.service.js';
 import { arrangeLots } from './arrange-lots.js';
+import { teamOrder } from './team-order.js';
 
 export interface Actor extends MembershipContext {
   userId: string;
@@ -83,6 +84,8 @@ const rulesOf = (row: AuctionRow): AuctionRules => ({
   format: row.format,
   currency: row.currency,
   bidSeconds: row.bidSeconds,
+  openSeconds: row.openSeconds,
+  breakSeconds: row.breakSeconds,
   unsoldReturn: row.unsoldReturn,
   hideUpcoming: row.hideUpcoming,
 });
@@ -97,6 +100,8 @@ const rulesColumns = (rules: AuctionRules) => ({
   format: rules.format ?? 'open',
   currency: rules.currency ?? 'INR',
   bidSeconds: rules.bidSeconds ?? null,
+  openSeconds: rules.openSeconds ?? null,
+  breakSeconds: rules.breakSeconds ?? null,
   unsoldReturn: rules.unsoldReturn ?? true,
   hideUpcoming: rules.hideUpcoming ?? false,
 });
@@ -870,6 +875,8 @@ export class AuctionsService {
         primaryColor: input.primaryColor,
         secondaryColor: input.secondaryColor,
         logoUrl: input.logoUrl,
+        // After the teams already in, so a league keeps the order its preset lists them in
+        position: sql`(SELECT coalesce(max(position), 0) + 1 FROM franchises WHERE auction_id = ${auction.id})`,
       })
       .returning({ id: franchises.id })
       .catch((error: unknown) => this.franchiseConflict(error));
@@ -962,7 +969,7 @@ export class AuctionsService {
       .from(franchises)
       .leftJoin(users, eq(users.id, franchises.ownerUserId))
       .where(eq(franchises.auctionId, auction.id))
-      .orderBy(asc(franchises.name));
+      .orderBy(...teamOrder);
     const balances = await purseBalances(
       tx,
       teams.map((team) => team.franchise.id),

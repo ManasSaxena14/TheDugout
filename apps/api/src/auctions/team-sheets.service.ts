@@ -17,6 +17,7 @@ import { AppError, notFound } from '../common/app-error.js';
 import { DatabaseService } from '../database/database.service.js';
 import { auctions, franchises, players, teamSheets } from '../database/schema.js';
 import { type Actor, toPlayerSummary } from './auctions.service.js';
+import { teamOrder } from './team-order.js';
 
 const empty = (franchiseId: string): TeamSheet => ({
   franchiseId,
@@ -52,7 +53,7 @@ export class TeamSheetsService {
         .from(franchises)
         .innerJoin(auctions, eq(auctions.id, franchises.auctionId))
         .where(and(eq(franchises.auctionId, auctionId), eq(auctions.organizationId, actor.orgId)))
-        .orderBy(asc(franchises.name));
+        .orderBy(...teamOrder);
       const views: TeamSheetView[] = [];
       for (const team of teams) {
         const view = await this.read(tx, actor, team.id, team.ownerUserId);

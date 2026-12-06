@@ -1,7 +1,7 @@
-import { type FranchiseSummary, type LiveResult } from '@thedugout/shared';
+import { type FranchiseSummary, type LiveResult, liveTiming } from '@thedugout/shared';
 import gsap from 'gsap';
 import { Crown, RotateCcw } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { SaleRecord } from '../../lib/auction-record';
 import { useMoney } from '../../lib/money';
 import { STRIKE } from '../../lib/room-sound';
@@ -9,9 +9,10 @@ import { prefersReducedMotion } from '../motion/motion';
 import { Crest } from '../ui/Crest';
 import { PlayerPhoto } from '../ui/PlayerPhoto';
 
-// Short, as the next player is already up behind it; a record is given a moment longer
-const HOLD_MS = 2100;
-const RECORD_HOLD_MS = 3200;
+// The server holds the next player back for liveTiming.saleMs, so the moment plays out in full and
+// fades before anyone can bid again. The margin covers the result reaching this screen a little late.
+const EXIT_S = 0.35;
+const HOLD_MS = liveTiming.saleMs - EXIT_S * 1000 - 250;
 
 interface Piece {
   x: number;
@@ -218,19 +219,33 @@ export function HammerOverlay({
   const accent = sold ? team.primaryColor : '#625b63';
   const paid = result.price ?? 0;
   const best = sold && record ? record : null;
-  const hold = best ? RECORD_HOLD_MS : HOLD_MS;
+  // Fades out rather than vanishing, once, whether the time ran out or someone dismissed it
+  const leaving = useRef(false);
+  const leave = useCallback(() => {
+    if (leaving.current) return;
+    leaving.current = true;
+    const element = root.current;
+    if (!element) return done.current();
+    gsap.to(element, {
+      opacity: 0,
+      scale: prefersReducedMotion() ? 1 : 1.015,
+      duration: EXIT_S,
+      ease: 'power2.in',
+      onComplete: () => done.current(),
+    });
+  }, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => done.current(), hold);
+    const timer = setTimeout(leave, HOLD_MS);
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') done.current();
+      if (event.key === 'Escape') leave();
     };
     window.addEventListener('keydown', onKey);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('keydown', onKey);
     };
-  }, [hold]);
+  }, [leave]);
 
   useLayoutEffect(() => {
     const element = root.current;
@@ -491,8 +506,8 @@ export function HammerOverlay({
     <div
       ref={root}
       role="alert"
-      onClick={onDone}
-      className="fixed inset-0 z-[60] grid cursor-pointer place-items-center overflow-hidden bg-pit/90 backdrop-blur-md"
+      onClick={leave}
+      className="fixed inset-0 z-[60] grid cursor-pointer place-items-center overflow-hidden bg-pit/95 will-change-[opacity,transform]"
     >
       {sold && (
         <>
