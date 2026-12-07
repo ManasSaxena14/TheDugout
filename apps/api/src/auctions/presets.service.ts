@@ -16,6 +16,7 @@ import {
   auctionModes,
   type PresetMode,
   coachesFor,
+  managerSeats,
   megaSquadRange,
   sideSizes,
   type Sport,
@@ -435,7 +436,7 @@ export function modesFor(
     },
     mini: {
       mode: 'mini',
-      label: `${side}-player mini`,
+      label: `${side + managerSeats(sport)}-player mini`,
       purse: Math.round(rules.purse * 0.8),
       squadMin: side,
       squadMax: side,

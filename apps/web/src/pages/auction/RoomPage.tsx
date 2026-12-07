@@ -14,6 +14,7 @@ import {
   playerRoleLabels,
   sideNames,
   teamsInPlay,
+  managerSeats,
 } from '@thedugout/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -833,8 +834,10 @@ export function RoomPage() {
             standing={
               result.franchiseId && snapshot?.teams[result.franchiseId]
                 ? {
-                    squad: snapshot.teams[result.franchiseId]!.squad,
-                    squadMax: auction.rules.squadMax,
+                    squad:
+                      snapshot.teams[result.franchiseId]!.squad +
+                      snapshot.teams[result.franchiseId]!.coaches,
+                    squadMax: auction.rules.squadMax + managerSeats(auction.sport),
                     purse: snapshot.teams[result.franchiseId]!.purse,
                   }
                 : undefined

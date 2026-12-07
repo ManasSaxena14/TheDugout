@@ -510,7 +510,11 @@ describe('live auction', () => {
       const { lot } = await openLot(owner.browser, base);
       const ack = await bid(owner.userId, auction.id, team, lot!.basePrice);
       if (lot!.role !== 'coach') {
-        expect(ack).toMatchObject({ ok: false, code: 'squad_full' });
+        // With every player place filled, the last place is kept for the manager
+        expect(ack).toMatchObject({
+          ok: false,
+          code: coachesSeen === 0 ? 'manager_only' : 'squad_full',
+        });
       } else if (coachesSeen++ === 0) {
         expect(ack.ok).toBe(true);
         const sold = await owner.browser.post(`${base}/live/sold`);

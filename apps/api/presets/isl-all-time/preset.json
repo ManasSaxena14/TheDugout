@@ -45,7 +45,7 @@
     },
     {
       "mode": "mini",
-      "label": "11-player mini",
+      "label": "12-player mini",
       "purse": 160000000,
       "squadMin": 11,
       "squadMax": 11,

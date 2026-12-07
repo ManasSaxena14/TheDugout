@@ -26,7 +26,7 @@ local cached = redis.call('GET', KEYS[3])
 if cached then return cached end
 
 local s = redis.call('HMGET', KEYS[1], 'phase', 'playerId', 'price', 'leader', 'deadline', 'seq',
-  'overseas', 'squadMax', 'overseasMax', 'increments', 'format', 'bidMs', 'coach')
+  'overseas', 'squadMax', 'overseasMax', 'increments', 'format', 'bidMs', 'coach', 'managers')
 local function reply(body)
   local encoded = cjson.encode(body)
   redis.call('SET', KEYS[3], encoded, 'EX', 120)
@@ -64,6 +64,10 @@ if s[13] == '1' then
   end
 else
   if tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0') >= tonumber(s[8]) then
+    -- A football team with every player place filled can still sign its manager, and only that
+    if s[14] == '1' and tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0') == 0 then
+      return reject('manager_only')
+    end
     return reject('squad_full')
   end
   if s[7] == '1' and tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0') >= tonumber(s[9]) then
@@ -93,7 +97,7 @@ local cached = redis.call('GET', KEYS[3])
 if cached then return cached end
 
 local s = redis.call('HMGET', KEYS[1], 'phase', 'playerId', 'base', 'deadline', 'seq', 'overseas',
-  'squadMax', 'overseasMax', 'coach')
+  'squadMax', 'overseasMax', 'coach', 'managers')
 local function reply(body)
   local encoded = cjson.encode(body)
   redis.call('SET', KEYS[3], encoded, 'EX', 120)
@@ -116,6 +120,9 @@ if s[9] == '1' then
   end
 else
   if tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0') >= tonumber(s[7]) then
+    if s[10] == '1' and tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0') == 0 then
+      return reject('manager_only')
+    end
     return reject('squad_full')
   end
   if s[6] == '1' and tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0') >= tonumber(s[8]) then

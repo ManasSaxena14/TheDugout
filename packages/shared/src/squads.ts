@@ -21,10 +21,15 @@ export const sideNames: Record<Sport, string> = {
 // buy still has a choice. A coach is bought on top of the squad and never plays.
 export const coachesFor = (teams: number) => teams + 2;
 
-// A squad size in words: "11 players", or in football "11 players + 1 manager"
+// The places in a squad beyond its players: one in football, kept for the manager
+export const managerSeats = (sport: Sport) => (sport === 'football' ? 1 : 0);
+
+// A squad size in words: "11 players", or in football "12: 11 players + 1 manager"
 export function squadLabel(sport: Sport, min: number, max: number): string {
-  const players = min === max ? `${max} players` : `${min}–${max} players`;
-  return sport === 'football' ? `${players} + 1 manager` : players;
+  const range = (low: number, high: number) => (low === high ? `${high}` : `${low}–${high}`);
+  const seat = managerSeats(sport);
+  if (seat === 0) return `${range(min, max)} players`;
+  return `${range(min + seat, max + seat)}: ${range(min, max)} players + 1 manager`;
 }
 
 // The players in a squad, leaving out a manager, who is bought on top of it

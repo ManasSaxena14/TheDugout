@@ -6,6 +6,7 @@ import {
   type PlayerRole,
   playerRoleLabels,
   rolesBySport,
+  managerSeats,
 } from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
@@ -86,7 +87,8 @@ export function TeamsPanel({
         const live = snapshot?.teams[team.id];
         const purse = live?.purse ?? team.purseRemaining;
         const squad = squads.get(team.id);
-        const size = live?.squad ?? team.squadSize;
+        // A football squad counts its manager in a place of its own
+        const size = live ? live.squad + live.coaches : team.squadSize + team.coachCount;
         const leading = leader === team.id;
         const yours = biddable.has(team.id) && biddable.size === 1;
         return (
@@ -124,7 +126,7 @@ export function TeamsPanel({
                       <span className="shrink-0 font-semibold text-ice">Leading</span>
                     ) : (
                       <span className="shrink-0 tabular">
-                        {size}/{auction.rules.squadMax}
+                        {size}/{auction.rules.squadMax + managerSeats(auction.sport)}
                       </span>
                     )}
                   </p>

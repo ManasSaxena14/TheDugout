@@ -3,6 +3,7 @@ import {
   bidClockOptions,
   formatMoney,
   type PresetMode,
+  managerSeats,
 } from '@thedugout/shared';
 import { Check, Minus, Plus } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
@@ -122,7 +123,7 @@ export function FormatPicker({
                     selected ? 'text-paddle' : 'text-chalk',
                   )}
                 >
-                  {mode.squadMax}
+                  {mode.squadMax + managerSeats(preset.sport)}
                 </span>
                 <SelectedMark on={selected} />
               </span>

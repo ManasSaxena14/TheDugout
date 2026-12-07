@@ -107,6 +107,8 @@ export interface LoadInput {
   orgId: string;
   squadMax: number;
   overseasMax: number;
+  // Football: every team also has a place kept for its manager
+  managers?: boolean;
   // The room's own time per bid; null keeps the server default
   bidMs?: number | null;
   // The pace and visibility in force, with the server's defaults filled in
@@ -196,6 +198,7 @@ export class LiveStore {
         orgId: input.orgId,
         squadMax: input.squadMax,
         overseasMax: input.overseasMax,
+        managers: input.managers ? '1' : '0',
         bidMs: input.bidMs ?? '',
         settings: JSON.stringify(input.settings),
         increments: JSON.stringify(input.increments),

@@ -736,6 +736,7 @@ export class LiveService {
       orgId,
       squadMax: auction.squadMax,
       overseasMax: auction.overseasMax,
+      managers: auction.sport === 'football',
       bidMs: auction.bidSeconds ? auction.bidSeconds * 1000 : null,
       settings: {
         bidSeconds: auction.bidSeconds ?? this.env.LIVE_EXTEND_MS / 1000,

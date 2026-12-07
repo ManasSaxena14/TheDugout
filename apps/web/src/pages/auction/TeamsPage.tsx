@@ -1,5 +1,10 @@
 import { useMoney } from '../../lib/money';
-import { type AuctionDetail, type FranchiseSummary, franchiseInputSchema } from '@thedugout/shared';
+import {
+  type AuctionDetail,
+  type FranchiseSummary,
+  franchiseInputSchema,
+  managerSeats,
+} from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ClipboardList, Hand, Plus, Trash2, UserCheck } from 'lucide-react';
 import { Link } from 'react-router';
@@ -197,7 +202,8 @@ function TeamCard({ team }: { team: FranchiseSummary }) {
           </div>
           <p className="mt-2 flex justify-between text-small text-haze tabular">
             <span>
-              Squad {team.squadSize}/{auction.rules.squadMax}
+              Squad {team.squadSize + team.coachCount}/
+              {auction.rules.squadMax + managerSeats(auction.sport)}
             </span>
             {auction.sport === 'football' && (
               <span>{team.coachCount > 0 ? 'Manager signed' : 'No manager'}</span>
