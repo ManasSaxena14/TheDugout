@@ -28,7 +28,7 @@ const short: Record<PlayerRole, string> = {
   defender: 'DEF',
   midfielder: 'MID',
   forward: 'FWD',
-  coach: 'HC',
+  coach: 'MGR',
   raider: 'RAID',
   kabaddi_defender: 'DEF',
   kabaddi_all_rounder: 'AR',

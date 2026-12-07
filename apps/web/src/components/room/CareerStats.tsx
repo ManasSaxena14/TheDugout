@@ -29,7 +29,7 @@ function keyFigures(
           },
           { label: 'Caps', value: football.caps },
         ],
-        source: `Coaching ${coaching.from.slice(0, 4)}–${coaching.to.slice(0, 4)} · ${coaching.teams.slice(0, 3).join(', ')}`,
+        source: `Managed ${coaching.from.slice(0, 4)}–${coaching.to.slice(0, 4)} · ${coaching.teams.slice(0, 3).join(', ')}`,
       };
     }
     const perGame = football.leagueApps > 0 ? football.leagueGoals / football.leagueApps : 0;

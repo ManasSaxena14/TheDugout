@@ -205,7 +205,7 @@ export const playerRoleLabels: Record<PlayerRole, string> = {
   defender: 'Defender',
   midfielder: 'Midfielder',
   forward: 'Forward',
-  coach: 'Head coach',
+  coach: 'Manager',
   raider: 'Raider',
   kabaddi_defender: 'Defender',
   kabaddi_all_rounder: 'All-rounder',
@@ -513,8 +513,10 @@ export interface FranchiseSummary {
   // The server bids for this team
   bot: boolean;
   purseRemaining: number;
+  // Players bought; a football manager is counted on its own
   squadSize: number;
   overseasCount: number;
+  coachCount: number;
 }
 
 export interface PoolStats {
@@ -584,6 +586,9 @@ export interface PresetMode {
   overseasMax: number;
   // null for the whole player list
   poolSize: number | null;
+  // What the pool holds: players, and in football the managers bought on top of the squad
+  players: number;
+  coaches: number;
 }
 
 // Set on presets that are promoted on the home page

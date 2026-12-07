@@ -1,4 +1,9 @@
-import { type AuctionDetail, squadAdvice, type TeamSheetView } from '@thedugout/shared';
+import {
+  type AuctionDetail,
+  squadAdvice,
+  squadPlayers,
+  type TeamSheetView,
+} from '@thedugout/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Check, CircleAlert, Lightbulb } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -46,8 +51,9 @@ export function SquadAdvice({
   const advice = squadAdvice(auction.sport, squad, auction.rules);
   const needs = advice.filter((item) => item.tone === 'need').slice(0, 5);
   const covered = advice.filter((item) => item.tone === 'good').slice(0, 4);
-  const short = auction.rules.squadMin - squad.length;
-  const places = auction.rules.squadMax - squad.length;
+  const players = squadPlayers(squad).length;
+  const short = auction.rules.squadMin - players;
+  const places = auction.rules.squadMax - players;
 
   return (
     <section

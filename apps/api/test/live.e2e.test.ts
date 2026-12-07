@@ -272,6 +272,7 @@ describe('live auction', () => {
       purse: auction.rules.purse - lot!.basePrice,
       squad: 1,
       overseas: lot!.overseas ? 1 : 0,
+      coaches: 0,
     });
 
     const detail = (await owner.browser.get(base)).json<{ auction: AuctionDetail }>().auction;
@@ -492,6 +493,38 @@ describe('live auction', () => {
     expect(created.statusCode).toBe(400);
   });
 
+  it('lets a full football squad sign one manager on top, and never a second', async () => {
+    const { owner, auction, base } = await runningAuction({
+      presetId: 'ucl-all-time',
+      mode: 'small',
+    });
+    // Every size of football room holds a coach for each team and two more
+    expect(auction.pool.byRole.coach).toBe(auction.franchises.length + 2);
+    await start(owner.browser, base, auction.version);
+    const team = auction.franchises[0]!.id;
+    const redis = t.app.get(RedisService).client;
+    await redis.hset(`live:{${auction.id}}:teams`, `s:${team}`, auction.rules.squadMax);
+
+    let coachesSeen = 0;
+    for (let i = 0; i < 80 && coachesSeen < 2; i++) {
+      const { lot } = await openLot(owner.browser, base);
+      const ack = await bid(owner.userId, auction.id, team, lot!.basePrice);
+      if (lot!.role !== 'coach') {
+        expect(ack).toMatchObject({ ok: false, code: 'squad_full' });
+      } else if (coachesSeen++ === 0) {
+        expect(ack.ok).toBe(true);
+        const sold = await owner.browser.post(`${base}/live/sold`);
+        const after = sold.json<{ snapshot: LiveSnapshot }>().snapshot;
+        expect(after.teams[team]).toMatchObject({ squad: auction.rules.squadMax, coaches: 1 });
+        continue;
+      } else {
+        expect(ack).toMatchObject({ ok: false, code: 'coach_full' });
+      }
+      expect((await owner.browser.post(`${base}/live/unsold`)).statusCode).toBe(200);
+    }
+    expect(coachesSeen).toBe(2);
+  });
+
   it('rebuilds a running auction from PostgreSQL after Redis loses it', async () => {
     const { owner, auction, base } = await runningAuction();
     await start(owner.browser, base, auction.version);
@@ -510,6 +543,7 @@ describe('live auction', () => {
       purse: auction.rules.purse - lot!.basePrice,
       squad: 1,
       overseas: lot!.overseas ? 1 : 0,
+      coaches: 0,
     });
     const next = await openLot(owner.browser, base);
     expect(next.lot!.lot).toBe(2);

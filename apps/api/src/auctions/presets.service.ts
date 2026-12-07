@@ -15,6 +15,7 @@ import {
   type PlayerStats,
   auctionModes,
   type PresetMode,
+  coachesFor,
   megaSquadRange,
   sideSizes,
   type Sport,
@@ -382,6 +383,7 @@ export class PresetsService {
         file.modes ?? [],
         rows.length,
         file.franchises.length,
+        rows.filter((row) => row.input.role === 'coach').length,
       ),
       homeCountry: file.rules.homeCountry,
       players: rows,
@@ -405,17 +407,23 @@ const crestOf = (team: {
 
 // The three modes of a league. A preset can spell each one out; otherwise mega is the preset's own
 // rules with the whole list, mini is one playing side from a random 135, and small is five players
-// from sixty. A pool never asks for more players than the list has.
+// from sixty. A pool never asks for more players than the list has. A football pool also holds a
+// manager for every team and two more, bought on top of the squad.
+type ModeRules = Omit<PresetMode, 'players' | 'coaches'>;
+
 export function modesFor(
   sport: Sport,
   rules: AuctionRules,
-  given: PresetMode[],
+  given: ModeRules[],
   listSize: number,
   teams = 0,
+  listCoaches = 0,
 ): PresetMode[] {
   // A mini auction asks every team to buy one playing side
   const side = sideSizes[sport];
-  const defaults: Record<PresetMode['mode'], PresetMode> = {
+  const coaches = sport === 'football' ? Math.min(listCoaches, coachesFor(teams)) : 0;
+  const outfield = listSize - (sport === 'football' ? listCoaches : 0);
+  const defaults: Record<PresetMode['mode'], ModeRules> = {
     mega: {
       mode: 'mega',
       label: 'Mega auction',
@@ -447,16 +455,19 @@ export function modesFor(
   return auctionModes.map((mode) => {
     const chosen = given.find((item) => item.mode === mode) ?? defaults[mode];
     const poolSize =
-      chosen.poolSize !== null && chosen.poolSize < listSize ? chosen.poolSize : null;
-    if (mode !== 'mega') return { ...chosen, poolSize };
+      chosen.poolSize !== null && chosen.poolSize < outfield + coaches ? chosen.poolSize : null;
+    const players = poolSize === null ? outfield : poolSize - coaches;
+    if (mode !== 'mega') return { ...chosen, poolSize, players, coaches };
     // A mega squad is a full side plus a bench: every team buys at least the smallest size the
     // sport allows (20 in cricket and football) and may go up to the largest (25)
-    const sizes = megaSquadRange(sport, poolSize ?? listSize, teams);
+    const sizes = megaSquadRange(sport, players, teams);
     const squadMin = sizes[0]!;
     const squadMax = sizes.at(-1)!;
     return {
       ...chosen,
       poolSize,
+      players,
+      coaches,
       squadMin,
       squadMax,
       overseasMax: Math.min(chosen.overseasMax, squadMax),

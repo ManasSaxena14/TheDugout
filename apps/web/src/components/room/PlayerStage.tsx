@@ -45,7 +45,7 @@ export function PlayerStage({
       : lot.style === 'pace'
         ? 'Pace'
         : lot.role === 'coach'
-          ? 'Coaches'
+          ? 'Managers'
           : `${playerRoleLabels[lot.role]}s`;
 
   return (

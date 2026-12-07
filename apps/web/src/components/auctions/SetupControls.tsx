@@ -129,13 +129,16 @@ export function FormatPicker({
               <span className="shout text-body leading-tight">{mode.label}</span>
               <dl className="grid gap-1 text-small">
                 <Fact label="Purse">{formatMoney(mode.purse, preset.currency)}</Fact>
-                <Fact label="Squad">
+                <Fact label="Squad" extra={preset.sport === 'football' ? '+ 1 manager' : undefined}>
                   {mode.squadMin === mode.squadMax
                     ? `${mode.squadMax} players`
-                    : `${mode.squadMin}–${mode.squadMax}`}
+                    : `${mode.squadMin}–${mode.squadMax} players`}
                 </Fact>
-                <Fact label="Pool">
-                  {mode.poolSize === null ? `All ${preset.playerCount}` : `Random ${mode.poolSize}`}
+                <Fact
+                  label="Pool"
+                  extra={mode.coaches > 0 ? `+ ${mode.coaches} managers` : undefined}
+                >
+                  {mode.poolSize === null ? 'All' : 'Random'} {mode.players}
                 </Fact>
               </dl>
             </label>
@@ -145,16 +148,29 @@ export function FormatPicker({
       <p className="mt-3 text-small text-haze">
         Mini and sprint pools are drawn at random with the league’s mix of roles, so every team can
         build a whole side. Two fifths of each pool come from the league’s best players.
+        {preset.sport === 'football' &&
+          ' Every football pool has a manager for each team and two more. The manager runs the side from the touchline: bought on top of the squad, never in the starting XI.'}
       </p>
     </fieldset>
   );
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({
+  label,
+  extra,
+  children,
+}: {
+  label: string;
+  extra?: string | undefined;
+  children: ReactNode;
+}) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-haze">{label}</dt>
-      <dd className="font-semibold whitespace-nowrap tabular">{children}</dd>
+      <dd className="text-right font-semibold whitespace-nowrap tabular">
+        {children}
+        {extra && <span className="block font-normal text-mist">{extra}</span>}
+      </dd>
     </div>
   );
 }

@@ -46,8 +46,10 @@ export interface LiveLot {
 
 export interface LiveTeam {
   purse: number;
+  // Players bought; a football manager is counted in coaches instead
   squad: number;
   overseas: number;
+  coaches: number;
 }
 
 export interface LiveResult {
@@ -59,6 +61,7 @@ export interface LiveResult {
   price: number | null;
   seq: number;
   overseas?: boolean;
+  coach?: boolean;
   lot?: number;
 }
 
@@ -131,6 +134,7 @@ export const bidRejections = [
   'insufficient_purse',
   'squad_full',
   'overseas_full',
+  'coach_full',
   'not_allowed',
   'rate_limited',
   'below_base',
@@ -147,6 +151,7 @@ export const bidRejectionMessages: Record<BidRejection, string> = {
   insufficient_purse: 'Not enough purse left for this bid',
   squad_full: 'This squad is full',
   overseas_full: 'This squad has its maximum overseas players',
+  coach_full: 'This team already has its manager',
   not_allowed: 'You cannot bid for that team',
   rate_limited: 'Slow down a little',
   below_base: 'A sealed bid must be at least the base price',

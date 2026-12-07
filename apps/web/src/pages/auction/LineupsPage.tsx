@@ -9,6 +9,7 @@ import {
   sideNames,
   sideSizes,
   type Sport,
+  squadPlayers,
   suggestedSheet,
   type TeamSheet,
   type TeamReview,
@@ -40,7 +41,10 @@ function sideOf(
   squad: PlayerSummary[],
 ): { playing: Placed[]; bench: PlayerSummary[]; coach: PlayerSummary | undefined } {
   const byId = new Map(squad.map((p) => [p.id, p]));
-  const coach = sheet.headCoachId ? byId.get(sheet.headCoachId) : undefined;
+  // The manager named on the sheet, or else the one the team bought
+  const coach =
+    (sheet.headCoachId ? byId.get(sheet.headCoachId) : undefined) ??
+    squad.find((p) => p.role === 'coach');
   let playing: Placed[];
   if (sheet.formation) {
     playing = formationSlots(sheet.formation).flatMap((slot) => {
@@ -48,9 +52,9 @@ function sideOf(
       return player ? [{ label: slot.label, player }] : [];
     });
   } else {
-    const order = sport === 'cricket' ? sheet.battingOrder : squad.map((p) => p.id);
+    const order = sport === 'cricket' ? sheet.battingOrder : squadPlayers(squad).map((p) => p.id);
     playing = order
-      .slice(0, sport === 'cricket' ? sideSizes.cricket : squad.length)
+      .slice(0, sport === 'cricket' ? sideSizes.cricket : order.length)
       .flatMap((id, i) => {
         const player = byId.get(id);
         return player ? [{ label: String(i + 1), player }] : [];
@@ -232,6 +236,33 @@ function LineupCard({
             {sheet.formation ? formationLabel(sheet.formation) : playerCount(playing.length)}
           </span>
         </p>
+        {sport === 'football' && (
+          <div className="flex items-center gap-3 rounded-control bg-pit/60 px-3 py-2 shadow-[inset_0_0_0_1px_var(--color-rail)]">
+            {coach ? (
+              <>
+                <PlayerPhoto
+                  name={coach.name}
+                  imageUrl={coach.imageUrl}
+                  accent={team.primaryColor}
+                  className="size-11 shrink-0"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-body font-semibold text-chalk">
+                    {coach.name}
+                  </span>
+                  <span className="block truncate text-caption text-haze">
+                    Manager, on the touchline
+                  </span>
+                </span>
+                <span className="tag inline-flex h-6 shrink-0 items-center rounded-full px-2 font-bold text-mist shadow-[inset_0_0_0_1px_var(--color-rail-strong)]">
+                  MGR
+                </span>
+              </>
+            ) : (
+              <span className="text-small text-haze">No manager signed</span>
+            )}
+          </div>
+        )}
         <ol className="flex flex-col gap-1.5">
           {playing.map(({ label, player }) => (
             <li key={player.id} className="flex items-center gap-3 py-1">
@@ -257,11 +288,6 @@ function LineupCard({
             </li>
           ))}
         </ol>
-        {coach && (
-          <p className="text-small text-haze">
-            Head coach <span className="text-chalk">{coach.name}</span>
-          </p>
-        )}
         {bench.length > 0 && (
           <div className="mt-auto border-t border-rail pt-3">
             <p className="tag text-haze tabular">Bench · {bench.length}</p>

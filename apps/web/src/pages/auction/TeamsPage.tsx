@@ -199,6 +199,9 @@ function TeamCard({ team }: { team: FranchiseSummary }) {
             <span>
               Squad {team.squadSize}/{auction.rules.squadMax}
             </span>
+            {auction.sport === 'football' && (
+              <span>{team.coachCount > 0 ? 'Manager signed' : 'No manager'}</span>
+            )}
             {auction.rules.overseasMax < auction.rules.squadMax && (
               <span>
                 Overseas {team.overseasCount}/{auction.rules.overseasMax}
@@ -217,7 +220,7 @@ function TeamCard({ team }: { team: FranchiseSummary }) {
             {
               {
                 cricket: 'Batting order',
-                football: 'Formation and coach',
+                football: 'Formation and manager',
                 kabaddi: 'Playing seven',
                 basketball: 'Starting five',
                 wrestling: 'Team captain',

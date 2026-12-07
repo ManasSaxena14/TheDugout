@@ -184,6 +184,7 @@ export class LiveStore {
       teamFields[`p:${id}`] = team.purse;
       teamFields[`s:${id}`] = team.squad;
       teamFields[`o:${id}`] = team.overseas;
+      teamFields[`c:${id}`] = team.coaches;
     }
     const transaction = this.redis
       .multi()
@@ -206,6 +207,7 @@ export class LiveStore {
         price: input.lot?.price ?? '',
         leader: input.lot?.leaderId ?? '',
         overseas: input.lot?.details.overseas ? '1' : '0',
+        coach: input.lot?.details.role === 'coach' ? '1' : '0',
         deadline: '',
         remaining: input.lot?.remainingMs ?? '',
         recovered: input.lot ? '1' : '',
@@ -274,10 +276,11 @@ export class LiveStore {
     const teamMap: Record<string, LiveTeam> = {};
     for (const [field, value] of Object.entries(teams)) {
       const [kind, id] = [field.slice(0, 1), field.slice(2)];
-      const team = (teamMap[id] ??= { purse: 0, squad: 0, overseas: 0 });
+      const team = (teamMap[id] ??= { purse: 0, squad: 0, overseas: 0, coaches: 0 });
       if (kind === 'p') team.purse = Number(value);
       if (kind === 's') team.squad = Number(value);
       if (kind === 'o') team.overseas = Number(value);
+      if (kind === 'c') team.coaches = Number(value);
     }
 
     const details = live.lot ? (JSON.parse(live.lot) as LotDetails) : null;
@@ -597,6 +600,7 @@ export class LiveStore {
         lot.basePrice,
         lot.overseas ? 1 : 0,
         openMs,
+        lot.role === 'coach' ? 1 : 0,
       ),
     ) as { ok: boolean; seq?: number };
     if (!reply.ok) return null;

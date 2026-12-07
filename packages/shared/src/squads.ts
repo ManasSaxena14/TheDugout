@@ -17,6 +17,20 @@ export const sideNames: Record<Sport, string> = {
   wrestling: 'Main card',
 };
 
+// The managers a football room puts up: one for every team and two more, so the last team to
+// buy still has a choice. A coach is bought on top of the squad and never plays.
+export const coachesFor = (teams: number) => teams + 2;
+
+// A squad size in words: "11 players", or in football "11 players + 1 manager"
+export function squadLabel(sport: Sport, min: number, max: number): string {
+  const players = min === max ? `${max} players` : `${min}–${max} players`;
+  return sport === 'football' ? `${players} + 1 manager` : players;
+}
+
+// The players in a squad, leaving out a manager, who is bought on top of it
+export const squadPlayers = <T extends { role: PlayerRole }>(squad: readonly T[]): T[] =>
+  squad.filter((player) => player.role !== 'coach');
+
 // The squad sizes a mega auction offers: a full playing side plus a real bench. A pool can only
 // fill so many squads, so the top end comes down for a small list.
 const megaRanges: Record<Sport, [number, number]> = {
@@ -158,7 +172,7 @@ export function squadAdvice(
       'midfield wins the ball and makes the play',
     );
     atLeast(has(squad, ['forward']), need(deep ? 4 : 2), 'forwards', 'goals win matches');
-    atLeast(has(squad, ['coach']), 1, 'head coach', 'a side needs a manager on the touchline');
+    atLeast(has(squad, ['coach']), 1, 'manager', 'a side needs a manager on the touchline');
     const outfield = squad.filter((p) => p.role !== 'goalkeeper' && p.role !== 'coach');
     check(
       outfield.some(
@@ -245,7 +259,7 @@ export function squadAdvice(
     }
   }
 
-  const left = room.squadMin - squad.length;
+  const left = room.squadMin - squadPlayers(squad).length;
   if (left > 0) {
     advice.unshift({
       tone: 'need',

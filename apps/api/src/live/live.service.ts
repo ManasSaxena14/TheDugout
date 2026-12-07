@@ -504,10 +504,29 @@ export class LiveService {
     const { squadMax } = await this.store.limits(auctionId);
     const teams = Object.values((await this.store.snapshot(auctionId))?.teams ?? {});
     if (squadMax > 0 && teams.length > 0 && teams.every((team) => team.squad >= squadMax)) {
-      return true;
+      // A football side also needs its manager, while there are coaches left to buy
+      if (teams.every((team) => team.coaches >= 1)) return true;
+      if (!(await this.coachesLeft(orgId, auctionId))) return true;
     }
     if ((await this.remainingLots(orgId, auctionId)) > 0) return false;
     return !(await this.unsoldCanReturn(orgId, auctionId));
+  }
+
+  private coachesLeft(orgId: string, auctionId: string): Promise<boolean> {
+    return this.database.withTenant({ orgId }, async (tx) => {
+      const [row] = await tx
+        .select({ id: players.id })
+        .from(players)
+        .where(
+          and(
+            eq(players.auctionId, auctionId),
+            eq(players.role, 'coach'),
+            ne(players.status, 'sold'),
+          ),
+        )
+        .limit(1);
+      return Boolean(row);
+    });
   }
 
   // Unsold players get one more round once the list runs out, as in a real auction's accelerated
@@ -662,8 +681,9 @@ export class LiveService {
     const squads = await tx
       .select({
         franchiseId: players.franchiseId,
-        squad: count(),
-        overseas: sql<number>`count(*) FILTER (WHERE ${players.overseas})::int`,
+        squad: sql<number>`count(*) FILTER (WHERE ${players.role} <> 'coach')::int`,
+        overseas: sql<number>`count(*) FILTER (WHERE ${players.overseas} AND ${players.role} <> 'coach')::int`,
+        coaches: sql<number>`count(*) FILTER (WHERE ${players.role} = 'coach')::int`,
       })
       .from(players)
       .where(and(eq(players.auctionId, auctionId), eq(players.status, 'sold')))
@@ -675,6 +695,7 @@ export class LiveService {
         purse: balances.get(team.id) ?? 0,
         squad: squad?.squad ?? 0,
         overseas: squad?.overseas ?? 0,
+        coaches: squad?.coaches ?? 0,
       };
     }
     return map;
@@ -810,7 +831,7 @@ export class LiveService {
       }
     }
     for (const [id, team] of Object.entries(live.teams)) {
-      for (const field of ['purse', 'squad', 'overseas'] as const) {
+      for (const field of ['purse', 'squad', 'overseas', 'coaches'] as const) {
         const fromLog = replayed.teams[id]?.[field];
         const fromBooks = database[id]?.[field];
         if (pending === 0 && fromLog !== team[field]) {

@@ -39,7 +39,7 @@ const kindsBySport: Record<Sport, Kind[]> = {
     { name: 'Midfielders', test: byRole('midfielder') },
     { name: 'Defenders', test: byRole('defender') },
     { name: 'Goalkeepers', test: byRole('goalkeeper') },
-    { name: 'Head coaches', test: byRole('coach') },
+    { name: 'Managers', test: byRole('coach') },
   ],
   kabaddi: [
     { name: 'Raiders', test: byRole('raider') },

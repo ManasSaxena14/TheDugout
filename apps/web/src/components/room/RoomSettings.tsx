@@ -40,14 +40,18 @@ export function RoomSettings({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-control px-3 text-left text-small text-haze transition-colors hover:bg-stand hover:text-chalk"
+        className="flex min-h-14 w-full items-center justify-between gap-4 rounded-control bg-stand px-4 py-3 text-left shadow-[inset_0_0_0_1px_var(--color-rail)] transition-[background-color,scale] duration-150 ease-snap hover:bg-tier active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paddle"
       >
-        <span className="flex min-w-0 items-center gap-2">
-          <SlidersHorizontal aria-hidden className="size-4 shrink-0" />
-          <span className="font-semibold text-mist">Room settings</span>
-          <span className="truncate tabular">{settingsSummary(settings)}</span>
+        <span className="flex min-w-0 items-center gap-3">
+          <SlidersHorizontal aria-hidden className="size-5 shrink-0 text-chalk" />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-body font-semibold text-chalk">Room settings</span>
+            <span className="truncate text-small text-haze tabular">
+              {settingsSummary(settings)}
+            </span>
+          </span>
         </span>
-        <span className="shrink-0 font-semibold text-ice">Change</span>
+        <span className="shrink-0 text-body font-semibold text-ice">Change</span>
       </button>
 
       <Sheet

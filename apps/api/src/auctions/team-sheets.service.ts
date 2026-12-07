@@ -10,6 +10,7 @@ import {
   type TeamSheet,
   type TeamSheetView,
   type teamSheetRequestSchema,
+  squadPlayers,
 } from '@thedugout/shared';
 import { and, asc, eq } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -137,7 +138,7 @@ export class TeamSheetsService {
         );
       }
       if (placed.some((id) => roleOf.get(id) === 'coach')) {
-        throw new AppError('validation_failed', 'A head coach cannot play in the side');
+        throw new AppError('validation_failed', 'A manager cannot play in the side');
       }
       for (const [label, id] of [
         ['captain', input.captainId],
@@ -151,7 +152,7 @@ export class TeamSheetsService {
         throw new AppError('validation_failed', 'The captain and vice-captain must be different');
       }
       if (input.headCoachId && roleOf.get(input.headCoachId) !== 'coach') {
-        throw new AppError('validation_failed', 'The head coach must be a coach this team bought');
+        throw new AppError('validation_failed', 'The manager must be one this team bought');
       }
       const [auction] = await tx
         .select({ sport: auctions.sport })
@@ -165,7 +166,7 @@ export class TeamSheetsService {
       }
       // Only someone in the playing side can lead it on the field
       const sport = auction?.sport ?? 'cricket';
-      const side = playingSide(sport, input, squad.length);
+      const side = playingSide(sport, input, squadPlayers(squad).length);
       for (const [label, id] of [
         ['captain', input.captainId],
         ['vice-captain', input.viceCaptainId],

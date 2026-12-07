@@ -147,7 +147,7 @@ describe('cricket team sheets', () => {
 });
 
 describe('football team sheets', () => {
-  it('places players in a formation and names a head coach the team bought', async () => {
+  it('places players in a formation and names a manager the team bought', async () => {
     const owner = await signUp(t);
     const { auction, base } = await started(owner, { sport: 'football' });
     const fresh = (await owner.browser.get(base)).json<{ auction: AuctionDetail }>().auction;

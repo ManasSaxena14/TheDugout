@@ -405,7 +405,12 @@ describe('undo', () => {
     const after = undone.json<{ snapshot: LiveSnapshot }>().snapshot;
     expect(after.phase).toBe('idle');
     expect(after.lastResult).toBeNull();
-    expect(after.teams[buyer]).toEqual({ purse: ctx.auction.rules.purse, squad: 0, overseas: 0 });
+    expect(after.teams[buyer]).toEqual({
+      purse: ctx.auction.rules.purse,
+      squad: 0,
+      overseas: 0,
+      coaches: 0,
+    });
 
     await persisted(ctx.auction.id);
     const [player] = await sql<{ status: string; franchise_id: string | null }>(

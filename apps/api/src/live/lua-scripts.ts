@@ -4,7 +4,8 @@
 //
 // Key layout per auction (the braces keep an auction's keys in one cluster slot):
 //   live:{a}          hash  phase, seq, lot fields, rules needed to judge a bid
-//   live:{a}:teams    hash  p:<team> purse, s:<team> squad size, o:<team> overseas count
+//   live:{a}:teams    hash  p:<team> purse, s:<team> squad size, o:<team> overseas count,
+//                           c:<team> managers (a football coach sits outside the squad)
 //   live:{a}:events   stream of everything that happened, for replay
 //   live:{a}:req:<id> cached reply to a bid request, so a retried request is answered, not reapplied
 //   live:{a}:sealed   hash  team -> "amount:seq", the sealed bids for the open lot
@@ -25,7 +26,7 @@ local cached = redis.call('GET', KEYS[3])
 if cached then return cached end
 
 local s = redis.call('HMGET', KEYS[1], 'phase', 'playerId', 'price', 'leader', 'deadline', 'seq',
-  'overseas', 'squadMax', 'overseasMax', 'increments', 'format', 'bidMs')
+  'overseas', 'squadMax', 'overseasMax', 'increments', 'format', 'bidMs', 'coach')
 local function reply(body)
   local encoded = cjson.encode(body)
   redis.call('SET', KEYS[3], encoded, 'EX', 120)
@@ -57,11 +58,17 @@ if amount ~= expected then return reject('stale_amount') end
 
 local purse = redis.call('HGET', KEYS[2], 'p:' .. team)
 if not purse then return reject('no_team') end
-if tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0') >= tonumber(s[8]) then
-  return reject('squad_full')
-end
-if s[7] == '1' and tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0') >= tonumber(s[9]) then
-  return reject('overseas_full')
+if s[13] == '1' then
+  if tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0') >= 1 then
+    return reject('coach_full')
+  end
+else
+  if tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0') >= tonumber(s[8]) then
+    return reject('squad_full')
+  end
+  if s[7] == '1' and tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0') >= tonumber(s[9]) then
+    return reject('overseas_full')
+  end
 end
 if amount > tonumber(purse) then return reject('insufficient_purse') end
 
@@ -86,7 +93,7 @@ local cached = redis.call('GET', KEYS[3])
 if cached then return cached end
 
 local s = redis.call('HMGET', KEYS[1], 'phase', 'playerId', 'base', 'deadline', 'seq', 'overseas',
-  'squadMax', 'overseasMax')
+  'squadMax', 'overseasMax', 'coach')
 local function reply(body)
   local encoded = cjson.encode(body)
   redis.call('SET', KEYS[3], encoded, 'EX', 120)
@@ -103,11 +110,17 @@ local amount = tonumber(ARGV[2])
 if amount < tonumber(s[3]) then return reject('below_base') end
 local purse = redis.call('HGET', KEYS[2], 'p:' .. team)
 if not purse then return reject('no_team') end
-if tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0') >= tonumber(s[7]) then
-  return reject('squad_full')
-end
-if s[6] == '1' and tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0') >= tonumber(s[8]) then
-  return reject('overseas_full')
+if s[9] == '1' then
+  if tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0') >= 1 then
+    return reject('coach_full')
+  end
+else
+  if tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0') >= tonumber(s[7]) then
+    return reject('squad_full')
+  end
+  if s[6] == '1' and tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0') >= tonumber(s[8]) then
+    return reject('overseas_full')
+  end
 end
 if amount > tonumber(purse) then return reject('insufficient_purse') end
 
@@ -121,7 +134,7 @@ return reply({ ok = true, seq = seq, price = amount, count = count, playerId = s
 `;
 
 // KEYS: live, events, deadlines, sealed, proxy
-// ARGV: auctionId, lotJson, playerId, basePrice, overseas (1/0), openMs
+// ARGV: auctionId, lotJson, playerId, basePrice, overseas (1/0), openMs, coach (1/0)
 export const OPEN = `${clock}
 local s = redis.call('HMGET', KEYS[1], 'phase', 'seq', 'bidMs')
 if s[1] ~= 'idle' then return cjson.encode({ ok = false, phase = s[1] }) end
@@ -131,8 +144,8 @@ local seq = tonumber(s[2]) + 1
 local bidMs = tonumber(s[3])
 local deadline = now + (bidMs and (bidMs + 5000) or tonumber(ARGV[6]))
 redis.call('HSET', KEYS[1], 'phase', 'bidding', 'seq', seq, 'lot', ARGV[2], 'playerId', ARGV[3],
-  'base', ARGV[4], 'price', ARGV[4], 'leader', '', 'overseas', ARGV[5], 'deadline', deadline,
-  'remaining', '', 'recovered', '', 'sealedCount', 0)
+  'base', ARGV[4], 'price', ARGV[4], 'leader', '', 'overseas', ARGV[5], 'coach', ARGV[7] or '0',
+  'deadline', deadline, 'remaining', '', 'recovered', '', 'sealedCount', 0)
 redis.call('ZADD', KEYS[3], deadline, ARGV[1])
 redis.call('XADD', KEYS[2], '*', 'type', 'open', 'seq', seq, 'player', ARGV[3],
   'lot', cjson.decode(ARGV[2]).lot, 'base', ARGV[4], 'overseas', ARGV[5], 'at', now)
@@ -147,7 +160,7 @@ return cjson.encode({ ok = true, seq = seq })
 // ARGV: auctionId, force (1/0), outcome ('' | 'unsold')
 export const CLOSE = `${clock}
 local s = redis.call('HMGET', KEYS[1], 'phase', 'playerId', 'price', 'leader', 'deadline', 'seq',
-  'overseas', 'lot', 'format')
+  'overseas', 'lot', 'format', 'coach')
 local open = s[1] == 'bidding' or (s[1] == 'paused' and ARGV[2] == '1')
 if not open then return false end
 if ARGV[2] ~= '1' and now < tonumber(s[5]) then return false end
@@ -177,26 +190,31 @@ if s[4] ~= '' and ARGV[3] ~= 'unsold' then
   local team = s[4]
   local price = tonumber(s[3])
   redis.call('HINCRBY', KEYS[2], 'p:' .. team, -price)
-  redis.call('HINCRBY', KEYS[2], 's:' .. team, 1)
-  if s[7] == '1' then redis.call('HINCRBY', KEYS[2], 'o:' .. team, 1) end
+  if s[10] == '1' then
+    redis.call('HINCRBY', KEYS[2], 'c:' .. team, 1)
+  else
+    redis.call('HINCRBY', KEYS[2], 's:' .. team, 1)
+    if s[7] == '1' then redis.call('HINCRBY', KEYS[2], 'o:' .. team, 1) end
+  end
   result = { type = 'sold', playerId = s[2], name = lot.name, imageUrl = lot.imageUrl,
-    franchiseId = team, price = price, seq = seq, overseas = (s[7] == '1'), lot = lot.lot }
+    franchiseId = team, price = price, seq = seq, overseas = (s[7] == '1'), coach = (s[10] == '1'),
+    lot = lot.lot }
 else
   result = { type = 'unsold', playerId = s[2], name = lot.name, imageUrl = lot.imageUrl,
     franchiseId = cjson.null, price = cjson.null, seq = seq, overseas = (s[7] == '1'),
-    lot = lot.lot }
+    coach = (s[10] == '1'), lot = lot.lot }
 end
 
 local encoded = cjson.encode(result)
 redis.call('HSET', KEYS[1], 'phase', 'idle', 'seq', seq, 'lot', '', 'playerId', '', 'leader', '',
-  'deadline', '', 'remaining', '', 'recovered', '', 'lastResult', encoded, 'sealedCount', 0)
+  'coach', '0', 'deadline', '', 'remaining', '', 'recovered', '', 'lastResult', encoded, 'sealedCount', 0)
 -- Sold or unsold, the player leaves the pool still to be auctioned
 if redis.call('HEXISTS', KEYS[1], 'remainingLots') == 1 then
   redis.call('HINCRBY', KEYS[1], 'remainingLots', -1)
 end
 redis.call('ZREM', KEYS[4], ARGV[1])
 redis.call('XADD', KEYS[3], '*', 'type', result.type, 'seq', seq, 'player', s[2], 'team', s[4],
-  'amount', s[3], 'overseas', s[7], 'at', now)
+  'amount', s[3], 'overseas', s[7], 'coach', s[10] or '0', 'at', now)
 return encoded
 `;
 
@@ -250,8 +268,12 @@ if r.type == 'sold' then
   team = r.franchiseId
   amount = r.price
   redis.call('HINCRBY', KEYS[2], 'p:' .. team, amount)
-  redis.call('HINCRBY', KEYS[2], 's:' .. team, -1)
-  if r.overseas then redis.call('HINCRBY', KEYS[2], 'o:' .. team, -1) end
+  if r.coach then
+    redis.call('HINCRBY', KEYS[2], 'c:' .. team, -1)
+  else
+    redis.call('HINCRBY', KEYS[2], 's:' .. team, -1)
+    if r.overseas then redis.call('HINCRBY', KEYS[2], 'o:' .. team, -1) end
+  end
 end
 local seq = tonumber(s[2]) + 1
 redis.call('HSET', KEYS[1], 'seq', seq, 'lastResult', '', 'lastLot', math.max(0, tonumber(r.lot) - 1))
@@ -259,6 +281,7 @@ if redis.call('HEXISTS', KEYS[1], 'remainingLots') == 1 then
   redis.call('HINCRBY', KEYS[1], 'remainingLots', 1)
 end
 redis.call('XADD', KEYS[3], '*', 'type', 'undo', 'seq', seq, 'player', r.playerId, 'team', team,
-  'amount', amount, 'overseas', r.overseas and '1' or '0', 'at', now)
+  'amount', amount, 'overseas', r.overseas and '1' or '0', 'coach', r.coach and '1' or '0',
+  'at', now)
 return s[3]
 `;

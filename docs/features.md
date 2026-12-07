@@ -13,7 +13,9 @@ A complete list of what The Dugout does today. How each part works is in
   bands, currency (INR in crores and lakhs, EUR, GBP, USD, AUD in millions and thousands) and sport
 - Three sizes per ready-made league: a mega auction of the whole pool, an 11-player mini from 135 and a
   5-player sprint from 60. Smaller pools are drawn at random but keep the league's mix of roles and
-  its stars, so every team can still build a whole side
+  its stars, so every team can still build a whole side. In football every size buys a manager
+  on top of the squad (11 players and a coach in the mini), and each pool holds a coach for every
+  team and two more
 - Idempotent CSV import: re-importing changes nothing, edited rows update in place, bad rows are
   reported by line number. An optional AI step tidies a messy pasted sheet into clean rows
 - Describe a room in a sentence ("8 teams, ₹100 Cr purse, 18 players each, 15 second clock") and the
@@ -43,7 +45,7 @@ A complete list of what The Dugout does today. How each part works is in
 ## After the auction
 
 - Team sheets in each sport's shape: a cricket batting order, a football formation from twelve with
-  a head coach, a kabaddi seven from five line-ups, a basketball starting five; best side in one click
+  a manager, a kabaddi seven from five line-ups, a basketball starting five; best side in one click
 - Owners confirm their side; bot teams confirm their own. A Line-ups page ranks every side out of 100
 - An AI review rates each squad with strengths and gaps, with a rule-based fallback
 - Results dashboard: purse used, biggest buys, squads by role, unsold list; CSV export with formula
@@ -72,7 +74,7 @@ A complete list of what The Dugout does today. How each part works is in
 | Sport      | Positions                                                         | Player card                                                                             |
 | ---------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Cricket    | Batter, wicket-keeper, all-rounder, bowler (pace or spin)         | Career figures from ball-by-ball data, rating within profile, batting and bowling style |
-| Football   | Goalkeeper, defender, midfielder, forward, head coach             | Appearances, goals, caps, Ballon d'Or wins, preferred foot                              |
+| Football   | Goalkeeper, defender, midfielder, forward, manager                | Appearances, goals, caps, Ballon d'Or wins, preferred foot                              |
 | Kabaddi    | Raider, defender, all-rounder                                     | Raid and tackle points, Super 10s, High 5s                                              |
 | Basketball | Point guard, shooting guard, small forward, power forward, center | Points, rebounds and assists per game, titles and awards                                |
 | Wrestling  | Powerhouse, high-flyer, technician, brawler                       | Nickname, finishing move, years active                                                  |

@@ -1,6 +1,6 @@
 import { defaultAuctionRules } from '@thedugout/shared';
 import { describe, expect, it } from 'vitest';
-import { roomRules, samplePool } from './auctions.service.js';
+import { drawPool, roomRules, samplePool } from './auctions.service.js';
 import { modesFor } from './presets.service.js';
 
 const seeded = (seed: number) => () => {
@@ -76,6 +76,30 @@ describe('samplePool', () => {
   });
 });
 
+describe('drawPool', () => {
+  const football = list({
+    goalkeeper: 40,
+    defender: 150,
+    midfielder: 130,
+    forward: 130,
+    coach: 15,
+  });
+
+  it('puts exactly a manager per team and two more into every size of football pool', () => {
+    for (const size of [null, 135, 60]) {
+      const pool = drawPool('football', football, size, 9, [], seeded(3));
+      const coaches = pool.filter((row) => row.input.role === 'coach');
+      expect(coaches).toHaveLength(11);
+      expect(pool).toHaveLength(size ?? 450 + 11);
+    }
+  });
+
+  it('leaves other sports to the plain draw', () => {
+    const rows = list({ batter: 150, bowler: 130 });
+    expect(drawPool('cricket', rows, 60, 8, [], seeded(3))).toHaveLength(60);
+  });
+});
+
 describe('modesFor', () => {
   it('works out three modes when a league spells none out', () => {
     const modes = modesFor('cricket', defaultAuctionRules, [], 400);
@@ -90,6 +114,14 @@ describe('modesFor', () => {
       const mega = modesFor(sport, defaultAuctionRules, [], 400, 10)[0];
       expect(mega).toMatchObject({ squadMin: 20, squadMax: 25 });
     }
+  });
+
+  it('puts a manager for every football team and two more in every size, outside the squad', () => {
+    const modes = modesFor('football', defaultAuctionRules, [], 465, 9, 15);
+    for (const mode of modes) expect(mode.coaches).toBe(11);
+    expect(modes[0]).toMatchObject({ poolSize: null, players: 450 });
+    expect(modes[1]).toMatchObject({ squadMin: 11, squadMax: 11, poolSize: 135, players: 124 });
+    expect(modes[2]).toMatchObject({ squadMin: 5, squadMax: 5, poolSize: 60, players: 49 });
   });
 
   it('never asks for a pool larger than the list', () => {
@@ -108,6 +140,8 @@ describe('roomRules', () => {
     squadMax: 11,
     overseasMax: 4,
     poolSize: 200,
+    players: 200,
+    coaches: 0,
   };
 
   it('applies the mode, then the control room choices', () => {

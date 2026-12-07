@@ -5,6 +5,7 @@ import {
   playerRoleLabels,
   type PlayerStats,
   squadAdvice,
+  squadPlayers,
 } from '@thedugout/shared';
 import { and, eq, min } from 'drizzle-orm';
 import { z } from 'zod';
@@ -79,8 +80,10 @@ export class HintService {
 
     const { auction, squad, lot, purse } = facts;
     const money = (amount: number) => formatMoney(amount, auction.currency);
-    const spotsLeft = Math.max(0, auction.squadMax - squad.length);
-    const needed = Math.max(0, auction.squadMin - squad.length);
+    // A football manager is bought on top of the squad, so places count players only
+    const bought = squadPlayers(squad);
+    const spotsLeft = Math.max(0, auction.squadMax - bought.length);
+    const needed = Math.max(0, auction.squadMin - bought.length);
     // Keep enough back to buy the rest of the minimum squad at the lowest base price
     const reserve = Math.max(0, needed - 1) * facts.cheapest;
     const mostYouCanBid = Math.max(0, purse - reserve);
@@ -103,7 +106,9 @@ export class HintService {
       ? Math.max(lot.basePrice, Math.min(mostYouCanBid, Math.round(perSpot * stretch)))
       : perSpot;
     const overseasFull =
-      Boolean(lot?.overseas) && squad.filter((row) => row.overseas).length >= auction.overseasMax;
+      Boolean(lot?.overseas) &&
+      lot?.role !== 'coach' &&
+      bought.filter((row) => row.overseas).length >= auction.overseasMax;
     const base = {
       playerId: lot?.id ?? null,
       facts: {

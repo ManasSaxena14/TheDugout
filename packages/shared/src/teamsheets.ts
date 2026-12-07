@@ -150,7 +150,7 @@ export interface TeamSheet {
   franchiseId: string;
   // Cricket: the batting order, top first
   battingOrder: string[];
-  // Football: the shape, who plays where, and the head coach
+  // Football: the shape, who plays where, and the manager
   formation: FormationId | null;
   slots: Record<string, string | null>;
   headCoachId: string | null;

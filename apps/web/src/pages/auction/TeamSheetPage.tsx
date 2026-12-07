@@ -15,6 +15,7 @@ import {
   suggestedOrder,
   type TeamSheet,
   type TeamSheetView,
+  squadPlayers,
 } from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowLeft, ArrowUp, Check, GripVertical } from 'lucide-react';
@@ -36,7 +37,7 @@ import { useMoney } from '../../lib/money';
 const byRating = (a: PlayerSummary, b: PlayerSummary) => (b.rating ?? 0) - (a.rating ?? 0);
 
 // What a team does with the players it bought: the order they bat in, or the shape they line up
-// in and who coaches them. Saved for everyone in the league to see.
+// in and who manages them. Saved for everyone in the league to see.
 export function TeamSheetPage() {
   const { franchiseId = '' } = useParams();
   const { orgId, auction } = useAuctionContext();
@@ -96,14 +97,14 @@ export function TeamSheetPage() {
   // A new line-up can leave the captain out of the side; whoever drops out gives up the role
   const update = (patch: Partial<TeamSheet>) => {
     const next = { ...sheet, ...patch };
-    const playing = playingSide(auction.sport, next, squad.length);
+    const playing = playingSide(auction.sport, next, squadPlayers(squad).length);
     if (playing) {
       if (next.captainId && !playing.has(next.captainId)) next.captainId = null;
       if (next.viceCaptainId && !playing.has(next.viceCaptainId)) next.viceCaptainId = null;
     }
     setDraft(next);
   };
-  const playing = playingSide(auction.sport, sheet, squad.length);
+  const playing = playingSide(auction.sport, sheet, squadPlayers(squad).length);
   // Once the hammer has fallen for the last time, owners lock their side in for the line-ups
   const over = auction.status === 'completed';
   const confirmed = view.data.sheet.confirmedAt !== null;
@@ -124,7 +125,8 @@ export function TeamSheetPage() {
             <div className="min-w-0">
               <h2 className="shout truncate text-h2">{team.name}</h2>
               <p className="text-small text-haze tabular">
-                {playerCount(squad.length)}, {money(team.purseRemaining)} left
+                {playerCount(squadPlayers(squad).length)}
+                {team.coachCount > 0 && ' and a manager'}, {money(team.purseRemaining)} left
               </p>
             </div>
           </div>
@@ -238,7 +240,7 @@ function CaptainPicker({
   editable: boolean;
   onChange: (patch: Partial<TeamSheet>) => void;
 }) {
-  // Head coaches run the side from the bench, so they cannot captain it, and neither can anyone
+  // Managers run the side from the bench, so they cannot captain it, and neither can anyone
   // else on the bench
   const eligible = squad
     .filter((p) => p.role !== 'coach' && (!playing || playing.has(p.id)))
@@ -472,7 +474,7 @@ function SideRule({ label, count, bench }: { label: string; count: number; bench
 }
 
 // Football, kabaddi and basketball share one sheet: a shape, a player in each place and the rest
-// on the bench. Football adds a head coach; kabaddi plays seven on a mat and basketball five on a
+// on the bench. Football adds a manager; kabaddi plays seven on a mat and basketball five on a
 // half court.
 function FootballSheet({
   sport,
@@ -693,11 +695,11 @@ function FootballSheet({
         {sport === 'football' && (
           <section aria-labelledby="coach-heading" className="flex flex-col gap-3">
             <h3 id="coach-heading" className="shout text-h3">
-              Head coach
+              Manager
             </h3>
             {coaches.length === 0 ? (
               <p className="text-small text-haze">
-                This team has not bought a head coach. Coaches come up in the auction like players.
+                This team has not bought a manager. Managers come up in the auction like players.
               </p>
             ) : (
               <>
@@ -707,7 +709,7 @@ function FootballSheet({
                   </div>
                 )}
                 <label className="sr-only" htmlFor="head-coach">
-                  Head coach
+                  Manager
                 </label>
                 <select
                   id="head-coach"
@@ -716,7 +718,7 @@ function FootballSheet({
                   onChange={(event) => onChange({ headCoachId: event.target.value || null })}
                   className="h-11 rounded-control bg-pit px-3 text-body text-chalk shadow-[inset_0_0_0_1px_var(--color-rail-strong)] focus-visible:outline-2 focus-visible:outline-paddle"
                 >
-                  <option value="">No head coach</option>
+                  <option value="">No manager</option>
                   {coaches.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}

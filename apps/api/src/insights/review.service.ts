@@ -7,6 +7,7 @@ import {
   type PlayerStats,
   type ReviewPick,
   type TeamReview,
+  squadPlayers,
 } from '@thedugout/shared';
 import { and, count, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -269,7 +270,7 @@ export class ReviewService {
           marks: team.parts,
           spent: money(info.spent),
           purseLeft: money(info.purseLeft),
-          squadSize: info.squad.length,
+          squadSize: squadPlayers(info.squad).length,
           bestBuy: who(team.bestBuy),
           overpay: who(team.overpay),
           covered: team.advice

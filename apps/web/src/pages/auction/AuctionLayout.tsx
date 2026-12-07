@@ -1,4 +1,4 @@
-import { type AuctionDetail, can, formatMoney, sportLabels } from '@thedugout/shared';
+import { type AuctionDetail, can, formatMoney, sportLabels, squadLabel } from '@thedugout/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Copy, Gavel, LockOpen, Play, Share2 } from 'lucide-react';
 import { useState } from 'react';
@@ -232,7 +232,7 @@ export function AuctionLayout() {
         ['Pool', data.pool.total],
         data.rules.overseasMax < data.rules.squadMax
           ? ['Overseas', `${data.rules.overseasMax} max`]
-          : ['Squad', `${data.rules.squadMin} to ${data.rules.squadMax}`],
+          : ['Squad', squadLabel(data.sport, data.rules.squadMin, data.rules.squadMax)],
       ] as const);
 
   return (
@@ -250,7 +250,7 @@ export function AuctionLayout() {
             <StatusPill status={data.status} kind={data.kind} />
             {!only && (
               <span className="tag text-ice">
-                Squads {data.rules.squadMin}–{data.rules.squadMax}
+                Squads {squadLabel(data.sport, data.rules.squadMin, data.rules.squadMax)}
               </span>
             )}
           </div>

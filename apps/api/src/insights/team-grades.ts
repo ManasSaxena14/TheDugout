@@ -10,6 +10,7 @@ import {
   suggestedSheet,
   type TeamGrade,
   type TeamPick,
+  squadPlayers,
 } from '@thedugout/shared';
 
 export interface ScoredPlayer {
@@ -170,7 +171,7 @@ export function scoreTeams(
       const ratio = ratioOf(team);
       const value =
         ratio > 0 && roomRatio > 0 ? clamp(50 + 50 * (ratio / roomRatio - 1), 0, 100) : 0;
-      const depth = clamp((100 * team.squad.length) / Math.max(1, rules.squadMin));
+      const depth = clamp((100 * squadPlayers(team.squad).length) / Math.max(1, rules.squadMin));
       const score = Math.round(
         strength * WEIGHTS.strength +
           balance * WEIGHTS.balance +

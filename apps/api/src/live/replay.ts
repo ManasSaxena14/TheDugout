@@ -7,6 +7,7 @@ export interface ReplayTeam {
   purse: number;
   squad: number;
   overseas: number;
+  coaches: number;
 }
 
 export interface ReplayResult {
@@ -16,6 +17,7 @@ export interface ReplayResult {
   price: number | null;
   seq: number;
   overseas: boolean;
+  coach: boolean;
   lot: number;
 }
 
@@ -45,7 +47,9 @@ export const initialState = (teamIds: string[], purse: number): ReplayState => (
   phase: 'idle',
   lot: null,
   lastResult: null,
-  teams: Object.fromEntries(teamIds.map((id) => [id, { purse, squad: 0, overseas: 0 }])),
+  teams: Object.fromEntries(
+    teamIds.map((id) => [id, { purse, squad: 0, overseas: 0, coaches: 0 }]),
+  ),
 });
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
@@ -90,8 +94,11 @@ export function applyEvent(state: ReplayState, event: ReplayEvent): ReplayState 
       const amount = number(p.amount);
       if (sold && next.teams[team]) {
         next.teams[team].purse -= amount;
-        next.teams[team].squad += 1;
-        if (flag(p.overseas)) next.teams[team].overseas += 1;
+        if (flag(p.coach)) next.teams[team].coaches += 1;
+        else {
+          next.teams[team].squad += 1;
+          if (flag(p.overseas)) next.teams[team].overseas += 1;
+        }
       }
       next.lastResult = {
         type: event.type,
@@ -100,6 +107,7 @@ export function applyEvent(state: ReplayState, event: ReplayEvent): ReplayState 
         price: sold ? amount : null,
         seq: event.seq,
         overseas: flag(p.overseas),
+        coach: flag(p.coach),
         lot: next.lot?.lot ?? 0,
       };
       next.lot = null;
@@ -110,8 +118,11 @@ export function applyEvent(state: ReplayState, event: ReplayEvent): ReplayState 
       const team = text(p.team);
       if (team && next.teams[team]) {
         next.teams[team].purse += number(p.amount);
-        next.teams[team].squad -= 1;
-        if (flag(p.overseas)) next.teams[team].overseas -= 1;
+        if (flag(p.coach)) next.teams[team].coaches -= 1;
+        else {
+          next.teams[team].squad -= 1;
+          if (flag(p.overseas)) next.teams[team].overseas -= 1;
+        }
       }
       next.lastResult = null;
       next.phase = 'idle';

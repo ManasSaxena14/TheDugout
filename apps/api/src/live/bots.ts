@@ -29,11 +29,21 @@ export interface BotLimits extends BotRoom {
 // keeps enough back to fill the squad it still needs, spreads its purse across the slots it has
 // left, and passes on some lesser players so that bots build different sides.
 export function botCeiling(
-  lot: Pick<LiveLot, 'playerId' | 'rating' | 'basePrice' | 'overseas'>,
+  lot: Pick<LiveLot, 'playerId' | 'rating' | 'basePrice' | 'overseas' | 'role'>,
   teamId: string,
   team: LiveTeam,
   limits: BotLimits,
 ): number {
+  const quality = lot.rating ?? 70;
+  // A football manager sits outside the squad: one each, paid for from what the players
+  // still to buy do not need
+  if (lot.role === 'coach') {
+    if (team.coaches >= 1) return 0;
+    const spendable = team.purse - Math.max(0, limits.squadMin - team.squad) * limits.floor;
+    if (spendable < lot.basePrice) return 0;
+    const worth = lot.basePrice * (1 + (Math.max(0, quality - 60) / 40) * 2);
+    return Math.floor(Math.min(spendable, worth));
+  }
   const slotsLeft = limits.squadMax - team.squad;
   if (slotsLeft <= 0) return 0;
   if (lot.overseas && team.overseas >= limits.overseasMax) return 0;
@@ -41,7 +51,6 @@ export function botCeiling(
   const spendable = team.purse - stillNeeded * limits.floor;
   if (spendable < lot.basePrice) return 0;
 
-  const quality = lot.rating ?? 70;
   const appetite = taste(lot.playerId, teamId);
   const short = limits.squadMin - team.squad >= slotsLeft;
   if (!short && quality < 85 && appetite < 0.3) return 0;

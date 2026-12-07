@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   can,
+  coachesFor,
   planFor,
   playerRoleLabels,
   rolesBySport,
@@ -210,6 +211,27 @@ export function samplePool<
   return chosen.sort((a, b) => a - b).map((index) => rows[index] as T);
 }
 
+// A preset's pool for a new room. In football the managers are drawn on their own, so every
+// size of room has the same number of them, and the players fill the rest of the pool.
+export function drawPool<
+  T extends { input: { name?: string; role: string; rating?: number | null } },
+>(
+  sport: Sport,
+  rows: readonly T[],
+  size: number | null,
+  teams: number,
+  keep: readonly string[] = [],
+  random: () => number = Math.random,
+): T[] {
+  const coaches = rows.filter((row) => row.input.role === 'coach');
+  if (sport !== 'football' || coaches.length === 0) return samplePool(rows, size, random, keep);
+  const outfield = rows.filter((row) => row.input.role !== 'coach');
+  const bench = samplePool(coaches, coachesFor(teams), random, keep);
+  const squad = samplePool(outfield, size === null ? null : size - bench.length, random, keep);
+  const chosen = new Set<T>([...squad, ...bench]);
+  return rows.filter((row) => chosen.has(row));
+}
+
 @Injectable()
 export class AuctionsService {
   constructor(
@@ -262,7 +284,13 @@ export class AuctionsService {
     const tournamentOnly = input.kind === 'tournament';
     const pool =
       preset && !tournamentOnly
-        ? samplePool(preset.players, mode?.poolSize ?? null, Math.random, preset.keep)
+        ? drawPool(
+            sport,
+            preset.players,
+            mode?.poolSize ?? null,
+            preset.franchises.length,
+            preset.keep,
+          )
         : [];
 
     const auctionId = await this.tenant(actor, async (tx) => {
@@ -841,10 +869,11 @@ export class AuctionsService {
       .select({ total: count() })
       .from(franchises)
       .where(eq(franchises.auctionId, auction.id));
+    // A football manager is bought on top of the squad, so only players count here
     const [pool] = await tx
       .select({ total: count() })
       .from(players)
-      .where(eq(players.auctionId, auction.id));
+      .where(and(eq(players.auctionId, auction.id), ne(players.role, 'coach')));
     const teamCount = teams?.total ?? 0;
     const needed = teamCount * auction.squadMin;
     if (teamCount < 2) throw new AppError('conflict', 'Add at least two teams first');
@@ -989,8 +1018,9 @@ export class AuctionsService {
     const squads = await tx
       .select({
         franchiseId: players.franchiseId,
-        size: count(),
-        overseas: sql<number>`count(*) FILTER (WHERE ${players.overseas})::int`,
+        size: sql<number>`count(*) FILTER (WHERE ${players.role} <> 'coach')::int`,
+        overseas: sql<number>`count(*) FILTER (WHERE ${players.overseas} AND ${players.role} <> 'coach')::int`,
+        coaches: sql<number>`count(*) FILTER (WHERE ${players.role} = 'coach')::int`,
       })
       .from(players)
       .where(and(eq(players.auctionId, auction.id), eq(players.status, 'sold')))
@@ -1043,6 +1073,7 @@ export class AuctionsService {
       purseRemaining: balances.get(franchise.id) ?? 0,
       squadSize: squadBy.get(franchise.id)?.size ?? 0,
       overseasCount: squadBy.get(franchise.id)?.overseas ?? 0,
+      coachCount: squadBy.get(franchise.id)?.coaches ?? 0,
     }));
 
     const [tournament] = await tx

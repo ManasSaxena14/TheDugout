@@ -51,9 +51,25 @@ describe('replay', () => {
     expect(state.seq).toBe(4);
     expect(state.phase).toBe('idle');
     expect(state.lot).toBeNull();
-    expect(state.teams.b).toEqual({ purse: 850, squad: 1, overseas: 1 });
-    expect(state.teams.a).toEqual({ purse: 1000, squad: 0, overseas: 0 });
+    expect(state.teams.b).toEqual({ purse: 850, squad: 1, overseas: 1, coaches: 0 });
+    expect(state.teams.a).toEqual({ purse: 1000, squad: 0, overseas: 0, coaches: 0 });
     expect(state.lastResult).toMatchObject({ type: 'sold', franchiseId: 'b', price: 150, lot: 1 });
+  });
+
+  it('counts a manager outside the squad, and takes it back on undo', () => {
+    const coached = replay(initialState(teams, 1000), [
+      open(1, 'c1'),
+      bid(2, 'a', 100),
+      { seq: 3, type: 'sold', payload: { player: 'c1', team: 'a', amount: 100, coach: '1' } },
+    ]);
+    expect(coached.teams.a).toEqual({ purse: 900, squad: 0, overseas: 0, coaches: 1 });
+    expect(coached.lastResult?.coach).toBe(true);
+    const undone = applyEvent(coached, {
+      seq: 4,
+      type: 'undo',
+      payload: { team: 'a', amount: 100, coach: '1' },
+    });
+    expect(undone.teams.a).toEqual({ purse: 1000, squad: 0, overseas: 0, coaches: 0 });
   });
 
   it('keeps an open lot open, with its price and leader, until it is closed', () => {
