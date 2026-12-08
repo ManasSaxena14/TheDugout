@@ -7,6 +7,7 @@ import type { Env } from './config/env.js';
 // Serves the built web app from the same origin as the API, so a single process is a complete
 // deployment: no CORS, and the live socket shares the page's origin. Files under /assets carry a
 // content hash and are cached for good; every other path that is not the API gets index.html.
+// Text assets are sent precompressed when the browser accepts it.
 export async function serveWebApp(app: NestFastifyApplication, env: Env): Promise<void> {
   if (!env.WEB_DIST) return;
   const root = resolve(env.WEB_DIST);
@@ -36,6 +37,8 @@ export async function serveWebApp(app: NestFastifyApplication, env: Env): Promis
     prefix: '/',
     wildcard: false,
     index: false,
+    // The web build writes Brotli and gzip copies beside each text asset
+    preCompressed: true,
     setHeaders: (response, path) => {
       void response.header(
         'cache-control',
