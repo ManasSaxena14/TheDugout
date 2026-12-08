@@ -42,56 +42,56 @@
       "code": "RAW",
       "primaryColor": "#c8102e",
       "secondaryColor": "#111111",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/WWE_RAW_Logo_2025.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/WWE_RAW_Logo_2025.svg"
     },
     {
       "name": "SmackDown",
       "code": "SD",
       "primaryColor": "#1f4fd8",
       "secondaryColor": "#c9d1dc",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/WWE_SmackDown_(2024)_Logo.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/WWE_SmackDown_%282024%29_Logo.svg"
     },
     {
       "name": "AEW",
       "code": "AEW",
       "primaryColor": "#b8924a",
       "secondaryColor": "#0b0b0b",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/All_Elite_Wrestling_logo_2024.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/7/77/All_Elite_Wrestling_logo_2024.svg"
     },
     {
       "name": "NXT",
       "code": "NXT",
       "primaryColor": "#e8c21a",
       "secondaryColor": "#111111",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/WWE_NXT_2024_Logo.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ec/WWE_NXT_2024_Logo.svg"
     },
     {
       "name": "WCW",
       "code": "WCW",
       "primaryColor": "#1e3a8a",
       "secondaryColor": "#e5e7eb",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/WCW_(1988-1999)_Logo.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/WCW_%281988-1999%29_Logo.svg"
     },
     {
       "name": "New Japan",
       "code": "NJPW",
       "primaryColor": "#7f1d1d",
       "secondaryColor": "#fbbf24",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/New_Japan_Pro_Wrestling_Logo_2.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/1/1c/New_Japan_Pro_Wrestling_Logo_2.svg"
     },
     {
       "name": "ECW",
       "code": "ECW",
       "primaryColor": "#3f3f46",
       "secondaryColor": "#e4e4e7",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/ECW_logo_2001.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/1/15/ECW_logo_2001.svg"
     },
     {
       "name": "TNA",
       "code": "TNA",
       "primaryColor": "#0e7490",
       "secondaryColor": "#f1f5f9",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/TNA-logo-June-2024-v2.png"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/TNA-logo-June-2024-v2.png"
     }
   ],
   "modes": [

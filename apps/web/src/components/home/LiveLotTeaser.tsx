@@ -14,6 +14,8 @@ import { MoneyContext } from '../../lib/money';
 import { prefersReducedMotion } from '../motion/motion';
 import { RollingPrice } from '../room/RollingPrice';
 import { Crest } from '../ui/Crest';
+import { crossOriginFor } from '../../lib/image';
+import { photoSource } from '../../lib/photo';
 import { PlayerPhoto } from '../ui/PlayerPhoto';
 import { RatingBadge } from '../ui/RatingBadge';
 import { useFlip } from '../motion/useFlip';
@@ -95,10 +97,19 @@ function Reel({
   const current = step > 0 ? lot.bids[step - 1] : undefined;
   const price = current?.price ?? lot.player.basePrice;
 
-  // Every photo is fetched up front, so each lot's face is ready the moment its name appears
+  // The next lot's photo is fetched while this one is on the block, at the size its slot will
+  // show, so the face is ready the moment its name appears without loading every photo up front
   useEffect(() => {
-    for (const { player } of players) new Image().src = player.imageUrl.split('#')[0]!;
-  }, [players]);
+    const slot = root.current?.querySelector('[data-portrait]')?.getBoundingClientRect();
+    const next = players[(index + 1) % players.length];
+    if (!slot || slot.width === 0 || !next) return;
+    const src = photoSource(next.player.imageUrl, { w: slot.width, h: slot.height });
+    const image = new Image();
+    // Same request mode as the photo itself, or the browser caches it separately
+    const mode = crossOriginFor(src);
+    if (mode) image.crossOrigin = mode;
+    image.src = src;
+  }, [players, index]);
 
   useEffect(() => onLot?.(index), [index, onLot]);
   const winner = sold ? lot.bids.at(-1) : undefined;

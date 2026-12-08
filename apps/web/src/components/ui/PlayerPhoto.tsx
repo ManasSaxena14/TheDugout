@@ -1,6 +1,7 @@
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
-import { type Face, faceOf } from '../../lib/photo';
+import { crossOriginFor, retryOriginal, thumbnail } from '../../lib/image';
+import { faceOf, framePhoto, photoSource } from '../../lib/photo';
 
 const initials = (name: string) =>
   name
@@ -18,31 +19,6 @@ function focusOf(url: string): CSSProperties | undefined {
   const [x, y, zoom] = match.slice(1).map(Number) as [number, number, number];
   const origin = `${x}% ${y}%`;
   return { objectPosition: origin, transformOrigin: origin, transform: `scale(${zoom})` };
-}
-
-// Commons serves fixed thumbnail widths; ask for the smallest that stays sharp in this slot
-const STEPS = [120, 250, 330, 500, 960, 1280, 1920];
-function sized(url: string, needed: number, original: number): string {
-  const bare = url.split('#')[0]!;
-  if (!/commons\.wikimedia\.org\/wiki\/Special:FilePath\//.test(bare)) return bare;
-  const step = STEPS.find((width) => width >= needed) ?? STEPS.at(-1)!;
-  const width = Math.min(step, original);
-  return `${bare.replace(/\?.*$/, '')}?width=${width}`;
-}
-
-// Where the photo sits so the face is centred a little above the middle and fills a share of
-// the frame that suits its size: close up in a small badge, more of the player in a big card.
-// It never leaves a gap at an edge.
-function frame(face: Face, box: { w: number; h: number }) {
-  const share = box.w < 80 ? 0.5 : box.w < 200 ? 0.4 : 0.28;
-  const cover = Math.max(box.w / face.width, box.h / face.tall);
-  const scale = Math.min(Math.max(cover, (share * box.h) / (face.height * face.tall)), cover * 3.5);
-  const width = face.width * scale;
-  const height = face.tall * scale;
-  const clamp = (value: number, min: number) => Math.min(0, Math.max(min, value));
-  const left = clamp(box.w / 2 - face.x * width, box.w - width);
-  const top = clamp(box.h * 0.44 - face.y * height, box.h - height);
-  return { width, height, left, top };
 }
 
 // A player's photo, or an initials badge when there is none or it fails to load
@@ -83,10 +59,9 @@ export function PlayerPhoto({
 
   let image: { src: string; style?: CSSProperties; framed: boolean } | null = null;
   if (show && face && box && box.w > 0) {
-    const placed = frame(face, box);
-    const dpr = typeof window === 'undefined' ? 2 : Math.min(window.devicePixelRatio || 1, 2);
+    const placed = framePhoto(face, box);
     image = {
-      src: sized(imageUrl, placed.width * dpr, face.width),
+      src: photoSource(imageUrl, box),
       framed: true,
       style: {
         width: placed.width,
@@ -95,7 +70,7 @@ export function PlayerPhoto({
       },
     };
   } else if (show && !face) {
-    image = { src: imageUrl.split('#')[0]!, style: focusOf(imageUrl), framed: false };
+    image = { src: thumbnail(imageUrl, 330), style: focusOf(imageUrl), framed: false };
   }
 
   return (
@@ -118,7 +93,10 @@ export function PlayerPhoto({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailed(imageUrl ?? null)}
+          crossOrigin={crossOriginFor(image.src)}
+          onError={(event) => {
+            if (!retryOriginal(event, imageUrl ?? '')) setFailed(imageUrl ?? null);
+          }}
           // Fades in once decoded, so a face never pops in half-drawn
           onLoad={(event) => {
             event.currentTarget.dataset.loaded = '';

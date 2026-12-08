@@ -1,7 +1,7 @@
 {
   "name": "NBA all-time",
   "description": "Eight of the NBA's most decorated teams bid for 130 of the greatest players in its history, rated from championships, MVP awards, All-Star selections and scoring.",
-  "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/National_Basketball_Association_logo.svg",
+  "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/National_Basketball_Association_logo_2017-present.svg",
   "sport": "basketball",
   "featured": {
     "sport": "Basketball",
@@ -42,56 +42,56 @@
       "code": "LAL",
       "primaryColor": "#552583",
       "secondaryColor": "#fdb927",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Los_Angeles_Lakers_logo.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Los_Angeles_Lakers_logo.svg"
     },
     {
       "name": "Golden State Warriors",
       "code": "GSW",
       "primaryColor": "#1d428a",
       "secondaryColor": "#ffc72c",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Golden_State_Warriors_logo.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/0/01/Golden_State_Warriors_logo.svg"
     },
     {
       "name": "Boston Celtics",
       "code": "BOS",
       "primaryColor": "#007a33",
       "secondaryColor": "#ba9653",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Boston_Celtics.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/8/8f/Boston_Celtics.svg"
     },
     {
       "name": "Chicago Bulls",
       "code": "CHI",
       "primaryColor": "#ce1141",
       "secondaryColor": "#1a1a1a",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Logo_of_Chicago_Bulls.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/0/00/Logo_of_Chicago_Bulls.svg"
     },
     {
       "name": "Miami Heat",
       "code": "MIA",
       "primaryColor": "#98002e",
       "secondaryColor": "#f9a01b",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Miami_Heat_logo.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/f/fb/Miami_Heat_logo.svg"
     },
     {
       "name": "San Antonio Spurs",
       "code": "SAS",
       "primaryColor": "#c4ced4",
       "secondaryColor": "#1a1a1a",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/San_Antonio_Spurs.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/a/a2/San_Antonio_Spurs.svg"
     },
     {
       "name": "Philadelphia 76ers",
       "code": "PHI",
       "primaryColor": "#006bb6",
       "secondaryColor": "#ed174c",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Philadelphia_76ers_logo.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/en/0/0e/Philadelphia_76ers_logo.svg"
     },
     {
       "name": "Detroit Pistons",
       "code": "DET",
       "primaryColor": "#c8102e",
       "secondaryColor": "#1d42ba",
-      "logoUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Logo_of_the_Detroit_Pistons.svg"
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Logo_of_the_Detroit_Pistons.svg"
     }
   ],
   "modes": [

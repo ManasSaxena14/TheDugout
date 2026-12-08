@@ -1,6 +1,7 @@
 import type { FranchiseSummary } from '@thedugout/shared';
 import { useState } from 'react';
 import { cn } from '../../lib/cn';
+import { crossOriginFor, retryOriginal, thumbnail } from '../../lib/image';
 
 type CrestFranchise = Pick<
   FranchiseSummary,
@@ -27,10 +28,15 @@ export function Crest({ franchise, className }: { franchise: CrestFranchise; cla
     >
       {showLogo ? (
         <img
-          src={franchise.logoUrl ?? undefined}
+          src={thumbnail(franchise.logoUrl!, 250)}
           alt=""
+          loading="lazy"
+          decoding="async"
+          crossOrigin={crossOriginFor(thumbnail(franchise.logoUrl!, 250))}
           className="size-[82%] object-contain"
-          onError={() => setFailed(true)}
+          onError={(event) => {
+            if (!retryOriginal(event, franchise.logoUrl!)) setFailed(true);
+          }}
         />
       ) : (
         <span

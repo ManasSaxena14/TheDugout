@@ -3,6 +3,7 @@ import { ArrowRight, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '../../lib/cn';
+import { crossOriginFor, thumbnail } from '../../lib/image';
 import { facePosition } from '../../lib/photo';
 import { CompetitionLogo } from '../ui/CompetitionLogo';
 import { Crest } from '../ui/Crest';
@@ -173,7 +174,8 @@ export function PairCard({ preset, onStart }: { preset: AuctionPreset; onStart?:
       >
         {lead ? (
           <img
-            src={lead.imageUrl.split('#')[0]}
+            src={thumbnail(lead.imageUrl, 500)}
+            crossOrigin={crossOriginFor(thumbnail(lead.imageUrl, 500))}
             style={{ objectPosition: facePosition(lead.imageUrl) }}
             alt=""
             loading="lazy"

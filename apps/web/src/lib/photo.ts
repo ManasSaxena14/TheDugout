@@ -1,3 +1,4 @@
+import { thumbnail } from './image';
 export interface Face {
   // Centre of the face and its height, as fractions of the photo
   x: number;
@@ -21,4 +22,30 @@ export function faceOf(url: string): Face | undefined {
 export function facePosition(url: string): string {
   const face = faceOf(url);
   return face ? `${Math.round(face.x * 100)}% ${Math.round(face.y * 100)}%` : '50% 18%';
+}
+
+// Where the photo sits so the face is centred a little above the middle and fills a share of
+// the frame that suits its size: close up in a small badge, more of the player in a big card.
+// It never leaves a gap at an edge.
+export function framePhoto(face: Face, box: { w: number; h: number }) {
+  const share = box.w < 80 ? 0.5 : box.w < 200 ? 0.4 : 0.28;
+  const cover = Math.max(box.w / face.width, box.h / face.tall);
+  const scale = Math.min(Math.max(cover, (share * box.h) / (face.height * face.tall)), cover * 3.5);
+  const width = face.width * scale;
+  const height = face.tall * scale;
+  const clamp = (value: number, min: number) => Math.min(0, Math.max(min, value));
+  const left = clamp(box.w / 2 - face.x * width, box.w - width);
+  const top = clamp(box.h * 0.44 - face.y * height, box.h - height);
+  return { width, height, left, top };
+}
+
+const pixelRatio = () =>
+  typeof window === 'undefined' ? 2 : Math.min(window.devicePixelRatio || 1, 2);
+
+// The address PlayerPhoto asks for when it fills a box of this size, so a photo can be fetched
+// ahead of time without fetching a different rendition from the one that will be shown
+export function photoSource(imageUrl: string, box: { w: number; h: number }): string {
+  const face = faceOf(imageUrl);
+  if (!face) return thumbnail(imageUrl, 330);
+  return thumbnail(imageUrl, framePhoto(face, box).width * pixelRatio(), face.width);
 }

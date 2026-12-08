@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { cn } from '../../lib/cn';
+import { crossOriginFor, retryOriginal, thumbnail } from '../../lib/image';
 
 // A competition's emblem on a light tile, since most league marks are drawn for white
 // backgrounds. Renders nothing when there is no logo or it fails to load.
@@ -22,12 +23,15 @@ export function CompetitionLogo({
       )}
     >
       <img
-        src={src}
+        src={thumbnail(src, 250)}
+        crossOrigin={crossOriginFor(thumbnail(src, 250))}
         alt={`${name} logo`}
         className="size-[76%] object-contain"
         loading="lazy"
         decoding="async"
-        onError={() => setFailed(true)}
+        onError={(event) => {
+          if (!retryOriginal(event, src)) setFailed(true);
+        }}
       />
     </span>
   );
