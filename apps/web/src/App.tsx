@@ -1,8 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Entry, GuestOnly, RequireUser } from './components/layout/guards';
 import { prefersReducedMotion } from './components/motion/motion';
 import { Spinner } from './components/ui/Spinner';
 import { CrashPage } from './pages/CrashPage';
+
+const HomePage = lazy(async () => ({ default: (await import('./pages/app/HomePage')).HomePage }));
 
 // Each screen is its own chunk, loaded when first visited
 const page = <T extends Record<string, unknown>>(load: () => Promise<T>, name: keyof T) => ({
@@ -47,7 +50,18 @@ const router = createBrowserRouter([
         path: '/',
         element: <Entry />,
         HydrateFallback: RouteFallback,
-        children: [{ index: true, ...page(() => import('./pages/app/HomePage'), 'HomePage') }],
+        // Not a lazy route: the router would fetch the signed-in home before drawing anything,
+        // even for a visitor who only ever sees the landing page
+        children: [
+          {
+            index: true,
+            element: (
+              <Suspense fallback={<RouteFallback />}>
+                <HomePage />
+              </Suspense>
+            ),
+          },
+        ],
       },
       {
         element: <RequireUser />,

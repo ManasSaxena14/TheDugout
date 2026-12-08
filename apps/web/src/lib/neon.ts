@@ -15,8 +15,11 @@ export const auth = createAuthClient({
     onSuccess: ({ request, response }) => {
       // Neon returns the API token in a response header alongside the session
       const jwt = response.headers.get('set-auth-jwt');
+      const sessionCheck = request.url.toString().includes('/get-session');
+      // Signing in, out or verifying changes who this is, so a remembered answer is stale
+      if (!sessionCheck) signedOutAt = 0;
       if (jwt) remember(jwt);
-      else if (!request.url.toString().endsWith('/get-session')) forget();
+      else if (!sessionCheck) forget();
     },
   },
 });
@@ -25,6 +28,10 @@ export const auth = createAuthClient({
 const EXPIRY_MARGIN_MS = 60_000;
 let cached: { token: string; expiresAt: number } | null = null;
 let inFlight: Promise<string | null> | null = null;
+// A visitor with no session would otherwise cost a round trip to the auth server on every API
+// call; the answer is trusted briefly, and any sign-in in this tab clears it at once
+const SIGNED_OUT_TRUST_MS = 30_000;
+let signedOutAt = 0;
 
 function remember(token: string) {
   try {
@@ -33,6 +40,7 @@ function remember(token: string) {
       exp?: number;
     };
     cached = payload.exp ? { token, expiresAt: payload.exp * 1000 } : null;
+    signedOutAt = 0;
   } catch {
     cached = null;
   }
@@ -92,13 +100,20 @@ export async function getApiToken(options: { fresh?: boolean } = {}): Promise<st
   const guest = guestToken();
   if (guest) return guest;
   if (!authConfigured) return null;
-  if (options.fresh) forget();
+  if (options.fresh) {
+    forget();
+    signedOutAt = 0;
+  }
   if (cached && cached.expiresAt - EXPIRY_MARGIN_MS > Date.now()) return cached.token;
+  if (!cached && Date.now() - signedOutAt < SIGNED_OUT_TRUST_MS) return null;
 
   inFlight ??= auth
     .getSession({ query: { disableCookieCache: true } })
     .then(({ data }) => {
-      if (!data) forget();
+      if (!data) {
+        forget();
+        signedOutAt = Date.now();
+      }
       return data ? (cached?.token ?? null) : null;
     })
     .finally(() => {

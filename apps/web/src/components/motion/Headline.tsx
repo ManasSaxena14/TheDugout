@@ -33,7 +33,9 @@ export function Headline({
       if (followers.length > 0) {
         timeline.from(
           followers,
-          { y: 26, opacity: 0, duration: 0.9, stagger: 0.09, clearProps: 'transform,opacity' },
+          // Movement only, never a fade from nothing: the lead paragraph is usually the largest
+          // thing on a phone's first screen, and it should count as painted from the first frame
+          { y: 18, duration: 0.8, stagger: 0.08, clearProps: 'transform' },
           '-=0.75',
         );
       }

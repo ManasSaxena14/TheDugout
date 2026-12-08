@@ -1,3 +1,4 @@
+import type { CurrentUser } from '@thedugout/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
@@ -7,7 +8,6 @@ import { authConfigured } from '../../lib/neon';
 import { keys } from '../../lib/query';
 import { safeNext } from '../../lib/redirect';
 import { Spinner } from '../ui/Spinner';
-import { AppShell } from './AppShell';
 import { NeonSetup } from './NeonSetup';
 
 function FullPageLoader() {
@@ -15,6 +15,18 @@ function FullPageLoader() {
     <div className="flex min-h-dvh items-center justify-center text-paddle">
       <Spinner label="Loading" />
     </div>
+  );
+}
+
+// The signed-in frame (menus, organisation switcher) is its own download, so a visitor on the
+// landing page never fetches it
+const AppShell = lazy(async () => ({ default: (await import('./AppShell')).AppShell }));
+
+function SignedIn({ user }: { user: CurrentUser }) {
+  return (
+    <Suspense fallback={<FullPageLoader />}>
+      <AppShell user={user} />
+    </Suspense>
   );
 }
 
@@ -26,7 +38,7 @@ const LandingPage = lazy(async () => ({
 export function Entry() {
   const { data: user, isPending } = useCurrentUser();
   if (isPending) return <FullPageLoader />;
-  if (user) return <AppShell user={user} />;
+  if (user) return <SignedIn user={user} />;
   return (
     <Suspense fallback={<FullPageLoader />}>
       <LandingPage />
@@ -57,7 +69,7 @@ export function RequireUser({ bare = false }: { bare?: boolean } = {}) {
     const next = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/sign-in?next=${next}`} replace />;
   }
-  return bare ? <Outlet /> : <AppShell user={user} />;
+  return bare ? <Outlet /> : <SignedIn user={user} />;
 }
 
 export function GuestOnly() {

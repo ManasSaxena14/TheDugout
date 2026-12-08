@@ -7,6 +7,8 @@ import { prefersReducedMotion } from './motion';
 // fraction of the pixels. Capped at 30 frames a second, paused off screen or in a hidden tab,
 // and drawn once, still, for anyone who prefers reduced motion. With a mouse, a third light
 // follows the pointer across the folds, easing after it like a spotlight operator would.
+// Without a hardware GPU the shader runs on the CPU and would starve the page, so it is drawn once,
+// still.
 
 const VERTEX = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 
@@ -69,6 +71,117 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
 }
 
+function paint(element: HTMLCanvasElement, strength: number): (() => void) | undefined {
+  const options: WebGLContextAttributes = { antialias: false, premultipliedAlpha: false };
+  const fast = element.getContext('webgl', { ...options, failIfMajorPerformanceCaveat: true });
+  const gl = fast ?? element.getContext('webgl', options);
+  if (!gl) return undefined;
+
+  const program = gl.createProgram();
+  const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
+  const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+  if (!program || !vertex || !fragment) return undefined;
+  gl.attachShader(program, vertex);
+  gl.attachShader(program, fragment);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
+  gl.useProgram(program);
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const position = gl.getAttribLocation(program, 'p');
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+  const uniform = (name: string) => gl.getUniformLocation(program, name);
+  gl.uniform3fv(uniform('a'), rgb('--color-paddle', [1, 0.24, 0.35]));
+  gl.uniform3fv(uniform('b'), rgb('--color-ice', [0.93, 0.84, 0.66]));
+  gl.uniform3fv(uniform('base'), rgb('--color-void', [0.035, 0.027, 0.047]));
+  const size = uniform('r');
+  const time = uniform('t');
+  const pointer = uniform('m');
+  const strengthAt = uniform('k');
+
+  const resize = () => {
+    const scale = 0.5 * Math.min(window.devicePixelRatio, 1.5);
+    element.width = Math.max(1, Math.round(element.clientWidth * scale));
+    element.height = Math.max(1, Math.round(element.clientHeight * scale));
+    gl.viewport(0, 0, element.width, element.height);
+    gl.uniform2f(size, element.width, element.height);
+  };
+
+  // A random start, so two screens side by side never show the same fold
+  const offset = Math.random() * 400;
+  // The light eases toward the pointer and fades in or out as the pointer enters or leaves
+  const aim = { x: 0.7, y: 0.6, on: 0 };
+  const lamp = { x: 0.7, y: 0.6, on: 0 };
+  // The silk itself comes up from dark over the first second, like house lights
+  const born = performance.now();
+  const still = prefersReducedMotion() || !fast;
+  const draw = (now: number) => {
+    lamp.x += (aim.x - lamp.x) * 0.08;
+    lamp.y += (aim.y - lamp.y) * 0.08;
+    lamp.on += (aim.on - lamp.on) * 0.06;
+    const rise = still ? 1 : Math.min(1, (now - born) / 1400);
+    gl.uniform1f(strengthAt, strength * (1 - (1 - rise) ** 3));
+    gl.uniform3f(pointer, lamp.x, lamp.y, lamp.on);
+    gl.uniform1f(time, offset + now / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  resize();
+  draw(born);
+  const sizer = new ResizeObserver(() => {
+    resize();
+    draw(performance.now());
+  });
+  sizer.observe(element);
+  if (still) return () => sizer.disconnect();
+
+  const track = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    const rect = element.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = 1 - (event.clientY - rect.top) / rect.height;
+    const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+    aim.on = inside ? 1 : 0;
+    if (inside) {
+      aim.x = x;
+      aim.y = y;
+    }
+  };
+  window.addEventListener('pointermove', track, { passive: true });
+
+  let frame = 0;
+  let last = 0;
+  let onScreen = true;
+  const tick = (now: number) => {
+    frame = requestAnimationFrame(tick);
+    if (now - last < 33) return;
+    last = now;
+    draw(now);
+  };
+  const run = () => {
+    cancelAnimationFrame(frame);
+    if (onScreen && !document.hidden) frame = requestAnimationFrame(tick);
+  };
+  const watcher = new IntersectionObserver(([entry]) => {
+    onScreen = entry?.isIntersecting ?? true;
+    run();
+  });
+  document.addEventListener('visibilitychange', run);
+  watcher.observe(element);
+
+  return () => {
+    cancelAnimationFrame(frame);
+    sizer.disconnect();
+    watcher.disconnect();
+    document.removeEventListener('visibilitychange', run);
+    window.removeEventListener('pointermove', track);
+  };
+}
+
 export function Silk({
   className,
   strength = 1,
@@ -81,112 +194,22 @@ export function Silk({
 
   useEffect(() => {
     const element = canvas.current;
-    const gl = element?.getContext('webgl', { antialias: false, premultipliedAlpha: false });
-    if (!element || !gl) return;
-
-    const program = gl.createProgram();
-    const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
-    const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-    if (!program || !vertex || !fragment) return;
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const position = gl.getAttribLocation(program, 'p');
-    gl.enableVertexAttribArray(position);
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-
-    const uniform = (name: string) => gl.getUniformLocation(program, name);
-    gl.uniform3fv(uniform('a'), rgb('--color-paddle', [1, 0.24, 0.35]));
-    gl.uniform3fv(uniform('b'), rgb('--color-ice', [0.93, 0.84, 0.66]));
-    gl.uniform3fv(uniform('base'), rgb('--color-void', [0.035, 0.027, 0.047]));
-    const size = uniform('r');
-    const time = uniform('t');
-    const pointer = uniform('m');
-    const strengthAt = uniform('k');
-
-    const resize = () => {
-      const scale = 0.5 * Math.min(window.devicePixelRatio, 1.5);
-      element.width = Math.max(1, Math.round(element.clientWidth * scale));
-      element.height = Math.max(1, Math.round(element.clientHeight * scale));
-      gl.viewport(0, 0, element.width, element.height);
-      gl.uniform2f(size, element.width, element.height);
+    if (!element) return;
+    // Compiling the shader is the costly part, so even the first still frame waits until the
+    // page is idle; until then the canvas shows the same dark base the silk rises from. Safari
+    // has no idle callback, so it waits a moment instead.
+    let stop: (() => void) | undefined;
+    const begin = () => {
+      stop = paint(element, strength);
     };
-
-    // A random start, so two screens side by side never show the same fold
-    const offset = Math.random() * 400;
-    // The light eases toward the pointer and fades in or out as the pointer enters or leaves
-    const aim = { x: 0.7, y: 0.6, on: 0 };
-    const lamp = { x: 0.7, y: 0.6, on: 0 };
-    // The silk itself comes up from dark over the first second, like house lights
-    const born = performance.now();
-    const still = prefersReducedMotion();
-    const draw = (now: number) => {
-      lamp.x += (aim.x - lamp.x) * 0.08;
-      lamp.y += (aim.y - lamp.y) * 0.08;
-      lamp.on += (aim.on - lamp.on) * 0.06;
-      const rise = still ? 1 : Math.min(1, (now - born) / 1400);
-      gl.uniform1f(strengthAt, strength * (1 - (1 - rise) ** 3));
-      gl.uniform3f(pointer, lamp.x, lamp.y, lamp.on);
-      gl.uniform1f(time, offset + now / 1000);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-
-    resize();
-    draw(born);
-    const sizer = new ResizeObserver(() => {
-      resize();
-      draw(performance.now());
-    });
-    sizer.observe(element);
-    if (still) return () => sizer.disconnect();
-
-    const track = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      const rect = element.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = 1 - (event.clientY - rect.top) / rect.height;
-      const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
-      aim.on = inside ? 1 : 0;
-      if (inside) {
-        aim.x = x;
-        aim.y = y;
-      }
-    };
-    window.addEventListener('pointermove', track, { passive: true });
-
-    let frame = 0;
-    let last = 0;
-    let onScreen = true;
-    const tick = (now: number) => {
-      frame = requestAnimationFrame(tick);
-      if (now - last < 33) return;
-      last = now;
-      draw(now);
-    };
-    const run = () => {
-      cancelAnimationFrame(frame);
-      if (onScreen && !document.hidden) frame = requestAnimationFrame(tick);
-    };
-    const watcher = new IntersectionObserver(([entry]) => {
-      onScreen = entry?.isIntersecting ?? true;
-      run();
-    });
-    watcher.observe(element);
-    document.addEventListener('visibilitychange', run);
-    run();
-
+    const idle = 'requestIdleCallback' in window;
+    const start = idle
+      ? window.requestIdleCallback(begin, { timeout: 2000 })
+      : window.setTimeout(begin, 600);
     return () => {
-      cancelAnimationFrame(frame);
-      sizer.disconnect();
-      watcher.disconnect();
-      document.removeEventListener('visibilitychange', run);
-      window.removeEventListener('pointermove', track);
+      if (idle) window.cancelIdleCallback(start);
+      else window.clearTimeout(start);
+      stop?.();
     };
   }, [strength]);
 

@@ -8,7 +8,7 @@ import {
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Bot, Gavel, Lock, Mic, MonitorPlay, Radio, UserRound, WifiOff, Zap } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DemoNotice } from '../../components/ui/DemoNotice';
 import { Link } from 'react-router';
 import { LiveLotTeaser } from '../../components/home/LiveLotTeaser';
@@ -55,29 +55,36 @@ function useOnScreen<T extends Element>() {
 }
 
 // One reveal for the whole page: sections rise into place as they arrive. Content is visible
-// without scripting and for anyone who prefers reduced motion.
+// without scripting and for anyone who prefers reduced motion. Every revealed section is below
+// the first screen, so measuring them waits until the page is idle instead of delaying its
+// first paint.
 function useReveals(root: React.RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
+  useEffect(() => {
     const element = root.current;
     if (!element || prefersReducedMotion()) return;
-    const context = gsap.context(() => {
-      for (const target of gsap.utils.toArray<HTMLElement>('[data-reveal]')) {
-        gsap.from(target, {
-          y: 48,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: target, start: 'top 85%', once: true },
-        });
-      }
-      // The ball drifts up a little slower than the page, so the hero has depth as it leaves
-      gsap.to('[data-parallax]', {
-        yPercent: -35,
-        ease: 'none',
-        scrollTrigger: { trigger: element, start: 'top top', end: '60% top', scrub: true },
-      });
-    }, element);
-    return () => context.revert();
+    let context: gsap.Context | undefined;
+    const begin = () => {
+      context = gsap.context(() => {
+        for (const target of gsap.utils.toArray<HTMLElement>('[data-reveal]')) {
+          gsap.from(target, {
+            y: 48,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'expo.out',
+            scrollTrigger: { trigger: target, start: 'top 85%', once: true },
+          });
+        }
+      }, element);
+    };
+    const idle = 'requestIdleCallback' in window;
+    const start = idle
+      ? window.requestIdleCallback(begin, { timeout: 1500 })
+      : window.setTimeout(begin, 300);
+    return () => {
+      if (idle) window.cancelIdleCallback(start);
+      else window.clearTimeout(start);
+      context?.revert();
+    };
   }, [root]);
 }
 

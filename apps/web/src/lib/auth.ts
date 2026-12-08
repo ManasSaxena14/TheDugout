@@ -1,5 +1,5 @@
 import type { CurrentUser } from '@thedugout/shared';
-import { useQuery } from '@tanstack/react-query';
+import { type QueryClient, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './api';
 import { getApiToken } from './neon';
@@ -16,8 +16,13 @@ async function fetchCurrentUser(): Promise<CurrentUser | null> {
   }
 }
 
-export const useCurrentUser = () =>
-  useQuery({ queryKey: keys.me, queryFn: fetchCurrentUser, staleTime: 5 * 60_000 });
+const currentUserQuery = { queryKey: keys.me, queryFn: fetchCurrentUser, staleTime: 5 * 60_000 };
+
+export const useCurrentUser = () => useQuery(currentUserQuery);
+
+// Started before the first render, so the session check runs alongside the page's own code
+// instead of after it
+export const prefetchCurrentUser = (client: QueryClient) => client.prefetchQuery(currentUserQuery);
 
 export const readFragmentToken = (): string | null =>
   /token=([A-Za-z0-9_-]{43})/.exec(window.location.hash)?.[1] ?? null;
