@@ -244,13 +244,16 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
 
       const canRun = can(found.role, 'auctions:run');
       // Those running the room can take floor bids for any team but a bot's; team owners bid for
-      // their own. A team the person runs comes first, so the room bids for it unless they pick
-      // another.
+      // their own. Owning a team is not enough on its own: someone moved to viewer keeps the team
+      // on record but no longer bids. A team the person runs comes first, so the room bids for it
+      // unless they pick another.
+      const mine = (team: { owner: string | null }) =>
+        team.owner === userId && (canRun || can(found.role, 'auctions:bid'));
       const biddable = found.teams
-        .filter((team) => team.owner === userId || (canRun && !team.bot))
-        .sort((a, b) => Number(b.owner === userId) - Number(a.owner === userId))
+        .filter((team) => mine(team) || (canRun && !team.bot))
+        .sort((a, b) => Number(mine(b)) - Number(mine(a)))
         .map((team) => team.id);
-      const owned = found.teams.filter((team) => team.owner === userId).map((team) => team.id);
+      const owned = found.teams.filter(mine).map((team) => team.id);
       socket.data.access.set(auctionId, {
         orgId,
         teams: new Set(biddable),

@@ -1,6 +1,13 @@
 import type { AuctionDetail, RoomPreview } from '@thedugout/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Browser, signUp, startTestApp, type TestApp } from './support/app.js';
+import {
+  Browser,
+  signUp,
+  startTestApp,
+  type TestApp,
+  tokenFrom,
+  waitForEmail,
+} from './support/app.js';
 
 let t: TestApp;
 
@@ -80,6 +87,25 @@ describe('room links', () => {
     expect(
       left.json<{ auction: AuctionDetail }>().auction.franchises.every((team) => !team.owner),
     ).toBe(true);
+  });
+
+  it('keeps teams for members who can bid for them', async () => {
+    const { host, orgId, auction } = await room();
+    const viewer = await signUp(t);
+    await host.browser.post(`/api/orgs/${orgId}/invitations`, {
+      email: viewer.email,
+      role: 'viewer',
+    });
+    const token = tokenFrom(
+      await waitForEmail(t.mailbox, viewer.email, (m) => m.subject.includes('invited')),
+    );
+    expect((await viewer.browser.post('/api/invitations/accept', { token })).statusCode).toBe(200);
+
+    const claim = await viewer.browser.post(
+      `/api/orgs/${orgId}/auctions/${auction.id}/franchises/${auction.franchises[0]!.id}/claim`,
+    );
+    expect(claim.statusCode).toBe(403);
+    expect((await preview(auction.joinCode)).teams[0]!.owner).toBeNull();
   });
 
   it('fixes the teams once the host starts the bidding', async () => {

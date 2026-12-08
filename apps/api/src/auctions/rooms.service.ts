@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { RoomPreview } from '@thedugout/shared';
+import { can, type RoomPreview } from '@thedugout/shared';
 import { and, eq } from 'drizzle-orm';
 import { AppError } from '../common/app-error.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -152,6 +152,19 @@ export class RoomsService {
       .for('update');
     if (!team) throw new AppError('not_found', 'Team not found');
     if (team.owner === userId) return;
+    // A viewer could hold a team but never bid for it, leaving it without anyone at the table
+    const [member] = await tx
+      .select({ role: memberships.role })
+      .from(memberships)
+      .where(
+        and(eq(memberships.organizationId, auction.organizationId), eq(memberships.userId, userId)),
+      );
+    if (!member || !(can(member.role, 'auctions:bid') || can(member.role, 'auctions:run'))) {
+      throw new AppError(
+        'forbidden',
+        'Viewers cannot run a team. Ask an organiser to make you a team owner.',
+      );
+    }
     if (team.owner) throw new AppError('conflict', `Someone already runs ${team.name}`);
 
     await tx
