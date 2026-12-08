@@ -164,7 +164,7 @@ the whole auction maps to one slot and a script can touch all of it atomically.
 | Key                 | Type       | Holds                                                                |
 | ------------------- | ---------- | -------------------------------------------------------------------- |
 | `live:{a}`          | hash       | phase, sequence number, current lot, the rules needed to judge a bid |
-| `live:{a}:teams`    | hash       | purse, squad size and overseas count per team                        |
+| `live:{a}:teams`    | hash       | purse, squad size, overseas count and manager count per team         |
 | `live:{a}:events`   | stream     | everything that happened, waiting to be written to PostgreSQL        |
 | `live:{a}:req:<id>` | string     | the reply to a bid request, so a retry is answered, not reapplied    |
 | `live:{a}:sealed`   | hash       | each team's hidden bid for the open lot                              |
@@ -187,7 +187,7 @@ sequenceDiagram
   Phone->>Node: bid { amount seen, player, requestId }
   Node->>Node: rate limit, membership, team ownership
   Node->>Redis: EVALSHA bid script
-  Note over Redis: one atomic step:<br/>cached reply? lot still open? right player?<br/>amount = price + increment? purse, squad, overseas?<br/>apply, bump seq, extend clock, XADD event
+  Note over Redis: one atomic step:<br/>cached reply? lot still open? right player?<br/>amount = price + increment? purse, reserve, squad, overseas?<br/>apply, bump seq, extend clock, XADD event
   Redis-->>Node: accepted (seq 42) or a typed rejection
   Node-->>Phone: ack (pending state resolves)
   Node->>Others: live:bid delta via the stream adapter
@@ -202,8 +202,12 @@ first set and is refused with `stale_amount`. Each bid also names the player it 
 exact price the bidder saw, so a bid that arrives after the hammer can never land on the next
 lot or be charged at a higher price.
 
-Rejections are typed (`stale_amount`, `moved_on`, `insufficient_purse`, `squad_full`,
-`overseas_full`, `no_team`, `closed`, ...), so the client can explain exactly why a bid did not count. The phone shows a
+Rejections are typed (`stale_amount`, `moved_on`, `insufficient_purse`, `purse_reserve`,
+`squad_full`, `manager_only`, `overseas_full`, `no_team`, `closed`, ...), so the client can explain
+exactly why a bid did not count. Every bid must leave enough purse to complete the minimum squad
+at the lowest base price still in the pool; that floor is stored with the room and refreshed after
+each sale and undo. The same checks are exported from the shared package as `bidBlocker`, so the
+bid button can name the reason before a bid is sent. The phone shows a
 pending state until the server answers; nothing is shown as accepted before it is.
 
 ### Clock and hammer
