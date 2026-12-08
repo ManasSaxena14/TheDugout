@@ -84,12 +84,17 @@ export function knockout(
   let left = size;
   while (slots.length > 1) {
     const next: DraftSide[] = [];
-    const sameRound = slots.length / 2;
+    const empty = (side: DraftSide) => side.franchiseId === null && side.source === null;
+    // Matches actually played this round: byes leave some pairs without one, and a round with a
+    // single match needs no number after its name
+    let sameRound = 0;
+    for (let i = 0; i < slots.length; i += 2) {
+      if (!empty(slots[i]!) && !empty(slots[i + 1]!)) sameRound += 1;
+    }
     let index = 0;
     for (let i = 0; i < slots.length; i += 2) {
       const home = slots[i]!;
       const away = slots[i + 1]!;
-      const empty = (side: DraftSide) => side.franchiseId === null && side.source === null;
       // A bye: the team with no opponent goes through without playing
       if (empty(home) || empty(away)) {
         next.push(empty(home) ? away : home);

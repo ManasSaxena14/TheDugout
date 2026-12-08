@@ -49,6 +49,17 @@ describe('knockout', () => {
     expect(firstRound).not.toContain('t2');
   });
 
+  it('numbers a round only when it has more than one match', () => {
+    // Three teams: the top seed has a bye, so there is one semi-final, then the final
+    expect(knockout(teams(3), 1, 1).map((m) => m.roundLabel)).toEqual(['Semi-final', 'Final']);
+    expect(knockout(teams(5), 1, 1).map((m) => m.roundLabel)).toEqual([
+      'Quarter-final',
+      'Semi-final 1',
+      'Semi-final 2',
+      'Final',
+    ]);
+  });
+
   it('feeds every winner into a later match', () => {
     const matches = knockout(teams(8), 1, 1);
     expect(matches).toHaveLength(7);
