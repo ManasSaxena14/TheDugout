@@ -96,6 +96,12 @@ export class TeamSheetsService {
     // A captain whose sale was undone no longer leads the side
     if (sheet.captainId && !owned.has(sheet.captainId)) sheet.captainId = null;
     if (sheet.viceCaptainId && !owned.has(sheet.viceCaptainId)) sheet.viceCaptainId = null;
+    // A sale taken back after the sheet was saved leaves its player in a position, or as the
+    // manager; the team no longer has them, so the place is shown empty
+    if (sheet.headCoachId && !owned.has(sheet.headCoachId)) sheet.headCoachId = null;
+    sheet.slots = Object.fromEntries(
+      Object.entries(sheet.slots).map(([slot, id]) => [slot, id && owned.has(id) ? id : null]),
+    );
     return {
       sheet,
       squad: squad.map(toPlayerSummary),
