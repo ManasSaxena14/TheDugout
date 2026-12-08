@@ -19,14 +19,45 @@ local t = redis.call('TIME')
 local now = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
 `;
 
+// Whether a team may take this lot at this amount: the same checks, in the same order, as
+// bidBlocker in the shared package, which the room uses to label the bid button. A manager takes
+// no player place, so it leaves every place still needed for the minimum squad to pay for, at
+// no less than the lowest base price left (the floor). Returns the refusal, or nil.
+const limits = `
+local function limits(team, amount, coachLot, managers, squadMax, overseasMax, overseasLot,
+    squadMin, floor)
+  local purse = redis.call('HGET', KEYS[2], 'p:' .. team)
+  if not purse then return 'no_team' end
+  purse = tonumber(purse)
+  local squad = tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0')
+  local coaches = tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0')
+  if coachLot then
+    if coaches >= 1 then return 'coach_full' end
+  else
+    if squad >= squadMax then
+      -- A football team with every player place filled can still sign its manager, and only that
+      if managers and coaches == 0 then return 'manager_only' end
+      return 'squad_full'
+    end
+    local overseas = tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0')
+    if overseasLot and overseas >= overseasMax then return 'overseas_full' end
+  end
+  if amount > purse then return 'insufficient_purse' end
+  local after = (squadMin or 0) - squad - (coachLot and 0 or 1)
+  if after > 0 and amount > purse - after * (floor or 0) then return 'purse_reserve' end
+  return nil
+end
+`;
+
 // KEYS: live, teams, request, events, deadlines
 // ARGV: franchiseId, amount, auctionId, extendMs, placedBy, playerId (or '' when not given)
-export const BID = `${clock}
+export const BID = `${clock}${limits}
 local cached = redis.call('GET', KEYS[3])
 if cached then return cached end
 
 local s = redis.call('HMGET', KEYS[1], 'phase', 'playerId', 'price', 'leader', 'deadline', 'seq',
-  'overseas', 'squadMax', 'overseasMax', 'increments', 'format', 'bidMs', 'coach', 'managers')
+  'overseas', 'squadMax', 'overseasMax', 'increments', 'format', 'bidMs', 'coach', 'managers',
+  'squadMin', 'floor')
 local function reply(body)
   local encoded = cjson.encode(body)
   redis.call('SET', KEYS[3], encoded, 'EX', 120)
@@ -56,25 +87,9 @@ if s[4] ~= '' then
 end
 if amount ~= expected then return reject('stale_amount') end
 
-local purse = redis.call('HGET', KEYS[2], 'p:' .. team)
-if not purse then return reject('no_team') end
-if s[13] == '1' then
-  if tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0') >= 1 then
-    return reject('coach_full')
-  end
-else
-  if tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0') >= tonumber(s[8]) then
-    -- A football team with every player place filled can still sign its manager, and only that
-    if s[14] == '1' and tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0') == 0 then
-      return reject('manager_only')
-    end
-    return reject('squad_full')
-  end
-  if s[7] == '1' and tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0') >= tonumber(s[9]) then
-    return reject('overseas_full')
-  end
-end
-if amount > tonumber(purse) then return reject('insufficient_purse') end
+local refused = limits(team, amount, s[13] == '1', s[14] == '1', tonumber(s[8]), tonumber(s[9]),
+  s[7] == '1', tonumber(s[15]), tonumber(s[16]))
+if refused then return reject(refused) end
 
 local seq = tonumber(s[6]) + 1
 -- A room with its own bid clock gives every bid that much time; otherwise the server default
@@ -92,12 +107,12 @@ return reply({ ok = true, seq = seq, price = amount, leader = team, deadline = d
 // extend; the amount must be at least the base price and within the team's purse and limits.
 // KEYS: live, teams, request, events, sealed
 // ARGV: franchiseId, amount, placedBy
-export const SEAL = `${clock}
+export const SEAL = `${clock}${limits}
 local cached = redis.call('GET', KEYS[3])
 if cached then return cached end
 
 local s = redis.call('HMGET', KEYS[1], 'phase', 'playerId', 'base', 'deadline', 'seq', 'overseas',
-  'squadMax', 'overseasMax', 'coach', 'managers')
+  'squadMax', 'overseasMax', 'coach', 'managers', 'squadMin', 'floor')
 local function reply(body)
   local encoded = cjson.encode(body)
   redis.call('SET', KEYS[3], encoded, 'EX', 120)
@@ -112,24 +127,9 @@ if now >= tonumber(s[4]) then return reject('closed') end
 local team = ARGV[1]
 local amount = tonumber(ARGV[2])
 if amount < tonumber(s[3]) then return reject('below_base') end
-local purse = redis.call('HGET', KEYS[2], 'p:' .. team)
-if not purse then return reject('no_team') end
-if s[9] == '1' then
-  if tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0') >= 1 then
-    return reject('coach_full')
-  end
-else
-  if tonumber(redis.call('HGET', KEYS[2], 's:' .. team) or '0') >= tonumber(s[7]) then
-    if s[10] == '1' and tonumber(redis.call('HGET', KEYS[2], 'c:' .. team) or '0') == 0 then
-      return reject('manager_only')
-    end
-    return reject('squad_full')
-  end
-  if s[6] == '1' and tonumber(redis.call('HGET', KEYS[2], 'o:' .. team) or '0') >= tonumber(s[8]) then
-    return reject('overseas_full')
-  end
-end
-if amount > tonumber(purse) then return reject('insufficient_purse') end
+local refused = limits(team, amount, s[9] == '1', s[10] == '1', tonumber(s[7]), tonumber(s[8]),
+  s[6] == '1', tonumber(s[11]), tonumber(s[12]))
+if refused then return reject(refused) end
 
 local seq = tonumber(s[5]) + 1
 redis.call('HSET', KEYS[5], team, amount .. ':' .. seq)

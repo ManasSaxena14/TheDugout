@@ -85,6 +85,47 @@ export interface LiveSnapshot {
   recovered: boolean;
   // The pace and visibility the room runs with now; the auctioneer can change them mid-auction
   settings: LiveSettings;
+  // What every place still needed for the minimum squad costs at least: the lowest base price
+  // left in the pool. A bid must leave that much for each of them.
+  floor: number;
+}
+
+export interface BidRules {
+  squadMin: number;
+  squadMax: number;
+  overseasMax: number;
+  // Football keeps a place for the manager outside the playing squad
+  managers: boolean;
+  floor: number;
+}
+
+// The most a team can bid on a lot and still afford the rest of its minimum squad. A manager
+// takes no player place, so it leaves every remaining place to be paid for.
+export function mostTeamCanBid(team: LiveTeam, coachLot: boolean, rules: BidRules): number {
+  const placesAfter = rules.squadMin - team.squad - (coachLot ? 0 : 1);
+  return Math.max(0, team.purse - Math.max(0, placesAfter) * rules.floor);
+}
+
+// Why a team cannot bid `amount` on this lot, or null if it can. The same checks, in the same
+// order, as the server's bid script, so the room can say so before the bid is sent.
+export function bidBlocker(
+  team: LiveTeam,
+  lot: { role: string; overseas: boolean },
+  amount: number,
+  rules: BidRules,
+): BidRejection | null {
+  const coachLot = lot.role === 'coach';
+  if (coachLot) {
+    if (team.coaches >= 1) return 'coach_full';
+  } else {
+    if (team.squad >= rules.squadMax) {
+      return rules.managers && team.coaches === 0 ? 'manager_only' : 'squad_full';
+    }
+    if (lot.overseas && team.overseas >= rules.overseasMax) return 'overseas_full';
+  }
+  if (amount > team.purse) return 'insufficient_purse';
+  if (amount > mostTeamCanBid(team, coachLot, rules)) return 'purse_reserve';
+  return null;
 }
 
 export const liveEventTypes = [
@@ -136,6 +177,7 @@ export const bidRejections = [
   'overseas_full',
   'coach_full',
   'manager_only',
+  'purse_reserve',
   'not_allowed',
   'rate_limited',
   'below_base',
@@ -154,6 +196,7 @@ export const bidRejectionMessages: Record<BidRejection, string> = {
   overseas_full: 'This squad has its maximum overseas players',
   coach_full: 'This team already has its manager',
   manager_only: 'Every player place is taken: the last place is for a manager',
+  purse_reserve: 'Keep enough purse to complete the minimum squad',
   not_allowed: 'You cannot bid for that team',
   rate_limited: 'Slow down a little',
   below_base: 'A sealed bid must be at least the base price',

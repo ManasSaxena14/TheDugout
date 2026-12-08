@@ -96,7 +96,8 @@ export class BotService {
     const snapshot = await this.store.snapshot(auctionId);
     const lot = snapshot?.lot;
     if (!snapshot || !lot || snapshot.phase !== 'bidding' || lot.deadline === null) return;
-    const limits = { ...room, ...(await this.store.limits(auctionId)) };
+    // The floor the room enforces now, which rises as the cheaper players are sold
+    const limits = { ...room, ...(await this.store.limits(auctionId)), floor: snapshot.floor };
     const now = snapshot.now;
     const bots = room.teams.filter((id) => snapshot.teams[id]);
 

@@ -6,8 +6,9 @@ import {
   type PlayerStats,
   squadAdvice,
   squadPlayers,
+  mostTeamCanBid,
 } from '@thedugout/shared';
-import { and, eq, min } from 'drizzle-orm';
+import { and, eq, min, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Actor } from '../auctions/auctions.service.js';
 import { purseBalances } from '../auctions/ledger.js';
@@ -72,7 +73,13 @@ export class HintService {
         const [cheapest] = await tx
           .select({ price: min(players.basePrice) })
           .from(players)
-          .where(and(eq(players.auctionId, auctionId), eq(players.status, 'available')));
+          .where(
+            and(
+              eq(players.auctionId, auctionId),
+              ne(players.status, 'sold'),
+              ne(players.role, 'coach'),
+            ),
+          );
         const purse = (await purseBalances(tx, [franchiseId])).get(franchiseId) ?? 0;
         return { auction, squad, lot, purse, cheapest: cheapest?.price ?? 0 };
       },
@@ -84,9 +91,19 @@ export class HintService {
     const bought = squadPlayers(squad);
     const spotsLeft = Math.max(0, auction.squadMax - bought.length);
     const needed = Math.max(0, auction.squadMin - bought.length);
-    // Keep enough back to buy the rest of the minimum squad at the lowest base price
-    const reserve = Math.max(0, needed - 1) * facts.cheapest;
-    const mostYouCanBid = Math.max(0, purse - reserve);
+    // The room's own rule: keep enough back to buy the rest of the minimum squad at the lowest
+    // base price left
+    const mostYouCanBid = mostTeamCanBid(
+      { purse, squad: bought.length, overseas: 0, coaches: 0 },
+      lot?.role === 'coach',
+      {
+        squadMin: auction.squadMin,
+        squadMax: auction.squadMax,
+        overseasMax: auction.overseasMax,
+        managers: auction.sport === 'football',
+        floor: Number(facts.cheapest),
+      },
+    );
     const perSpot = Math.floor(purse / Math.max(1, needed || spotsLeft));
     const shape = (rows: typeof squad) =>
       rows.map((row) => ({ ...row, stats: row.stats as PlayerStats | null }));
@@ -103,7 +120,10 @@ export class HintService {
     const stretch =
       fills.length > 0 && (lot?.rating ?? 0) >= 85 ? 1.6 : fills.length > 0 ? 1.25 : 1;
     const suggestedLimit = lot
-      ? Math.max(lot.basePrice, Math.min(mostYouCanBid, Math.round(perSpot * stretch)))
+      ? Math.min(
+          mostYouCanBid,
+          Math.max(lot.basePrice, Math.min(mostYouCanBid, Math.round(perSpot * stretch))),
+        )
       : perSpot;
     const overseasFull =
       Boolean(lot?.overseas) &&

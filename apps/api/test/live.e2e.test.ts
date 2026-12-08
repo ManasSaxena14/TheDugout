@@ -529,6 +529,41 @@ describe('live auction', () => {
     expect(coachesSeen).toBe(2);
   });
 
+  it('keeps enough purse back for the rest of the minimum squad', async () => {
+    const { owner, auction, base } = await runningAuction();
+    const started = await start(owner.browser, base, auction.version);
+    expect(started.floor).toBeGreaterThan(0);
+    const { lot } = await openLot(owner.browser, base);
+    const team = auction.franchises[0]!.id;
+    const redis = t.app.get(RedisService).client;
+    // Exactly enough for this player plus the cheapest player for every other place, less one
+    const reserve = (auction.rules.squadMin - 1) * started.floor;
+    await redis.hset(`live:{${auction.id}}:teams`, `p:${team}`, reserve + lot!.basePrice - 1);
+    expect(await bid(owner.userId, auction.id, team, lot!.basePrice)).toMatchObject({
+      ok: false,
+      code: 'purse_reserve',
+    });
+    await redis.hset(`live:{${auction.id}}:teams`, `p:${team}`, reserve + lot!.basePrice);
+    expect((await bid(owner.userId, auction.id, team, lot!.basePrice)).ok).toBe(true);
+  });
+
+  it('puts only managers up once every football squad has its players', async () => {
+    const { owner, auction, base } = await runningAuction({
+      presetId: 'ucl-all-time',
+      mode: 'small',
+    });
+    await start(owner.browser, base, auction.version);
+    const redis = t.app.get(RedisService).client;
+    for (const team of auction.franchises) {
+      await redis.hset(`live:{${auction.id}}:teams`, `s:${team.id}`, auction.rules.squadMax);
+    }
+    for (let i = 0; i < 3; i++) {
+      const { lot } = await openLot(owner.browser, base);
+      expect(lot!.role).toBe('coach');
+      expect((await owner.browser.post(`${base}/live/unsold`)).statusCode).toBe(200);
+    }
+  });
+
   it('rebuilds a running auction from PostgreSQL after Redis loses it', async () => {
     const { owner, auction, base } = await runningAuction();
     await start(owner.browser, base, auction.version);

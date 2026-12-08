@@ -23,6 +23,7 @@ import {
   playerStatuses,
   type PlayerSummary,
   type PresetMode,
+  formatMoney,
 } from '@thedugout/shared';
 import { and, asc, count, eq, gt, ilike, inArray, lt, ne, sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -881,6 +882,19 @@ export class AuctionsService {
       throw new AppError(
         'conflict',
         `The pool needs at least ${needed} players so every team can reach its minimum squad`,
+      );
+    }
+    // Every bid must leave enough for the rest of the minimum squad at the cheapest base price,
+    // so a purse below that could never buy anyone
+    const [cheapest] = await tx
+      .select({ price: sql<string | null>`min(${players.basePrice})` })
+      .from(players)
+      .where(and(eq(players.auctionId, auction.id), ne(players.role, 'coach')));
+    const floor = Number(cheapest?.price ?? 0);
+    if (floor * auction.squadMin > auction.purse) {
+      throw new AppError(
+        'conflict',
+        `A purse of ${formatMoney(auction.purse, auction.currency)} cannot buy ${auction.squadMin} players at the lowest base price of ${formatMoney(floor, auction.currency)}. Raise the purse or lower the minimum squad.`,
       );
     }
   }

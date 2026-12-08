@@ -1,6 +1,9 @@
 import {
   type AuctionDetail,
   type AuctionReport,
+  bidBlocker,
+  type BidRejection,
+  bidRejectionMessages,
   type FranchiseSummary,
   formatMoney,
   type LiveLot,
@@ -15,6 +18,7 @@ import {
   sideNames,
   teamsInPlay,
   managerSeats,
+  mostTeamCanBid,
 } from '@thedugout/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -110,6 +114,16 @@ function useTeamsInPlay(auction: AuctionDetail | undefined, snapshot: LiveSnapsh
 // so the teams and the paddle read as their own places beside the stage
 const well =
   'lg:rounded-sheet lg:bg-pit/70 lg:p-4 lg:shadow-[inset_0_0_0_1px_var(--color-rail),inset_0_18px_40px_-28px_rgb(0_0_0/0.9)]';
+
+// Short words for the bid button when a team cannot take the lot
+const blockedLabels: Partial<Record<BidRejection, string>> = {
+  insufficient_purse: 'Purse too low',
+  purse_reserve: 'Purse kept for the squad',
+  squad_full: 'Squad full',
+  manager_only: 'Only a manager now',
+  coach_full: 'Manager signed',
+  overseas_full: 'Overseas places full',
+};
 
 export function RoomPage() {
   const { orgId = '', auctionId = '' } = useParams();
@@ -414,9 +428,17 @@ export function RoomPage() {
   const bidderTeam = bidder ? teamsById.get(bidder) : undefined;
   const bidderLive = bidder ? snapshot?.teams[bidder] : undefined;
   const leading = Boolean(bidder && lot?.leaderId === bidder);
-  const cannotAfford = Boolean(bidderLive && nextAmount > bidderLive.purse);
+  const bidRules = {
+    squadMin: auction.rules.squadMin,
+    squadMax: auction.rules.squadMax,
+    overseasMax: auction.rules.overseasMax,
+    managers: managerSeats(auction.sport) > 0,
+    floor: snapshot?.floor ?? 0,
+  };
+  // What would stop this team bidding the next amount, checked as the server checks it
+  const blocked = bidderLive && lot ? bidBlocker(bidderLive, lot, nextAmount, bidRules) : null;
   const canBid =
-    connection === 'live' && snapshot?.phase === 'bidding' && !leading && !cannotAfford && !pending;
+    connection === 'live' && snapshot?.phase === 'bidding' && !leading && !blocked && !pending;
   const [statusLabel, statusTone] = statusOf(snapshot);
   const upNext = (upcoming.data ?? []).filter((player) => player.id !== lot?.playerId).slice(0, 4);
 
@@ -459,6 +481,7 @@ export function RoomPage() {
             key={lot.playerId}
             basePrice={lot.basePrice}
             purse={bidderLive?.purse ?? 0}
+            most={bidderLive ? mostTeamCanBid(bidderLive, lot.role === 'coach', bidRules) : 0}
             placed={sealedBids[`${bidder}:${lot.playerId}`] ?? null}
             disabled={connection !== 'live' || snapshot.phase !== 'bidding'}
             teamCode={biddableTeamIds.length > 1 ? bidderTeam?.code : undefined}
@@ -487,8 +510,10 @@ export function RoomPage() {
                 'Bidding paused'
               ) : leading ? (
                 'You lead'
-              ) : cannotAfford ? (
-                'Purse too low'
+              ) : blocked ? (
+                <span className="px-2 text-center font-sans text-lead font-bold tracking-normal normal-case">
+                  {blockedLabels[blocked] ?? bidRejectionMessages[blocked]}
+                </span>
               ) : (
                 <>
                   <span

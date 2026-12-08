@@ -105,6 +105,9 @@ export interface Proxy {
 
 export interface LoadInput {
   orgId: string;
+  squadMin: number;
+  // The lowest base price among players still to be sold; see BidRules in the shared package
+  floor: number;
   squadMax: number;
   overseasMax: number;
   // Football: every team also has a place kept for its manager
@@ -196,6 +199,8 @@ export class LiveStore {
         phase: input.lot ? 'paused' : 'idle',
         seq: input.seq ?? 0,
         orgId: input.orgId,
+        squadMin: input.squadMin,
+        floor: input.floor,
         squadMax: input.squadMax,
         overseasMax: input.overseasMax,
         managers: input.managers ? '1' : '0',
@@ -319,6 +324,7 @@ export class LiveStore {
       held: live.held === '1' || live.awayHold === '1',
       recovered: live.recovered === '1' && live.phase === 'paused',
       settings: JSON.parse(live.settings ?? 'null') as LiveSettings,
+      floor: Number(live.floor ?? 0),
     };
   }
 
@@ -356,6 +362,11 @@ export class LiveStore {
       squadMin: bots.squadMin,
       floor: bots.floor,
     });
+  }
+
+  // The cheapest player left only goes up as the pool empties, so it is kept current after sales
+  async setFloor(auctionId: string, floor: number): Promise<void> {
+    await this.redis.hset(keys(auctionId).live, 'floor', floor);
   }
 
   async limits(auctionId: string): Promise<{ squadMax: number; overseasMax: number }> {

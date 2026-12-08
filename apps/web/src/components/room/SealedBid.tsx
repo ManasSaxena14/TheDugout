@@ -7,6 +7,8 @@ import { Spinner } from '../ui/Spinner';
 interface SealedBidProps {
   basePrice: number;
   purse: number;
+  // The most this team may bid and still afford the rest of its minimum squad
+  most: number;
   // The amount this screen last put in for this lot
   placed: number | null;
   disabled: boolean;
@@ -19,6 +21,7 @@ interface SealedBidProps {
 export function SealedBid({
   basePrice,
   purse,
+  most,
   placed,
   disabled,
   teamCode,
@@ -37,6 +40,9 @@ export function SealedBid({
       return setError(`Enter an amount in ${unit.label === 'Cr' ? 'crores' : 'millions'}`);
     if (amount < basePrice) return setError(`At least the base price, ${money(basePrice)}`);
     if (amount > purse) return setError(`More than the ${money(purse)} left in the purse`);
+    if (amount > most) {
+      return setError(`At most ${money(most)}, to keep enough for the rest of the squad`);
+    }
     setPending(true);
     const message = await onSubmit(amount);
     setPending(false);

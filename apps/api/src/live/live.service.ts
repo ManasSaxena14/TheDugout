@@ -134,6 +134,12 @@ export class LiveService {
     await this.store.setAwayHold(auctionId, false);
     const after = await this.store.lastLot(auctionId);
     const roundUsed = await this.store.unsoldReturned(auctionId);
+    // Once every squad has all its players, only a manager can still be bought, so nobody else
+    // is put up to run out the clock unsold
+    const { squadMax } = await this.store.limits(auctionId);
+    const standing = Object.values((await this.store.snapshot(auctionId))?.teams ?? {});
+    const managersOnly =
+      squadMax > 0 && standing.length > 0 && standing.every((team) => team.squad >= squadMax);
     let marked = false;
     const { player, returned } = await this.database
       .withTenant({ orgId: actor.orgId }, async (tx) => {
@@ -141,7 +147,11 @@ export class LiveService {
           .select({ hideUpcoming: auctions.hideUpcoming, unsoldReturn: auctions.unsoldReturn })
           .from(auctions)
           .where(eq(auctions.id, auctionId));
-        const available = and(eq(players.auctionId, auctionId), eq(players.status, 'available'));
+        const available = and(
+          eq(players.auctionId, auctionId),
+          eq(players.status, 'available'),
+          managersOnly ? eq(players.role, 'coach') : undefined,
+        );
         const pick = async () => {
           if (room?.hideUpcoming) {
             return (
@@ -554,7 +564,11 @@ export class LiveService {
   private async settle(orgId: string, auctionId: string, result: LiveResult): Promise<void> {
     this.metrics.lots.inc({ result: result.type });
     try {
-      await this.database.withTenant({ orgId }, (tx) => applyResult(tx, orgId, auctionId, result));
+      const floor = await this.database.withTenant({ orgId }, async (tx) => {
+        await applyResult(tx, orgId, auctionId, result);
+        return result.type === 'sold' ? floorIn(tx, auctionId) : null;
+      });
+      if (floor !== null) await this.store.setFloor(auctionId, floor);
       await this.cache.invalidate(orgId, auctionId);
     } catch (error) {
       this.logger.error(`Could not record lot result ${result.seq}: ${(error as Error).message}`);
@@ -727,13 +741,12 @@ export class LiveService {
     )
       .map((row) => row.id)
       .filter((id) => id in teams);
-    const [cheapest] = await tx
-      .select({ price: sql<number | null>`min(${players.basePrice})` })
-      .from(players)
-      .where(and(eq(players.auctionId, auctionId), ne(players.status, 'sold')));
+    const floor = await floorIn(tx, auctionId);
 
     await this.store.load(auctionId, {
       orgId,
+      squadMin: auction.squadMin,
+      floor,
       squadMax: auction.squadMax,
       overseasMax: auction.overseasMax,
       managers: auction.sport === 'football',
@@ -772,7 +785,7 @@ export class LiveService {
     await this.store.setBots(auctionId, {
       teams: botTeams,
       squadMin: auction.squadMin,
-      floor: Number(cheapest?.price ?? 0),
+      floor,
     });
     return replayed.seq > 0;
   }
@@ -790,17 +803,23 @@ export class LiveService {
     // The auctioneer is putting something right: the next player waits until they carry on
     await this.store.cancelNext(auctionId);
     await this.store.setHeld(auctionId, true);
-    await this.database.withTenant({ userId: actor.userId, orgId: actor.orgId }, async (tx) => {
-      await revertResult(tx, actor.orgId, auctionId, result);
-      await this.audit.record(tx, {
-        action: 'auction.result_undone',
-        actorUserId: actor.userId,
-        organizationId: actor.orgId,
-        targetType: 'player',
-        targetId: result.playerId,
-        metadata: { auctionId, was: result.type, price: result.price },
-      });
-    });
+    const floor = await this.database.withTenant(
+      { userId: actor.userId, orgId: actor.orgId },
+      async (tx) => {
+        await revertResult(tx, actor.orgId, auctionId, result);
+        await this.audit.record(tx, {
+          action: 'auction.result_undone',
+          actorUserId: actor.userId,
+          organizationId: actor.orgId,
+          targetType: 'player',
+          targetId: result.playerId,
+          metadata: { auctionId, was: result.type, price: result.price },
+        });
+        // A player back in the pool may be the cheapest one left again
+        return floorIn(tx, auctionId);
+      },
+    );
+    await this.store.setFloor(auctionId, floor);
     await this.cache.invalidate(actor.orgId, auctionId);
     return this.broadcastSnapshot(actor.orgId, auctionId);
   }
@@ -916,4 +935,16 @@ function lotDetails(player: typeof players.$inferSelect) {
     stats: player.stats as PlayerStats | null,
     basePrice: player.basePrice,
   };
+}
+
+// The lowest base price among players still to be sold: what each place still needed for the
+// minimum squad costs at least. Managers sit outside the squad, so they do not count.
+async function floorIn(tx: Transaction, auctionId: string): Promise<number> {
+  const [row] = await tx
+    .select({ price: sql<number | null>`min(${players.basePrice})` })
+    .from(players)
+    .where(
+      and(eq(players.auctionId, auctionId), ne(players.status, 'sold'), ne(players.role, 'coach')),
+    );
+  return Number(row?.price ?? 0);
 }

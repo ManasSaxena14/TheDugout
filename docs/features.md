@@ -28,6 +28,8 @@ A complete list of what The Dugout does today. How each part works is in
 - Open ascending bids with a soft close, or sealed bids that can be revised until the clock ends
 - Team owners bid from phones with a pinned bid bar and 44 px targets; keyboard bidding on desktop
 - A bid shows as pending until the server confirms it; every refusal says exactly why
+- Every bid leaves enough purse to complete the minimum squad at the lowest base price left; the
+  bid button says when a team is held back by that, a full squad or its overseas places
 - Auto-bid: a private ceiling per team, answered one step at a time by the server
 - Bots take teams nobody claimed and bid from player value, purse left and slots to fill
 - Players come up on their own after the sale moment has played on every screen, then the break
