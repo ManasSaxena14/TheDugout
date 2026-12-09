@@ -1,3 +1,5 @@
+import { MARK_BOWL, MARK_STEM } from './brand';
+
 // Picture cards for a group chat: a squad after the auction, the top buys, a result, the table.
 // Drawn on a canvas in the browser, so they cost nothing to make and need no server.
 
@@ -205,9 +207,22 @@ export async function drawShareCard(spec: ShareCardSpec, host: string): Promise<
   const foot = CARD.height - pad + 8;
   ctx.fillStyle = ink.rail;
   ctx.fillRect(pad, foot - 64, inner, 2);
+  // The split D, 40 px tall, then the name in tracked capitals, as in the site's header
+  const markScale = 40 / 52;
+  ctx.save();
+  // Centred on the capitals' height, which is about 0.7 of the type size
+  ctx.translate(pad - 9 * markScale, foot - 31 - 6 * markScale);
+  ctx.scale(markScale, markScale);
   ctx.fillStyle = ink.chalk;
-  font(`760 38px ${DISPLAY}`);
-  ctx.fillText('The Dugout', pad, foot);
+  ctx.fill(new Path2D(MARK_STEM));
+  ctx.fillStyle = ink.paddle;
+  ctx.fill(new Path2D(MARK_BOWL));
+  ctx.restore();
+  ctx.fillStyle = ink.chalk;
+  font(`600 30px ${DISPLAY}`);
+  ctx.letterSpacing = '5px';
+  ctx.fillText('THE DUGOUT', pad + 36 + 22, foot);
+  ctx.letterSpacing = '0px';
   ctx.fillStyle = ink.haze;
   const small = font(`400 24px ${SANS}`);
   ctx.textAlign = 'right';

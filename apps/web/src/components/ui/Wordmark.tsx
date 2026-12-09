@@ -1,33 +1,27 @@
 import { cn } from '../../lib/cn';
+import { MARK_BOWL, MARK_STEM, MARK_VIEWBOX } from '../../lib/brand';
 
-// The D laid on its flat side becomes the dugout: a dome on the touchline with the long opening
-// the team watches from. One solid shape with one cut, so it holds at favicon size and in one
-// colour. Kept in step with public/favicon.svg.
-const LOGO_PATH =
-  'M4 50a28 28 0 0 1 56 0z M16 37.5a3 3 0 0 1 3-3h26a3 3 0 0 1 0 6h-26a3 3 0 0 1-3-3z';
-
-export function LogoMark({ className }: { className?: string }) {
+// The split D. A capital D cut once, top to bottom, into its upright and its bowl: the line is
+// the hammer falling, the moment a bid becomes a sale. Two plain shapes, so it holds at favicon
+// size and in a single colour. The upright takes the text colour and the bowl the paddle red;
+// `mono` sets both in the text colour. Kept in step with public/favicon.svg.
+export function LogoMark({ className, mono = false }: { className?: string; mono?: boolean }) {
   return (
-    <svg
-      viewBox="3 21 58 30"
-      aria-hidden
-      className={cn('h-[0.9em] w-[1.74em] shrink-0', className)}
-    >
-      <path d={LOGO_PATH} fill="currentColor" fillRule="evenodd" />
+    <svg viewBox={MARK_VIEWBOX} aria-hidden className={cn('h-[1.1em] w-auto shrink-0', className)}>
+      <path d={MARK_STEM} fill="currentColor" />
+      <path d={MARK_BOWL} fill={mono ? 'currentColor' : 'var(--color-paddle)'} />
     </svg>
   );
 }
 
-// Mark, then the name set wide in capitals with the article stepped down, like a stadium sign
-export function Wordmark({ className }: { className?: string }) {
+// The mark, then the name in capitals set with open tracking, both words at one size so the
+// lockup reads as one line. The trailing tracking is taken back so the name sits centred.
+export function Wordmark({ className, mono = false }: { className?: string; mono?: boolean }) {
   return (
-    <span
-      className={cn('inline-flex items-center gap-[0.55em] leading-none text-chalk', className)}
-    >
-      <LogoMark className="text-paddle" />
-      <span className="flex items-baseline gap-[0.3em] font-display uppercase [font-stretch:125%]">
-        <span className="text-[0.62em] font-semibold tracking-[0.08em] text-mist">The</span>
-        <span className="font-extrabold tracking-[0.02em]">Dugout</span>
+    <span className={cn('inline-flex items-center gap-[0.6em] leading-none text-chalk', className)}>
+      <LogoMark mono={mono} />
+      <span className="-mr-[0.16em] font-display text-[0.86em] font-semibold tracking-[0.16em] whitespace-nowrap uppercase">
+        The Dugout
       </span>
     </span>
   );
