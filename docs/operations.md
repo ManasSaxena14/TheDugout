@@ -99,6 +99,11 @@ The build runs migrations before the new version starts. On the free plan the se
 - The API ships as one bundled file with a compile cache built at deploy time, and answers about
   0.35 s after the process starts (0.95 s unbundled)
 - The first database connection allows up to 10 s, the time a suspended Neon database needs to wake
+- The mail library loads on the first message rather than at start, and the logger's date formatter
+  is built on first use, which together cut about a quarter of the CPU spent loading modules; that
+  matters on the free plan's fraction of a core
+- The web app asks `/api/health/ready` as soon as a page opens, so the server, database and Redis
+  wake while the visitor reads, not when they first click
 - The web app retries reads through 502–504 while the server wakes, never writes, and shows a notice
   after a second of waiting
 - `.github/workflows/keep-warm.yml` pings `/api/health/live` every 5 minutes once the `DUGOUT_URL`

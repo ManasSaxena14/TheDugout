@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import nodemailer, { type Transporter } from 'nodemailer';
+import type { Transporter } from 'nodemailer';
 import { EmailTransport, type OutgoingEmail } from './transport.js';
 
 // Development: prints the message so links can be followed without a mail server
@@ -23,22 +23,28 @@ export class MemoryTransport extends EmailTransport {
 }
 
 export class SmtpTransport extends EmailTransport {
-  private readonly transporter: Transporter;
+  private transporter: Promise<Transporter> | undefined;
 
   constructor(
-    url: string,
+    private readonly url: string,
     private readonly from: string,
   ) {
     super();
-    this.transporter = nodemailer.createTransport(url);
+  }
+
+  // The mail library is large and most starts never send a message, so it loads on first use
+  private connect(): Promise<Transporter> {
+    this.transporter ??= import('nodemailer').then(({ default: nodemailer }) =>
+      nodemailer.createTransport(this.url),
+    );
+    return this.transporter;
   }
 
   async send(email: OutgoingEmail): Promise<void> {
-    await this.transporter.sendMail({ from: this.from, ...email });
+    await (await this.connect()).sendMail({ from: this.from, ...email });
   }
 
-  override close(): Promise<void> {
-    this.transporter.close();
-    return Promise.resolve();
+  override async close(): Promise<void> {
+    if (this.transporter) (await this.transporter).close();
   }
 }
