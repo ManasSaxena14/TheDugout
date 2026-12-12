@@ -4,7 +4,7 @@ import type { Env } from '../config/env.js';
 import { OutboxService } from './outbox.service.js';
 import { OutboxWorker } from './outbox.worker.js';
 import { EmailTransport } from './transport.js';
-import { LogTransport, MemoryTransport, SmtpTransport } from './transports.js';
+import { LogTransport, MemoryTransport, OffTransport, SmtpTransport } from './transports.js';
 
 @Global()
 @Module({
@@ -17,6 +17,7 @@ import { LogTransport, MemoryTransport, SmtpTransport } from './transports.js';
       useFactory: (env: Env): EmailTransport => {
         if (env.EMAIL_TRANSPORT === 'smtp') return new SmtpTransport(env.SMTP_URL!, env.EMAIL_FROM);
         if (env.EMAIL_TRANSPORT === 'memory') return new MemoryTransport();
+        if (env.EMAIL_TRANSPORT === 'off') return new OffTransport();
         return new LogTransport();
       },
     },

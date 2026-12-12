@@ -44,6 +44,8 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
   ) {}
 
   onApplicationBootstrap(): void {
+    // With email off nothing is ever queued, so the table is not polled
+    if (!this.outbox.enabled) return;
     this.subscription = this.outbox.enqueued.subscribe(() => this.trigger());
     this.timer = setInterval(() => this.trigger(), this.env.EMAIL_POLL_INTERVAL_MS);
     this.timer.unref();

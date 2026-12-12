@@ -2,6 +2,7 @@ import {
   can,
   canAssignRole,
   canRemoveMember,
+  type CreatedInvitation,
   createInvitationRequestSchema,
   type InvitableRole,
   invitableRoles,
@@ -13,7 +14,7 @@ import {
   isGuestEmail,
 } from '@thedugout/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MoreHorizontal } from 'lucide-react';
+import { Check, Copy, MoreHorizontal, Share2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -28,6 +29,7 @@ import {
 } from '../../components/ui/Menu';
 import { Notice } from '../../components/ui/Notice';
 import { RoleBadge } from '../../components/ui/RoleBadge';
+import { Sheet } from '../../components/ui/Sheet';
 import { Spinner } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/toast-context';
 import { useFieldErrors } from '../../components/ui/useForm';
@@ -45,9 +47,88 @@ const roleHints: Record<Role, string> = {
   viewer: 'Follows auctions without bidding',
 };
 
+// The link is only ever shown here: the server keeps a hash of it, so it cannot be fetched again
+function InviteLinkSheet({
+  invitation,
+  onClose,
+}: {
+  invitation: CreatedInvitation | null;
+  onClose: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const { notify } = useToast();
+  const canShare = typeof navigator.share === 'function';
+
+  async function copy(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      notify('Could not copy. Select the link and copy it instead.');
+    }
+  }
+
+  return (
+    <Sheet
+      open={invitation !== null}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title="Invitation ready"
+      description={
+        invitation &&
+        (invitation.emailed
+          ? `We emailed ${invitation.email} this link. You can also send it yourself. It works for 7 days, only for that address.`
+          : `Send this link to ${invitation.email}. It works for 7 days, only for that address, and is shown only now.`)
+      }
+    >
+      {invitation && (
+        <div className="flex flex-col gap-3">
+          <input
+            readOnly
+            value={invitation.link}
+            aria-label="Invitation link"
+            onFocus={(event) => event.currentTarget.select()}
+            className="h-13 w-full rounded-control bg-pit px-4 font-mono text-small text-chalk shadow-[inset_0_0_0_1.5px_var(--color-rail-strong)] focus-visible:shadow-[inset_0_0_0_2px_var(--color-paddle)] focus-visible:outline-none"
+          />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button
+              onClick={() => void copy(invitation.link)}
+              icon={
+                copied ? (
+                  <Check className="size-4" aria-hidden />
+                ) : (
+                  <Copy className="size-4" aria-hidden />
+                )
+              }
+              className={canShare ? undefined : 'sm:col-span-2'}
+            >
+              {copied ? 'Copied' : 'Copy link'}
+            </Button>
+            {canShare && (
+              <Button
+                variant="secondary"
+                icon={<Share2 className="size-4" aria-hidden />}
+                onClick={() =>
+                  void navigator
+                    .share({ text: 'Join my organisation on The Dugout', url: invitation.link })
+                    .catch(() => undefined)
+                }
+              >
+                Share
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
 function InviteForm({ orgId, actorRole }: { orgId: string; actorRole: Role }) {
   const queryClient = useQueryClient();
-  const { notify } = useToast();
+  const [created, setCreated] = useState<CreatedInvitation | null>(null);
   const { fields, formError, validate, fromError } = useFieldErrors();
   const allowed = invitableRoles.filter((role) => canAssignRole(actorRole, null, role));
   const [role, setRole] = useState<InvitableRole>(
@@ -56,9 +137,9 @@ function InviteForm({ orgId, actorRole }: { orgId: string; actorRole: Role }) {
 
   const invite = useMutation({
     mutationFn: (input: { email: string; role: InvitableRole }) =>
-      api('POST', `/api/orgs/${orgId}/invitations`, input),
-    onSuccess: (_data, input) => {
-      notify(`Invitation sent to ${input.email}`);
+      api<{ invitation: CreatedInvitation }>('POST', `/api/orgs/${orgId}/invitations`, input),
+    onSuccess: ({ invitation }) => {
+      setCreated(invitation);
       void queryClient.invalidateQueries({ queryKey: keys.invitations(orgId) });
     },
     onError: fromError,
@@ -76,45 +157,48 @@ function InviteForm({ orgId, actorRole }: { orgId: string; actorRole: Role }) {
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={submit}
-      className="spotlight relative rounded-card bg-deck p-4 shadow-[inset_0_0_0_1px_var(--color-rail)] sm:p-5"
-    >
-      <h2 className="shout text-h3">Invite someone</h2>
-      <p className="mt-1 text-small text-haze">
-        They get an email with a link that works for 7 days.
-      </p>
-      {formError && (
-        <Notice tone="danger" className="mt-4">
-          {formError}
-        </Notice>
-      )}
-      <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-start">
-        <TextField
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="off"
-          error={fields.email}
-        />
-        <SelectField
-          label="Role"
-          value={role}
-          onChange={(event) => setRole(event.target.value as InvitableRole)}
-          hint={roleHints[role]}
-        >
-          {allowed.map((option) => (
-            <option key={option} value={option}>
-              {roleLabels[option]}
-            </option>
-          ))}
-        </SelectField>
-        <Button type="submit" loading={invite.isPending} className="sm:mt-[26px]">
-          Send invite
-        </Button>
-      </div>
-    </form>
+    <>
+      <form
+        noValidate
+        onSubmit={submit}
+        className="spotlight relative rounded-card bg-deck p-4 shadow-[inset_0_0_0_1px_var(--color-rail)] sm:p-5"
+      >
+        <h2 className="shout text-h3">Invite someone</h2>
+        <p className="mt-1 text-small text-haze">
+          You get a link to send them. It works for 7 days.
+        </p>
+        {formError && (
+          <Notice tone="danger" className="mt-4">
+            {formError}
+          </Notice>
+        )}
+        <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-start">
+          <TextField
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="off"
+            error={fields.email}
+          />
+          <SelectField
+            label="Role"
+            value={role}
+            onChange={(event) => setRole(event.target.value as InvitableRole)}
+            hint={roleHints[role]}
+          >
+            {allowed.map((option) => (
+              <option key={option} value={option}>
+                {roleLabels[option]}
+              </option>
+            ))}
+          </SelectField>
+          <Button type="submit" loading={invite.isPending} className="sm:mt-[26px]">
+            Invite
+          </Button>
+        </div>
+      </form>
+      <InviteLinkSheet invitation={created} onClose={() => setCreated(null)} />
+    </>
   );
 }
 

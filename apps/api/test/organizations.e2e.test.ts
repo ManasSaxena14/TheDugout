@@ -2,6 +2,7 @@ import type { QueryResultRow } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser } from './support/app.js';
 import {
+  APP_ORIGIN,
   signUp,
   startTestApp,
   type TestApp,
@@ -108,13 +109,16 @@ describe('invitations', () => {
     const org = await createOrg(owner.browser, 'Chennai Club');
     const invitee = await signUp(t);
 
-    await owner.browser.post(`/api/orgs/${org.id}/invitations`, {
+    const created = await owner.browser.post(`/api/orgs/${org.id}/invitations`, {
       email: invitee.email,
       role: 'auctioneer',
     });
     const token = tokenFrom(
       await waitForEmail(t.mailbox, invitee.email, (m) => m.subject.includes('invited')),
     );
+    expect(created.json()).toMatchObject({
+      invitation: { emailed: true, link: `${APP_ORIGIN}/invitations#token=${token}` },
+    });
 
     const preview = await invitee.browser.post('/api/invitations/preview', { token });
     expect(preview.json()).toMatchObject({
@@ -129,6 +133,34 @@ describe('invitations', () => {
       members: { email: string; role: string }[];
     }>();
     expect(members.members.map((m) => m.role)).toEqual(['owner', 'auctioneer']);
+  });
+
+  it('hands the organiser the link when no email server is set', async () => {
+    const offline = await startTestApp({ EMAIL_TRANSPORT: 'off' });
+    try {
+      const owner = await signUp(offline);
+      const org = await createOrg(owner.browser);
+      const invitee = await signUp(offline);
+
+      const created = await owner.browser.post(`/api/orgs/${org.id}/invitations`, {
+        email: invitee.email,
+        role: 'viewer',
+      });
+      const { link, emailed } = created.json<{
+        invitation: { link: string; emailed: boolean };
+      }>().invitation;
+      expect(emailed).toBe(false);
+      const queued = await offline.db.query('SELECT 1 FROM email_outbox WHERE recipient = $1', [
+        invitee.email,
+      ]);
+      expect(queued.rowCount).toBe(0);
+
+      const token = new URL(link).hash.slice('#token='.length);
+      const accepted = await invitee.browser.post('/api/invitations/accept', { token });
+      expect(accepted.json()).toMatchObject({ organization: { id: org.id, role: 'viewer' } });
+    } finally {
+      await offline.close();
+    }
   });
 
   it('refuses an invitation used by a different account', async () => {

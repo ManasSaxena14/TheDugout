@@ -91,7 +91,25 @@ describe('loadEnv', () => {
 
   it('refuses unsafe production settings', () => {
     expect(() =>
-      loadEnv({ ...valid, NODE_ENV: 'production', NEON_AUTH_URL: 'http://localhost:9999' }),
+      loadEnv({
+        ...valid,
+        NODE_ENV: 'production',
+        EMAIL_TRANSPORT: 'log',
+        NEON_AUTH_URL: 'http://localhost:9999',
+      }),
     ).toThrow(/EMAIL_TRANSPORT[\s\S]*APP_ORIGIN[\s\S]*NEON_AUTH_URL/);
+  });
+
+  it('runs production without email unless an SMTP server is given', () => {
+    const production = {
+      ...valid,
+      NODE_ENV: 'production',
+      APP_ORIGIN: 'https://dugout.app',
+    };
+    expect(loadEnv(production).EMAIL_TRANSPORT).toBe('off');
+    expect(
+      loadEnv({ ...production, SMTP_URL: 'smtp://user:pass@smtp.example.com:2525' })
+        .EMAIL_TRANSPORT,
+    ).toBe('smtp');
   });
 });

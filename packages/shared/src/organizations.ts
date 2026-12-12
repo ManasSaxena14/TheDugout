@@ -49,6 +49,16 @@ export interface InvitationSummary {
   expiresAt: string;
 }
 
+export interface CreatedInvitation {
+  id: string;
+  email: string;
+  role: InvitableRole;
+  createdAt: string;
+  expiresAt: string;
+  link: string;
+  emailed: boolean;
+}
+
 export interface InvitationPreview {
   organizationName: string;
   role: InvitableRole;

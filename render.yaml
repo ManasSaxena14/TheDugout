@@ -26,8 +26,6 @@ services:
         value: ../web/dist
       - key: SHUTDOWN_DRAIN_MS
         value: '0'
-      - key: EMAIL_TRANSPORT
-        value: smtp
       - key: METRICS_TOKEN
         generateValue: true
       - key: GUEST_TOKEN_SECRET
@@ -41,8 +39,4 @@ services:
       - key: VITE_NEON_AUTH_URL
         sync: false
       - key: APP_ORIGIN
-        sync: false
-      - key: SMTP_URL
-        sync: false
-      - key: EMAIL_FROM
         sync: false

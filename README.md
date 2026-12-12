@@ -356,14 +356,14 @@ npm run test:e2e         # browser tests against the built app
 
 The product runs on free tiers only:
 
-| Piece         | Service                                                     |
-| ------------- | ----------------------------------------------------------- |
-| Web app       | Cloudflare Pages, forwarding `/api` through `functions/api` |
-| API           | Render web service, from `render.yaml`                      |
-| PostgreSQL    | Neon, with Neon Auth for sign-in                            |
-| Redis         | Redis Cloud, eviction set to `noeviction`                   |
-| Email         | Any SMTP provider, such as Brevo                            |
-| AI (optional) | Groq                                                        |
+| Piece            | Service                                                     |
+| ---------------- | ----------------------------------------------------------- |
+| Web app          | Cloudflare Pages, forwarding `/api` through `functions/api` |
+| API              | Render web service, from `render.yaml`                      |
+| PostgreSQL       | Neon, with Neon Auth for sign-in                            |
+| Redis            | Redis Cloud, eviction set to `noeviction`                   |
+| Email (optional) | Any SMTP provider, for emailed invitations                  |
+| AI (optional)    | Groq                                                        |
 
 A free API instance sleeps when idle, and nothing keeps it awake. The page itself comes from
 Cloudflare's edge, so it opens at once, and its first request wakes the API, the database and

@@ -4,6 +4,7 @@ import {
   type AuditEventSummary,
   canAssignRole,
   canRemoveMember,
+  type CreatedInvitation,
   type InvitableRole,
   type InvitationPreview,
   type InvitationSummary,
@@ -265,6 +266,7 @@ export class OrganizationsService {
       throw new AppError('forbidden', 'Your role does not allow inviting at this level');
     }
     const token = randomToken();
+    const link = `${this.env.APP_ORIGIN}/invitations#token=${token}`;
     const invitation = await this.inOrg(actor, async (tx) => {
       const [member] = await tx
         .select({ id: users.id })
@@ -308,7 +310,7 @@ export class OrganizationsService {
           organization.name,
           inviter!.name,
           roleLabels[role].toLowerCase(),
-          `${this.env.APP_ORIGIN}/invitations#token=${token}`,
+          link,
         ),
       );
       await this.record(tx, actor, client, 'invitation.created', 'invitation', created!.id, {
@@ -324,7 +326,10 @@ export class OrganizationsService {
       role: invitation.role,
       createdAt: invitation.createdAt.toISOString(),
       expiresAt: invitation.expiresAt.toISOString(),
-    };
+      // Only the hash is stored, so this is the one time the inviter can see the link to pass on
+      link,
+      emailed: this.outbox.enabled,
+    } satisfies CreatedInvitation;
   }
 
   async revokeInvitation(actor: Actor, invitationId: string, client: ClientInfo): Promise<void> {

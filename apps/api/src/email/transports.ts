@@ -22,6 +22,13 @@ export class MemoryTransport extends EmailTransport {
   }
 }
 
+// Production without a mail server: nothing is queued, so this is never asked to send
+export class OffTransport extends EmailTransport {
+  send(): Promise<void> {
+    return Promise.resolve();
+  }
+}
+
 export class SmtpTransport extends EmailTransport {
   private transporter: Promise<Transporter> | undefined;
 

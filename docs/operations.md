@@ -90,8 +90,10 @@ page opens at once even while the API sleeps, and its first request wakes it.
 1. Create a Neon project with Auth enabled, and a Redis Cloud database with eviction set to
    `noeviction` (streams must never be evicted).
 2. In Render, create a Blueprint from this repository. Set `DATABASE_URL`, `REDIS_URL`,
-   `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL`, and `SMTP_URL` and `EMAIL_FROM` for an SMTP provider.
-   Add `GROQ_API_KEY` to turn on the AI features.
+   `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL`. Add `GROQ_API_KEY` to turn on the AI features.
+   Email is optional: without it organisers copy each invitation link and send it themselves. To
+   have the server email them too, add `SMTP_URL` and `EMAIL_FROM` for any SMTP provider (Render's
+   free tier blocks the usual mail ports, so use one that also listens on 2525).
 3. In Cloudflare, create a Pages project from this repository with build command
    `npm ci && npm run build:shared && npm run build -w @thedugout/web`, output directory
    `apps/web/dist`, and root directory left empty. Set `VITE_NEON_AUTH_URL`, `NODE_VERSION` (24)
@@ -137,7 +139,7 @@ The API validates its environment at start-up and refuses to run with a missing 
 | `APP_ORIGIN`                                       | `http://localhost:5173` | Origin of the web app, for same-origin checks and email links                                     |
 | `GUEST_TOKEN_SECRET`                               | required in production  | Signs guest sessions (32+ characters, shared by every node)                                       |
 | `METRICS_TOKEN`                                    | off in production       | Bearer token for `/api/metrics`                                                                   |
-| `EMAIL_TRANSPORT` / `SMTP_URL` / `EMAIL_FROM`      | `log`                   | `smtp` in production                                                                              |
+| `EMAIL_TRANSPORT` / `SMTP_URL` / `EMAIL_FROM`      | `log`                   | `smtp` if `SMTP_URL` is set, else `off` in production                                             |
 | `EMAIL_POLL_INTERVAL_MS`                           | `2000`                  | How often the outbox worker looks for mail to send                                                |
 | `GROQ_API_KEY` / `GROQ_MODEL` / `GROQ_FAST_MODEL`  | off                     | AI features; without a key every feature uses its plain fallback                                  |
 | `HOST` / `PORT`                                    | `127.0.0.1` / `4000`    | Listen address                                                                                    |

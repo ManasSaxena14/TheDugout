@@ -12,6 +12,18 @@ export const databaseEnvSchema = z.object({
   DATABASE_URL: connectionUrl(['postgres', 'postgresql']),
 });
 
+type EmailTransportName = 'log' | 'smtp' | 'memory' | 'off';
+
+function emailTransport(env: {
+  EMAIL_TRANSPORT?: EmailTransportName;
+  SMTP_URL?: string;
+  NODE_ENV: string;
+}): EmailTransportName {
+  if (env.EMAIL_TRANSPORT) return env.EMAIL_TRANSPORT;
+  if (env.SMTP_URL) return 'smtp';
+  return env.NODE_ENV === 'production' ? 'off' : 'log';
+}
+
 const booleanFlag = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 const envSchema = databaseEnvSchema
@@ -56,7 +68,10 @@ const envSchema = databaseEnvSchema
     // Auth Base URL from the Neon console, e.g. https://ep-x.neonauth.region.aws.neon.tech/neondb/auth
     NEON_AUTH_URL: connectionUrl(['http', 'https']),
 
-    EMAIL_TRANSPORT: z.enum(['log', 'smtp', 'memory']).default('log'),
+    // smtp sends through SMTP_URL, log prints to the console, off sends nothing and organisers pass
+    // on the invite link themselves. Unset, it is smtp when SMTP_URL is set, else off in
+    // production and log elsewhere.
+    EMAIL_TRANSPORT: z.enum(['log', 'smtp', 'memory', 'off']).optional(),
     SMTP_URL: connectionUrl(['smtp', 'smtps']).optional(),
     EMAIL_FROM: z.string().min(3).default('The Dugout <no-reply@dugout.local>'),
     EMAIL_POLL_INTERVAL_MS: z.coerce.number().int().min(20).max(60_000).default(2000),
@@ -91,13 +106,15 @@ const envSchema = databaseEnvSchema
       fail('SMTP_URL', 'is required when EMAIL_TRANSPORT is smtp');
     }
     if (env.NODE_ENV === 'production') {
-      if (env.EMAIL_TRANSPORT !== 'smtp') fail('EMAIL_TRANSPORT', 'must be smtp in production');
+      // Logged emails would put invitation links in the logs
+      if (emailTransport(env) === 'log') fail('EMAIL_TRANSPORT', 'cannot be log in production');
       if (!env.APP_ORIGIN.startsWith('https://'))
         fail('APP_ORIGIN', 'must use https in production');
       if (!env.NEON_AUTH_URL.startsWith('https://'))
         fail('NEON_AUTH_URL', 'must use https in production');
     }
-  });
+  })
+  .transform((env) => ({ ...env, EMAIL_TRANSPORT: emailTransport(env) }));
 
 export type Env = z.infer<typeof envSchema>;
 
