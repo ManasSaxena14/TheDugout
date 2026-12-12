@@ -288,16 +288,16 @@ splitting, and photos fetched as thumbnails at the size they are shown.
 
 ## Tech stack
 
-| Layer         | Technology                                                                              |
-| ------------- | --------------------------------------------------------------------------------------- |
-| Web           | React 19, React Router 7, TanStack Query, Tailwind CSS 4, Radix UI, GSAP, Vite          |
-| API           | NestJS on Fastify, Socket.IO, Zod, Pino, jose                                           |
-| Data          | PostgreSQL with Drizzle and row-level security; Redis with Lua, Streams and sorted sets |
-| Identity      | Neon Auth with Ed25519 JWTs, and self-signed guest sessions                             |
-| Scale         | Nginx, the Socket.IO Redis Streams adapter, graceful shutdown                           |
-| Observability | Prometheus metrics, a Grafana dashboard, alert rules, structured logs                   |
-| Quality       | Vitest, fast-check, Playwright, axe, ESLint, Prettier, strict TypeScript                |
-| Delivery      | GitHub Actions (CI, cluster test, browser tests, backups, uptime) and Render            |
+| Layer         | Technology                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| Web           | React 19, React Router 7, TanStack Query, Tailwind CSS 4, Radix UI, GSAP, Vite                 |
+| API           | NestJS on Fastify, Socket.IO, Zod, Pino, jose                                                  |
+| Data          | PostgreSQL with Drizzle and row-level security; Redis with Lua, Streams and sorted sets        |
+| Identity      | Neon Auth with Ed25519 JWTs, and self-signed guest sessions                                    |
+| Scale         | Nginx, the Socket.IO Redis Streams adapter, graceful shutdown                                  |
+| Observability | Prometheus metrics, a Grafana dashboard, alert rules, structured logs                          |
+| Quality       | Vitest, fast-check, Playwright, axe, ESLint, Prettier, strict TypeScript                       |
+| Delivery      | GitHub Actions (CI, cluster test, browser tests, backups, uptime), Render and Cloudflare Pages |
 
 ## Getting started
 
@@ -354,20 +354,23 @@ npm run test:e2e         # browser tests against the built app
 
 ## Deployment
 
-The whole product deploys as a single web service, on free tiers only:
+The product runs on free tiers only:
 
-| Piece         | Service                                   |
-| ------------- | ----------------------------------------- |
-| Web app + API | Render web service, from `render.yaml`    |
-| PostgreSQL    | Neon, with Neon Auth for sign-in          |
-| Redis         | Redis Cloud, eviction set to `noeviction` |
-| Email         | Any SMTP provider, such as Brevo          |
-| AI (optional) | Groq                                      |
+| Piece         | Service                                                     |
+| ------------- | ----------------------------------------------------------- |
+| Web app       | Cloudflare Pages, forwarding `/api` through `functions/api` |
+| API           | Render web service, from `render.yaml`                      |
+| PostgreSQL    | Neon, with Neon Auth for sign-in                            |
+| Redis         | Redis Cloud, eviction set to `noeviction`                   |
+| Email         | Any SMTP provider, such as Brevo                            |
+| AI (optional) | Groq                                                        |
 
-Create a Blueprint from the repository in Render and fill in the connection settings; the build
-runs migrations before the new version starts. A free instance sleeps when idle, so the API ships
-as one bundled file with a compile cache and answers about 0.35 s after the process starts. The
-full guide, including every configuration variable, is in [docs/operations.md](docs/operations.md).
+A free API instance sleeps when idle, and nothing keeps it awake. The page itself comes from
+Cloudflare's edge, so it opens at once, and its first request wakes the API, the database and
+Redis while the visitor reads. Cloudflare forwards `/api` to Render, so the browser still sees one
+origin: no CORS, and the live socket works unchanged. The API can also serve the web app itself
+from one Render service, with no Cloudflare at all. The full guide, including every configuration
+variable, is in [docs/operations.md](docs/operations.md).
 
 ## Repository layout
 
@@ -379,6 +382,7 @@ apps/
 packages/
   shared/       schemas, roles, sport rules, bid rules, lot ordering and the scoring engine
 e2e/            Playwright browser tests
+functions/      Cloudflare Pages function that forwards /api to the API
 deploy/         Nginx configuration, Prometheus alert rules and a Grafana dashboard
 scripts/        cluster runner, load tests (Socket.IO and k6) and a scripted demo
 docs/           architecture, features, API reference and operations

@@ -82,16 +82,27 @@ Set `APP_ORIGIN` to the Nginx address before signing in. The configuration is
 
 ## Deployment
 
-`render.yaml` deploys the whole app as one Render web service. The API serves the built web app
-from the same origin, so there is no cross-origin setup and the live socket shares the page's
-address.
+The API runs on Render from `render.yaml`. The web app runs on Cloudflare Pages, which serves the
+page from its edge and forwards every `/api` request, the live sockets included, to Render through
+`functions/api/[[path]].js`. The browser sees one origin, so there is no cross-origin setup. The
+page opens at once even while the API sleeps, and its first request wakes it.
 
 1. Create a Neon project with Auth enabled, and a Redis Cloud database with eviction set to
    `noeviction` (streams must never be evicted).
-2. In Render, create a Blueprint from this repository.
-3. Set `DATABASE_URL`, `REDIS_URL`, `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL`, `APP_ORIGIN` (the
-   service URL), and `SMTP_URL` and `EMAIL_FROM` for an SMTP provider. Add `GROQ_API_KEY` to turn
-   on the AI features.
+2. In Render, create a Blueprint from this repository. Set `DATABASE_URL`, `REDIS_URL`,
+   `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL`, and `SMTP_URL` and `EMAIL_FROM` for an SMTP provider.
+   Add `GROQ_API_KEY` to turn on the AI features.
+3. In Cloudflare, create a Pages project from this repository with build command
+   `npm ci && npm run build:shared && npm run build -w @thedugout/web`, output directory
+   `apps/web/dist`, and root directory left empty. Set `VITE_NEON_AUTH_URL`, `NODE_VERSION` (24)
+   and `API_ORIGIN` (the Render service URL).
+4. Set `APP_ORIGIN` in Render to the Pages address, and add that address to Neon Auth's trusted
+   domains.
+
+The build writes `dist/_headers` with the same security and caching headers the API sends when it
+serves pages. `TRUST_PROXY` stays on, and the forwarder sets `x-forwarded-for` to the visitor's
+address, so rate limits and audit records see visitors rather than Cloudflare. To run everything
+from Render alone instead, leave `WEB_DIST` set and point `APP_ORIGIN` at the Render address.
 
 The build runs migrations before the new version starts. On the free plan the service sleeps after
 15 idle minutes, so waking is kept short:
@@ -106,8 +117,8 @@ The build runs migrations before the new version starts. On the free plan the se
   wake while the visitor reads, not when they first click
 - The web app retries reads through 502–504 while the server wakes, never writes, and shows a notice
   after a second of waiting
-- `.github/workflows/keep-warm.yml` pings `/api/health/live` every 5 minutes once the `DUGOUT_URL`
-  repository variable is set. Liveness does not touch the database, so it can still sleep
+- Nothing pings the service to hold it awake: it sleeps when unused and starts when someone opens
+  the link
 
 For real events, use an always-on instance: the free plan is suitable for demos and trials.
 

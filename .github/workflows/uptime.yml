@@ -4,7 +4,7 @@ name: Uptime
 # an issue labelled "outage" is opened, which GitHub emails to the repository's watchers; when the
 # site is back, the issue is closed with the time it recovered. Hourly rather than every few
 # minutes, because the readiness check wakes the free database, and its monthly hours are limited.
-# Uses the same DUGOUT_URL repository variable as the keep-warm ping.
+# Set the DUGOUT_URL repository variable to turn it on.
 on:
   schedule:
     - cron: '17 * * * *'

@@ -28,7 +28,7 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['apps/*/scripts/**/*.mjs', 'scripts/**/*.mjs'],
+    files: ['apps/*/scripts/**/*.mjs', 'scripts/**/*.mjs', 'functions/**/*.js'],
     languageOptions: { globals: globals.node },
   },
   {
