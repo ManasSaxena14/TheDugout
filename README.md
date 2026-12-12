@@ -5,6 +5,9 @@ wrestling. An organiser runs the auction from a laptop or a projector, team owne
 phones, and the squads they build go on to play a league or a knockout that the host scores ball
 by ball. Every screen sees the same price, the same clock and the same result at the same moment.
 
+**Live:** [thedugout-live.pages.dev](https://thedugout-live.pages.dev). The server sleeps when idle,
+so the first visit can take a little longer while it wakes.
+
 [![CI](https://github.com/ManasSaxena14/TheDugout/actions/workflows/ci.yml/badge.svg)](https://github.com/ManasSaxena14/TheDugout/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
