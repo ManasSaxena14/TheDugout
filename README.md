@@ -1,19 +1,53 @@
-# The Dugout
+<div align="center">
 
-A real-time player auction and tournament platform for cricket, football, kabaddi, basketball and
-wrestling. An organiser runs the auction from a laptop or a projector, team owners bid from their
-phones, and the squads they build go on to play a league or a knockout that the host scores ball
-by ball. Every screen sees the same price, the same clock and the same result at the same moment.
+<h1>THE&nbsp;&nbsp;DUGOUT</h1>
 
-**Live:** [thedugout-live.pages.dev](https://thedugout-live.pages.dev). The server sleeps when idle,
-so the first visit can take a little longer while it wakes.
+<h3>The hammer falls live.</h3>
 
-[![CI](https://github.com/ManasSaxena14/TheDugout/actions/workflows/ci.yml/badge.svg)](https://github.com/ManasSaxena14/TheDugout/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![Node.js](https://img.shields.io/badge/Node.js-22%20%7C%2024-5fa04e)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-row--level%20security-336791)
-![Redis](https://img.shields.io/badge/Redis-Lua%20%2B%20Streams-dc382d)
+<p>
+  Real-time player auctions and tournaments for<br>
+  <b>cricket</b> · <b>football</b> · <b>kabaddi</b> · <b>basketball</b> · <b>wrestling</b>
+</p>
+
+<h3><a href="https://thedugout-live.pages.dev">PLAY IT LIVE &nbsp;→&nbsp; thedugout-live.pages.dev</a></h3>
+
+<p>
+  <sub>No sign-up needed: choose <b>Try it as a guest</b>.<br>
+  The server sleeps when idle, so the first visit can take a little longer while it wakes.</sub>
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="25%"><h3>1,596</h3><sub>players ready to bid on</sub></td>
+    <td align="center" width="25%"><h3>7</h3><sub>ready-made leagues</sub></td>
+    <td align="center" width="25%"><h3>5</h3><sub>sports</sub></td>
+    <td align="center" width="25%"><h3>1</h3><sub>link to fill the room</sub></td>
+  </tr>
+</table>
+
+<p>
+  An organiser runs the room from a laptop or a projector. Owners bid from their phones.<br>
+  The squads they build go on to play a league or a knockout, scored ball by ball.<br>
+  <b>Every screen sees the same price, the same clock and the same result at the same moment.</b>
+</p>
+
+<p>
+  <a href="#what-it-does"><kbd>&nbsp;What it does&nbsp;</kbd></a>&nbsp;
+  <a href="#system-design"><kbd>&nbsp;System design&nbsp;</kbd></a>&nbsp;
+  <a href="#getting-started"><kbd>&nbsp;Run it locally&nbsp;</kbd></a>&nbsp;
+  <a href="#deployment"><kbd>&nbsp;Deploy it&nbsp;</kbd></a>
+</p>
+
+<p>
+  <a href="https://github.com/ManasSaxena14/TheDugout/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ManasSaxena14/TheDugout/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22%20%7C%2024-5fa04e">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-row--level%20security-336791">
+  <img alt="Redis" src="https://img.shields.io/badge/Redis-Lua%20%2B%20Streams-dc382d">
+</p>
+
+</div>
 
 > **A personal project, not a commercial product.** The ready-made leagues use real player names,
 > linked Wikimedia Commons photos and league-style presets for illustration only. The project is
