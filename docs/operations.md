@@ -115,8 +115,11 @@ The build runs migrations before the new version starts. On the free plan the se
   matters on the free plan's fraction of a core
 - The web app asks `/api/health/ready` as soon as a page opens, so the server, database and Redis
   wake while the visitor reads, not when they first click
-- The web app retries reads through 502–504 while the server wakes, never writes, and shows a notice
-  after a second of waiting
+- Until the server answers, every request the visitor makes, writes and guest sign-in included,
+  waits for it rather than failing, and the page says the server is starting; once it answers, the
+  page says so for three seconds. Requests the page makes on its own, such as the front-page list,
+  wait without a message, and nothing is shown when the server was already up
+- After that, reads retry through 502–504 if a running server restarts, for a deploy for example
 - Nothing pings the service to hold it awake: it sleeps when unused and starts when someone opens
   the link
 

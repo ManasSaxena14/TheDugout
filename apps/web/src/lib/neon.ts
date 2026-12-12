@@ -1,5 +1,6 @@
 import { createAuthClient } from 'better-auth/client';
 import { emailOTPClient } from 'better-auth/client/plugins';
+import { untilAwake } from './server-wake';
 
 const url = import.meta.env.VITE_NEON_AUTH_URL;
 
@@ -71,6 +72,8 @@ function guestToken(): string | null {
 }
 
 export async function startGuestSession(): Promise<void> {
+  // Waits for a sleeping server like every other request, so a guest never sees a cold start fail
+  await untilAwake();
   const response = await fetch('/api/auth/guest', { method: 'POST' });
   const body = (await response.json().catch(() => null)) as {
     session?: { token: string; expiresAt: string };

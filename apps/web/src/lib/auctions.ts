@@ -45,7 +45,7 @@ export const usePresetCatalogue = () =>
   useQuery({
     queryKey: keys.catalogue,
     staleTime: 5 * 60_000,
-    queryFn: () => api<PresetCatalogue>('GET', '/api/auction-presets'),
+    queryFn: () => api<PresetCatalogue>('GET', '/api/auction-presets', undefined, { quiet: true }),
   });
 
 export const useMembers = (orgId: string) =>

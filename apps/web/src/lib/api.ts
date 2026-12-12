@@ -1,5 +1,6 @@
 import type { ApiErrorBody, ErrorCode } from '@thedugout/shared';
 import { getApiToken } from './neon';
+import { untilAwake } from './server-wake';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -48,7 +49,15 @@ export const serverWaking = {
   get: () => wakingReads > 0,
 };
 
-async function send(method: Method, path: string, body: unknown, token: string | null) {
+async function send(
+  method: Method,
+  path: string,
+  body: unknown,
+  token: string | null,
+  quiet = false,
+) {
+  // Held while the sleeping server starts, writes included, so nothing is sent into a cold start
+  if (!path.startsWith('/api/health/')) await untilAwake(quiet);
   if (method !== 'GET') return request(method, path, body, token);
   let retrying = false;
   try {
@@ -81,15 +90,22 @@ function request(method: Method, path: string, body: unknown, token: string | nu
   });
 }
 
-export async function api<T = void>(method: Method, path: string, body?: unknown): Promise<T> {
+// `quiet` marks a request the page makes on its own, such as the list on the front page: it still
+// waits for a sleeping server, but does not tell the visitor, who has not asked for anything yet
+export async function api<T = void>(
+  method: Method,
+  path: string,
+  body?: unknown,
+  { quiet = false }: { quiet?: boolean } = {},
+): Promise<T> {
   let response: Response;
   try {
     const token = await getApiToken();
-    response = await send(method, path, body, token);
+    response = await send(method, path, body, token, quiet);
     // A token can expire between the SDK's check and our request: fetch a fresh one once
     if (response.status === 401 && token) {
       const fresh = await getApiToken({ fresh: true });
-      if (fresh) response = await send(method, path, body, fresh);
+      if (fresh) response = await send(method, path, body, fresh, quiet);
       else sessionEndedListeners.forEach((listener) => listener());
     }
   } catch {

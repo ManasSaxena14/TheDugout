@@ -11,6 +11,7 @@ import { ToastProvider } from './components/ui/Toast';
 import { WakeNotice } from './components/ui/WakeNotice';
 import { prefetchCurrentUser } from './lib/auth';
 import { queryClient } from './lib/query';
+import { wakeServer } from './lib/server-wake';
 import './index.css';
 
 const container = document.getElementById('root');
@@ -21,10 +22,8 @@ installSpotlight();
 // The front door needs to know who is visiting before it can draw anything; ask now, and fetch
 // the landing page alongside, rather than one after the other once the router has started
 void prefetchCurrentUser(queryClient);
-// On a free plan the server and its database sleep when idle. Waking them takes seconds, so ask
-// as soon as the page opens: they are ready by the time a visitor reaches for a button. The
-// answer is not used.
-void fetch('/api/health/ready', { cache: 'no-store' }).catch(() => undefined);
+// The server, database and Redis may be asleep: start waking them before anyone needs them
+wakeServer();
 // Headlines are set in the display face, which the browser would only discover once it lays out
 // the first heading
 const preload = Object.assign(document.createElement('link'), {
