@@ -72,7 +72,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/toast-context';
 import { Announcer, spokenMoney } from '../../lib/announcer';
 import { api, ApiError } from '../../lib/api';
-import { auctionPath, useAuction } from '../../lib/auctions';
+import { auctionPath, useAuction, useHeldInAuction } from '../../lib/auctions';
 import { useCurrentUser } from '../../lib/auth';
 import { cn } from '../../lib/cn';
 import { type Connection, useLiveRoom } from '../../lib/live';
@@ -157,6 +157,7 @@ export function RoomPage() {
   useTitle(auctionQuery.data ? `${auctionQuery.data.name} room` : 'Auction room');
 
   const auction = auctionQuery.data;
+  const held = useHeldInAuction(orgId, auctionId);
   const { data: user } = useCurrentUser();
   // The team this person owns, which they pick a side for once the auction is over
   const myTeam = auction?.franchises.find((team) => team.owner?.userId === user?.id);
@@ -598,13 +599,15 @@ export function RoomPage() {
 
         {/* The room's bar: where you are, how the room stands, and what this screen plays */}
         <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <Link
-            to={`/orgs/${orgId}/auctions/${auctionId}`}
-            aria-label="Back to setup"
-            className="flex size-10 shrink-0 items-center justify-center rounded-control text-haze shadow-[inset_0_0_0_1px_var(--color-rail)] transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-          </Link>
+          {!held && (
+            <Link
+              to={`/orgs/${orgId}/auctions/${auctionId}`}
+              aria-label="Back to setup"
+              className="flex size-10 shrink-0 items-center justify-center rounded-control text-haze shadow-[inset_0_0_0_1px_var(--color-rail)] transition-colors hover:text-chalk focus-visible:outline-2 focus-visible:outline-paddle"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+            </Link>
+          )}
           <CompetitionLogo
             src={auction.competitionLogoUrl}
             name={auction.name}

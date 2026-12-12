@@ -12,7 +12,13 @@ import { StatusPill } from '../../components/ui/StatusPill';
 import { useToast } from '../../components/ui/toast-context';
 import { api, ApiError } from '../../lib/api';
 import { cn } from '../../lib/cn';
-import { type AuctionContext, auctionPath, storeAuction, useAuction } from '../../lib/auctions';
+import {
+  type AuctionContext,
+  auctionPath,
+  storeAuction,
+  useAuction,
+  useHeldInAuction,
+} from '../../lib/auctions';
 import { keys } from '../../lib/query';
 import { MoneyContext } from '../../lib/money';
 import { useTitle } from '../../lib/useTitle';
@@ -182,6 +188,7 @@ export function AuctionLayout() {
   const organization = useOrganization(orgId);
   const auction = useAuction(orgId, auctionId);
   useTitle(auction.data?.name ?? 'Auction');
+  const held = useHeldInAuction(orgId, auctionId);
 
   if (auction.isPending || organization.isPending) {
     return (
@@ -237,12 +244,14 @@ export function AuctionLayout() {
 
   return (
     <div>
-      <Link
-        to={`/orgs/${orgId}/auctions`}
-        className="inline-flex items-center gap-2 text-small font-semibold text-haze transition-colors hover:text-chalk"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {organization.data.name}
-      </Link>
+      {!held && (
+        <Link
+          to={`/orgs/${orgId}/auctions`}
+          className="inline-flex items-center gap-2 text-small font-semibold text-haze transition-colors hover:text-chalk"
+        >
+          <ArrowLeft className="size-4" aria-hidden /> {organization.data.name}
+        </Link>
+      )}
 
       <header className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">

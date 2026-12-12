@@ -1,3 +1,6 @@
+import { type AuctionStatus, can } from '@thedugout/shared';
+import { useCurrentUser } from './auth';
+import { useOrganizations } from './organizations';
 import type {
   AuctionDetail,
   AuctionPreset,
@@ -22,10 +25,25 @@ export const useAuctions = (orgId: string) =>
       (await api<{ auctions: AuctionSummary[] }>('GET', auctionPath(orgId))).auctions,
   });
 
+const isRunning = (status?: AuctionStatus) => status === 'live' || status === 'paused';
+
+// Until the auction ends, nobody running it or bidding in it is offered a way out, paused or not
+export function useHeldInAuction(orgId: string, auctionId: string): boolean {
+  const auction = useAuction(orgId, auctionId).data;
+  const organization = useOrganizations().data?.find((item) => item.id === orgId);
+  const user = useCurrentUser().data;
+  if (!auction || auction.kind === 'tournament' || !isRunning(auction.status)) return false;
+  const runs = Boolean(organization && can(organization.role, 'auctions:run'));
+  return runs || auction.franchises.some((team) => team.owner?.userId === user?.id);
+}
+
 export const useAuction = (orgId: string, auctionId: string) =>
   useQuery({
     queryKey: keys.auction(orgId, auctionId),
+    enabled: Boolean(auctionId),
     retry: false,
+    // Whoever is held in a running auction has to be let out soon after it ends
+    refetchInterval: (query) => (isRunning(query.state.data?.status) ? 5000 : false),
     queryFn: async () =>
       (await api<{ auction: AuctionDetail }>('GET', auctionPath(orgId, auctionId))).auction,
   });

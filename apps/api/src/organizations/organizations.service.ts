@@ -14,7 +14,7 @@ import {
   type Role,
   roleLabels,
 } from '@thedugout/shared';
-import { and, count, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import { INVITATION_TTL_MS } from '../auth/auth.constants.js';
 import { forgetMembership } from './organization.guard.js';
@@ -25,7 +25,15 @@ import type { MembershipContext } from '../common/request-context.js';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import { DatabaseService, type Transaction } from '../database/database.service.js';
-import { auditEvents, invitations, memberships, organizations, users } from '../database/schema.js';
+import {
+  auctions,
+  auditEvents,
+  franchises,
+  invitations,
+  memberships,
+  organizations,
+  users,
+} from '../database/schema.js';
 import { OutboxService } from '../email/outbox.service.js';
 import { templates } from '../email/templates.js';
 import { generateSlug } from './slug.js';
@@ -202,6 +210,21 @@ export class OrganizationsService {
       throw new AppError('conflict', 'Transfer ownership before leaving');
     }
     await this.inOrg(actor, async (tx) => {
+      const [bidding] = await tx
+        .select({ id: auctions.id })
+        .from(franchises)
+        .innerJoin(auctions, eq(auctions.id, franchises.auctionId))
+        .where(
+          and(
+            eq(franchises.ownerUserId, actor.userId),
+            eq(auctions.organizationId, actor.orgId),
+            inArray(auctions.status, ['live', 'paused']),
+          ),
+        )
+        .limit(1);
+      if (bidding) {
+        throw new AppError('conflict', 'You can leave once the auction you are bidding in ends');
+      }
       await tx
         .delete(memberships)
         .where(

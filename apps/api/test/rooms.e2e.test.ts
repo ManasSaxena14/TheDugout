@@ -125,6 +125,7 @@ describe('room links', () => {
       `${base}/franchises/${auction.franchises[0]!.id}/claim`,
     );
     expect(release.statusCode).toBe(409);
+    expect((await player.browser.post(`/api/orgs/${orgId}/leave`)).statusCode).toBe(409);
     expect((await preview(auction.joinCode)).open).toBe(false);
   });
 });
