@@ -97,13 +97,28 @@ export function endGuestSession(): void {
   }
 }
 
+// After Google, Neon sends the browser back with a one-time code in the address. The session
+// check has to hand it back, or the sign-in is never completed and the visitor looks signed out.
+const VERIFIER = 'neon_auth_session_verifier';
+
+const pendingVerifier = () => new URLSearchParams(window.location.search).get(VERIFIER);
+
+function dropVerifier() {
+  const address = new URL(window.location.href);
+  address.searchParams.delete(VERIFIER);
+  window.history.replaceState(window.history.state, '', address);
+}
+
 // The API verifies this JWT against Neon's public keys. `fresh` skips the cached copy, for
 // example right after the email is verified and the claims have changed.
 export async function getApiToken(options: { fresh?: boolean } = {}): Promise<string | null> {
+  const verifier = pendingVerifier();
+  // Coming back from Google replaces any guest session left in this browser
+  if (verifier) endGuestSession();
   const guest = guestToken();
   if (guest) return guest;
   if (!authConfigured) return null;
-  if (options.fresh) {
+  if (options.fresh || verifier) {
     forget();
     signedOutAt = 0;
   }
@@ -111,8 +126,11 @@ export async function getApiToken(options: { fresh?: boolean } = {}): Promise<st
   if (!cached && Date.now() - signedOutAt < SIGNED_OUT_TRUST_MS) return null;
 
   inFlight ??= auth
-    .getSession({ query: { disableCookieCache: true } })
+    .getSession({
+      query: { disableCookieCache: true, ...(verifier && { [VERIFIER]: verifier }) },
+    })
     .then(({ data }) => {
+      if (data && verifier) dropVerifier();
       if (!data) {
         forget();
         signedOutAt = Date.now();
