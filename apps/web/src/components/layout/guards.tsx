@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { onSessionEnded } from '../../lib/api';
 import { useCurrentUser } from '../../lib/auth';
-import { authConfigured } from '../../lib/neon';
+import { authConfigured, maybeSignedIn } from '../../lib/neon';
 import { keys } from '../../lib/query';
 import { safeNext } from '../../lib/redirect';
 import { Spinner } from '../ui/Spinner';
@@ -37,7 +37,8 @@ const LandingPage = lazy(async () => ({
 // The front door: the landing page for visitors, the app's home for anyone signed in
 export function Entry() {
   const { data: user, isPending } = useCurrentUser();
-  if (isPending) return <FullPageLoader />;
+  // A first-time visitor gets the landing page at once rather than a spinner
+  if (isPending && maybeSignedIn()) return <FullPageLoader />;
   if (user) return <SignedIn user={user} />;
   return (
     <Suspense fallback={<FullPageLoader />}>

@@ -42,8 +42,31 @@ function remember(token: string) {
     };
     cached = payload.exp ? { token, expiresAt: payload.exp * 1000 } : null;
     signedOutAt = 0;
+    markSession(true);
   } catch {
     cached = null;
+  }
+}
+
+// Remembers that this browser had a session, so only then is a visitor kept waiting for the
+// auth server before the first screen is drawn
+const SEEN_KEY = 'dg:seen';
+
+function markSession(present: boolean) {
+  try {
+    if (present) localStorage.setItem(SEEN_KEY, '1');
+    else localStorage.removeItem(SEEN_KEY);
+  } catch {
+    // Storage blocked: the front door simply draws the landing page first
+  }
+}
+
+export function maybeSignedIn(): boolean {
+  if (pendingVerifier() || guestToken()) return true;
+  try {
+    return localStorage.getItem(SEEN_KEY) !== null;
+  } catch {
+    return false;
   }
 }
 
@@ -134,6 +157,7 @@ export async function getApiToken(options: { fresh?: boolean } = {}): Promise<st
       if (!data) {
         forget();
         signedOutAt = Date.now();
+        markSession(false);
       }
       return data ? (cached?.token ?? null) : null;
     })

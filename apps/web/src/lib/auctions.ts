@@ -58,12 +58,22 @@ export const usePresets = (orgId: string, enabled: boolean) =>
         .presets,
   });
 
+// The copy written when the site was built answers at once, even while the API is asleep. In
+// development there is none, and the dev server answers with the page instead.
+async function builtCatalogue(): Promise<PresetCatalogue | null> {
+  const response = await fetch('/catalogue.json').catch(() => null);
+  if (!response?.ok || !response.headers.get('content-type')?.includes('json')) return null;
+  return (await response.json().catch(() => null)) as PresetCatalogue | null;
+}
+
 // Ready-made auctions, shown on the home page and offered when creating one
 export const usePresetCatalogue = () =>
   useQuery({
     queryKey: keys.catalogue,
     staleTime: 5 * 60_000,
-    queryFn: () => api<PresetCatalogue>('GET', '/api/auction-presets', undefined, { quiet: true }),
+    queryFn: async () =>
+      (await builtCatalogue()) ??
+      api<PresetCatalogue>('GET', '/api/auction-presets', undefined, { quiet: true }),
   });
 
 export const useMembers = (orgId: string) =>

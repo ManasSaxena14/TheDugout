@@ -27,11 +27,14 @@ export function PlayerPhoto({
   imageUrl,
   className,
   accent,
+  eager = false,
 }: {
   name: string;
   imageUrl: string | null | undefined;
   className?: string;
   accent?: string | null;
+  // For the photo a page opens on, which should not wait its turn
+  eager?: boolean;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const holder = useRef<HTMLSpanElement>(null);
@@ -90,7 +93,8 @@ export function PlayerPhoto({
         <img
           src={image.src}
           alt=""
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           decoding="async"
           referrerPolicy="no-referrer"
           crossOrigin={crossOriginFor(image.src)}

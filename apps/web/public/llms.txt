@@ -1,0 +1,9 @@
+# The Dugout
+
+> Live player auctions and tournaments for cricket, football, kabaddi, basketball and wrestling.
+> An organiser runs the room, team owners bid from their own phones, and every screen updates together.
+
+## Links
+
+- [Home](https://thedugout-live.pages.dev/): try it, with or without an account
+- [Source code and system design](https://github.com/ManasSaxena14/TheDugout): README and documentation

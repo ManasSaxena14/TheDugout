@@ -266,6 +266,7 @@ function Reel({
                   name={lot.player.name}
                   imageUrl={lot.player.imageUrl}
                   accent={tint}
+                  eager
                   className="size-full rounded-none text-h1"
                 />
               </span>
