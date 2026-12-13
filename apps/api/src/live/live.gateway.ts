@@ -100,7 +100,9 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
         streamName: 'live:bus',
         channelPrefix: `${this.env.REDIS_KEY_PREFIX}live:bus`,
         maxLen: 5000,
-        blockTimeInMs: 1000,
+        // A read returns the moment a message arrives, so a long wait adds no delay; it only
+        // saves the empty reads an idle server would otherwise send to Redis every second
+        blockTimeInMs: 30_000,
       }),
       path: LIVE_SOCKET_PATH,
       serveClient: false,
@@ -181,7 +183,9 @@ export class LiveGateway implements OnApplicationBootstrap, OnApplicationShutdow
 
   async onApplicationShutdown(): Promise<void> {
     await this.io?.close();
-    await this.bus?.quit().catch(() => undefined);
+    // Not quit(): it would wait for the blocked read to time out. The sockets are closed, so
+    // nothing is left to send.
+    this.bus?.disconnect();
   }
 
   private async watch(socket: LiveSocket, payload: unknown): Promise<{ ok: boolean }> {

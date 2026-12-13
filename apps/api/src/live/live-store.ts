@@ -11,6 +11,7 @@ import type {
   PauseReason,
 } from '@thedugout/shared';
 import type { Redis } from 'ioredis';
+import { Subject } from 'rxjs';
 import { RedisService } from '../redis/redis.service.js';
 import { BID, CLOSE, END, OPEN, PAUSE, SEAL, UNDO } from './lua-scripts.js';
 
@@ -140,6 +141,10 @@ export interface LoadInput {
 export class LiveStore {
   private readonly redis: Redis & Scripts;
   private readonly stream: StreamCommands;
+  // Fires after this node changes a room: 'event' when a clock starts or an event is added,
+  // 'presence' when someone checks in. The hammer and the persistence worker sleep while nothing
+  // is happening and wake on it; the persistence worker only cares about events.
+  readonly changes = new Subject<'event' | 'presence'>();
 
   constructor(redisService: RedisService) {
     const client = redisService.client;
@@ -152,6 +157,10 @@ export class LiveStore {
     client.defineCommand('liveSeal', { numberOfKeys: 5, lua: SEAL });
     this.redis = client as Redis & Scripts;
     this.stream = client as unknown as StreamCommands;
+  }
+
+  private changed(kind: 'event' | 'presence' = 'event'): void {
+    this.changes.next(kind);
   }
 
   // Only one request rebuilds a room; the rest wait for it, so a rebuild can never overwrite a lot
@@ -233,6 +242,7 @@ export class LiveStore {
     transaction.zrem(DEADLINES, auctionId).zrem(NEXT, auctionId).sadd(ACTIVE, auctionId);
     await transaction.exec();
     await this.ensureGroup(auctionId);
+    this.changed();
   }
 
   // A room that was already running when the event log arrived has no consumer group yet: adopt it
@@ -240,6 +250,7 @@ export class LiveStore {
     if ((await this.redis.sismember(ACTIVE, auctionId)) === 1) return;
     await this.ensureGroup(auctionId);
     await this.redis.sadd(ACTIVE, auctionId);
+    this.changed();
   }
 
   async ensureGroup(auctionId: string): Promise<void> {
@@ -344,6 +355,7 @@ export class LiveStore {
   async undo(auctionId: string): Promise<LiveResult | null> {
     const k = keys(auctionId);
     const reply = await this.redis.liveUndo(k.live, k.teams, k.events);
+    this.changed();
     return reply ? (JSON.parse(reply) as LiveResult) : null;
   }
 
@@ -518,6 +530,7 @@ export class LiveStore {
       placedBy,
       playerId,
     );
+    this.changed();
     return JSON.parse(reply) as BidOutcome;
   }
 
@@ -539,6 +552,7 @@ export class LiveStore {
       amount,
       placedBy,
     );
+    this.changed();
     return JSON.parse(reply) as SealOutcome;
   }
 
@@ -619,6 +633,7 @@ export class LiveStore {
     ) as { ok: boolean; seq?: number };
     if (!reply.ok) return null;
     await this.redis.hset(k.live, 'lastLot', lot.lot);
+    this.changed();
     return reply.seq ?? null;
   }
 
@@ -638,6 +653,7 @@ export class LiveStore {
       options.force ? 1 : 0,
       options.unsold ? 'unsold' : '',
     );
+    this.changed();
     return reply ? (JSON.parse(reply) as LiveResult) : null;
   }
 
@@ -647,9 +663,10 @@ export class LiveStore {
     reason: PauseReason = 'host',
   ): Promise<boolean> {
     const k = keys(auctionId);
-    return (
-      (await this.redis.livePause(k.live, k.events, DEADLINES, auctionId, action, reason)) !== null
-    );
+    const changed =
+      (await this.redis.livePause(k.live, k.events, DEADLINES, auctionId, action, reason)) !== null;
+    if (changed) this.changed();
+    return changed;
   }
 
   async pausedBy(auctionId: string): Promise<PauseReason | null> {
@@ -664,6 +681,7 @@ export class LiveStore {
 
   async scheduleNext(auctionId: string, at: number): Promise<void> {
     await this.redis.zadd(NEXT, at, auctionId);
+    this.changed();
   }
 
   // Returns true when a next player was waiting to come up
@@ -692,6 +710,7 @@ export class LiveStore {
 
   async markRunner(auctionId: string, userId: string, at: number): Promise<void> {
     await this.redis.hset(keys(auctionId).runners, userId, at);
+    this.changed('presence');
   }
 
   // When the room last heard from anyone running it; null if no auctioneer has checked in since
@@ -706,6 +725,7 @@ export class LiveStore {
   // A team's owner has the room open, as of this moment on the room's clock
   async markOwner(auctionId: string, franchiseId: string, at: number): Promise<void> {
     await this.redis.hset(keys(auctionId).owners, franchiseId, at);
+    this.changed('presence');
   }
 
   // When each team's owner last checked in. A team nobody has checked in for since the room was
@@ -762,7 +782,31 @@ export class LiveStore {
 
   async end(auctionId: string): Promise<boolean> {
     const k = keys(auctionId);
-    return (await this.redis.liveEnd(k.live, k.events, DEADLINES, auctionId)) !== null;
+    const ended = (await this.redis.liveEnd(k.live, k.events, DEADLINES, auctionId)) !== null;
+    if (ended) this.changed();
+    return ended;
+  }
+
+  // In one round trip: the rooms whose lot is due to close and whose next player is due to come
+  // up, and whether any clock is running at all, which decides how often the hammer looks again
+  async timers(now: number): Promise<{ due: string[]; next: string[]; running: boolean }> {
+    const replies = await this.redis
+      .pipeline()
+      .zrangebyscore(DEADLINES, 0, now, 'LIMIT', 0, 50)
+      .zrangebyscore(NEXT, 0, now, 'LIMIT', 0, 50)
+      .zcard(DEADLINES)
+      .zcard(NEXT)
+      .exec();
+    const value = (index: number) => {
+      const [error, result] = replies?.[index] ?? [new Error('No reply')];
+      if (error) throw error;
+      return result;
+    };
+    return {
+      due: value(0) as string[],
+      next: value(1) as string[],
+      running: (value(2) as number) + (value(3) as number) > 0,
+    };
   }
 
   // Auctions whose open lot is due to close, by this node's clock; the close script re-checks

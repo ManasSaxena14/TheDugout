@@ -74,7 +74,8 @@ const envSchema = databaseEnvSchema
     EMAIL_TRANSPORT: z.enum(['log', 'smtp', 'memory', 'off']).optional(),
     SMTP_URL: connectionUrl(['smtp', 'smtps']).optional(),
     EMAIL_FROM: z.string().min(3).default('The Dugout <no-reply@dugout.local>'),
-    EMAIL_POLL_INTERVAL_MS: z.coerce.number().int().min(20).max(60_000).default(2000),
+    // New mail is sent the moment it is queued; this look is only a backstop for a missed one
+    EMAIL_POLL_INTERVAL_MS: z.coerce.number().int().min(20).max(300_000).default(60_000),
     // How long a lot stays open, and how much time a bid leaves on the clock
     LIVE_OPEN_MS: z.coerce.number().int().min(200).max(300_000).default(liveTiming.openMs),
     LIVE_EXTEND_MS: z.coerce.number().int().min(200).max(120_000).default(liveTiming.extendMs),
@@ -83,9 +84,10 @@ const envSchema = databaseEnvSchema
     LIVE_AUTO_NEXT: booleanFlag.default(true),
     LIVE_NEXT_MS: z.coerce.number().int().min(0).max(60_000).default(liveTiming.nextMs),
     LIVE_SALE_MS: z.coerce.number().int().min(0).max(20_000).default(liveTiming.saleMs),
-    // The persistence worker: how often it polls, how long an unacknowledged event waits before
+    // The persistence worker: how often it polls while events are coming in (it rests while none
+    // are), how long an unacknowledged event waits before
     // another attempt, how many attempts before it is set aside, and how often a replay is saved
-    LIVE_WORKER_INTERVAL_MS: z.coerce.number().int().min(20).max(10_000).default(100),
+    LIVE_WORKER_INTERVAL_MS: z.coerce.number().int().min(20).max(10_000).default(1000),
     LIVE_RETRY_IDLE_MS: z.coerce.number().int().min(20).max(120_000).default(3000),
     LIVE_MAX_DELIVERIES: z.coerce.number().int().min(1).max(50).default(5),
     LIVE_SNAPSHOT_EVERY: z.coerce.number().int().min(5).max(10_000).default(50),

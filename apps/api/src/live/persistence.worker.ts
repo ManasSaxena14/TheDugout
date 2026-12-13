@@ -7,6 +7,7 @@ import {
   type OnApplicationShutdown,
 } from '@nestjs/common';
 import { liveEventTypes, type LiveEventType } from '@thedugout/shared';
+import type { Subscription } from 'rxjs';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import { DatabaseService } from '../database/database.service.js';
@@ -18,6 +19,9 @@ import { applyResult, revertResult } from './live-effects.js';
 import { LiveStore, NO_PERSON, type StreamEntry } from './live-store.js';
 
 const BATCH = 100;
+// With nothing to write, the worker only looks this often; an event added on this node wakes it
+// at once. The look still picks up events another node added, and retries after a failure.
+const IDLE_MS = 15_000;
 const RESERVED = new Set(['type', 'seq', 'at']);
 
 // Copies every event from the Redis stream into PostgreSQL. A consumer group hands each entry to
@@ -29,7 +33,10 @@ export class PersistenceWorker implements OnApplicationBootstrap, OnApplicationS
   private readonly logger = new Logger(PersistenceWorker.name);
   private readonly consumer = `node-${randomUUID().slice(0, 8)}`;
   private timer: NodeJS.Timeout | null = null;
+  private changes: Subscription | null = null;
   private running = false;
+  private stopped = false;
+  private delay = 0;
 
   constructor(
     private readonly store: LiveStore,
@@ -51,12 +58,41 @@ export class PersistenceWorker implements OnApplicationBootstrap, OnApplicationS
   }
 
   onApplicationBootstrap(): void {
-    this.timer = setInterval(() => void this.tick(), this.env.LIVE_WORKER_INTERVAL_MS);
-    this.timer.unref();
+    this.changes = this.store.changes.subscribe((kind) => {
+      if (kind === 'event' && this.delay > this.env.LIVE_WORKER_INTERVAL_MS) {
+        this.schedule(this.env.LIVE_WORKER_INTERVAL_MS);
+      }
+    });
+    this.schedule(this.env.LIVE_WORKER_INTERVAL_MS);
   }
 
   onApplicationShutdown(): void {
-    if (this.timer) clearInterval(this.timer);
+    this.stop();
+  }
+
+  private stop(): void {
+    this.stopped = true;
+    this.changes?.unsubscribe();
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  private schedule(ms: number): void {
+    if (this.stopped) return;
+    if (this.timer) clearTimeout(this.timer);
+    this.delay = ms;
+    this.timer = setTimeout(() => void this.loop(), ms);
+    this.timer.unref();
+  }
+
+  // Keeps going at the normal pace while there is work, and rests once a pass finds none
+  private async loop(): Promise<void> {
+    this.timer = null;
+    this.delay = Number.POSITIVE_INFINITY;
+    const busy = await this.tick();
+    if (this.timer === null) {
+      this.schedule(busy ? this.env.LIVE_WORKER_INTERVAL_MS : IDLE_MS);
+    }
   }
 
   // On the way out, finish what is already in the stream. This runs while the node drains, when
@@ -64,8 +100,7 @@ export class PersistenceWorker implements OnApplicationBootstrap, OnApplicationS
   // during shutdown could lose its connection halfway and leave the lock to expire, holding up
   // every other node until it did.
   private async flush(): Promise<void> {
-    if (this.timer) clearInterval(this.timer);
-    this.timer = null;
+    this.stop();
     // Let a tick already under way finish first
     for (let i = 0; i < 50 && this.running; i++) await new Promise((r) => setTimeout(r, 20));
     try {
@@ -75,25 +110,30 @@ export class PersistenceWorker implements OnApplicationBootstrap, OnApplicationS
     }
   }
 
-  async tick(): Promise<void> {
-    if (this.running) return;
+  // One pass over every running auction. Returns whether there may be more to do soon: something
+  // was written or failed, or another pass was already under way.
+  async tick(): Promise<boolean> {
+    if (this.running) return true;
     this.running = true;
+    let busy = false;
     try {
       for (const auctionId of await this.store.activeAuctions()) {
-        await this.drain(auctionId);
+        const persisted = await this.drain(auctionId);
+        // Events still waiting, such as one that failed and is retried after a pause
+        const waiting = await this.store.streamLength(auctionId);
+        if (persisted > 0 || waiting > 0) busy = true;
         // Once an ended auction has nothing left to write, it needs no more attention
-        if (
-          (await this.store.phaseOf(auctionId)) === 'ended' &&
-          (await this.store.streamLength(auctionId)) === 0
-        ) {
+        if (waiting === 0 && (await this.store.phaseOf(auctionId)) === 'ended') {
           await this.store.deactivate(auctionId);
         }
       }
     } catch (error) {
       this.logger.warn(`Persistence tick failed: ${(error as Error).message}`);
+      busy = true;
     } finally {
       this.running = false;
     }
+    return busy;
   }
 
   // Writes everything that is waiting for one auction. Returns how many events it persisted.

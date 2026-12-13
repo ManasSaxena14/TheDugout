@@ -140,7 +140,7 @@ The API validates its environment at start-up and refuses to run with a missing 
 | `GUEST_TOKEN_SECRET`                               | required in production  | Signs guest sessions (32+ characters, shared by every node)                                       |
 | `METRICS_TOKEN`                                    | off in production       | Bearer token for `/api/metrics`                                                                   |
 | `EMAIL_TRANSPORT` / `SMTP_URL` / `EMAIL_FROM`      | `log`                   | `smtp` if `SMTP_URL` is set, else `off` in production                                             |
-| `EMAIL_POLL_INTERVAL_MS`                           | `2000`                  | How often the outbox worker looks for mail to send                                                |
+| `EMAIL_POLL_INTERVAL_MS`                           | `60000`                 | Backstop look for unsent mail; new mail is sent the moment it is queued                           |
 | `GROQ_API_KEY` / `GROQ_MODEL` / `GROQ_FAST_MODEL`  | off                     | AI features; without a key every feature uses its plain fallback                                  |
 | `HOST` / `PORT`                                    | `127.0.0.1` / `4000`    | Listen address                                                                                    |
 | `TRUST_PROXY`                                      | `false`                 | Read client addresses from `X-Forwarded-For`                                                      |
@@ -151,7 +151,7 @@ The API validates its environment at start-up and refuses to run with a missing 
 | `DEPENDENCY_TIMEOUT_MS` / `DB_CONNECT_TIMEOUT_MS`  | `2000` / `10000`        | Limits for database and Redis calls, and for the first connection                                 |
 | `LIVE_OPEN_MS` / `LIVE_EXTEND_MS`                  | `15000` / `10000`       | Default time for the first bid, and the time a bid leaves on the clock                            |
 | `LIVE_AUTO_NEXT` / `LIVE_NEXT_MS` / `LIVE_SALE_MS` | `true` / `0` / `3800`   | Whether the next player comes up on its own, after what pause, and how long the sale moment lasts |
-| `LIVE_WORKER_INTERVAL_MS` / `LIVE_RETRY_IDLE_MS`   | `100` / `3000`          | Event writer poll interval, and the wait before retrying an event                                 |
+| `LIVE_WORKER_INTERVAL_MS` / `LIVE_RETRY_IDLE_MS`   | `1000` / `3000`         | Event writer pace while events come in (it rests when none do), and the wait before a retry       |
 | `LIVE_MAX_DELIVERIES` / `LIVE_SNAPSHOT_EVERY`      | `5` / `50`              | Attempts before dead-lettering, and events between snapshots                                      |
 | `SHUTDOWN_DRAIN_MS` / `SHUTDOWN_TIMEOUT_MS`        | `1000` / `15000`        | Pause for the load balancer on shutdown, and the hard limit                                       |
 
