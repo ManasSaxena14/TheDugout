@@ -1,0 +1,54 @@
+# Render's free plan suspends the backend for the rest of the month if the workspace uses up its
+# data, and pushes made while it is suspended are not deployed. On the 1st, once the suspension
+# has lifted, this deploys the latest commit once, so the month starts on current code. It does
+# nothing else and runs on no other day, so it never keeps the backend awake.
+#
+# Needs the repository secret RENDER_DEPLOY_HOOK: the service's Deploy Hook from Render
+# (Settings, Deploy Hook). Without it the job only says so and stops.
+name: Redeploy after the monthly reset
+
+on:
+  schedule:
+    - cron: '20 0,3,6,9,12,15,18,21 1 * *'
+    - cron: '20 6,18 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      SERVICE_URL: https://dugout-ov0x.onrender.com/api/health/live
+    steps:
+      - name: Name this month
+        id: month
+        run: echo "value=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      # Remembers a deploy made this month, so the later runs of the day do nothing
+      - name: Check for this month's deploy
+        id: done
+        uses: actions/cache@v4
+        with:
+          path: .redeployed
+          key: redeployed-${{ steps.month.outputs.value }}
+
+      - name: Deploy the latest commit
+        if: steps.done.outputs.cache-hit != 'true'
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK is not set, so nothing was deployed"
+            exit 0
+          fi
+          # A free service takes about a minute to wake; a suspended one says so
+          body=$(curl -sS -m 150 "$SERVICE_URL" || true)
+          if printf '%s' "$body" | grep -qi 'suspended'; then
+            echo "::notice::Still suspended; a later run will try again"
+            exit 0
+          fi
+          curl -fsS -m 30 -X POST "$HOOK" > /dev/null
+          mkdir -p .redeployed && date -u > .redeployed/at
+          echo "::notice::Deploy started"
