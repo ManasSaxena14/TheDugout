@@ -1,10 +1,12 @@
 // Writes dist/catalogue.json, the ready-made leagues the landing page shows, so a static host can
 // serve it while the API is still asleep. It runs the API's own preset reader, so the two agree.
 import { writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { build } from 'esbuild';
 
 const api = new URL('../../api/', import.meta.url);
+// esbuild is the API's dependency; a clean install does not put it where this folder looks
+const { build } = createRequire(new URL('package.json', api))('esbuild');
 const outfile = fileURLToPath(new URL('dist-bundle/catalogue.mjs', api));
 
 await build({
