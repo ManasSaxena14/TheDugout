@@ -1,10 +1,8 @@
 # Render's free plan suspends the backend for the rest of the month if the workspace uses up its
 # data, and pushes made while it is suspended are not deployed. On the 1st, once the suspension
-# has lifted, this deploys the latest commit once, so the month starts on current code. It does
-# nothing else and runs on no other day, so it never keeps the backend awake.
-#
-# Needs the repository secret RENDER_DEPLOY_HOOK: the service's Deploy Hook from Render
-# (Settings, Deploy Hook). Without it the job only says so and stops.
+# has lifted, this checks which commit Render is running. If it is behind main, it adds one small
+# commit, which Render's auto-deploy picks up. Nothing happens when Render is already current,
+# no secret is needed, and it runs on no other day, so it never keeps the backend awake.
 name: Redeploy after the monthly reset
 
 on:
@@ -14,41 +12,89 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  deployments: read
+
+concurrency: redeploy
 
 jobs:
   redeploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      # The backend's address; it answers with Render's notice while suspended
       SERVICE_URL: https://dugout-ov0x.onrender.com/api/health/live
+      # How to read the deployed commit: a Render deploy environment on GitHub, or 'reply',
+      # where SERVICE_URL answers with JSON holding the deployed commit as "commit"
+      DEPLOYED: main - dugout
+      # Render deploys only changes inside this folder; empty means the whole repository
+      ROOT: ''
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
       - name: Name this month
         id: month
         run: echo "value=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
 
-      # Remembers a deploy made this month, so the later runs of the day do nothing
-      - name: Check for this month's deploy
+      # Remembers a redeploy made this month, so the later runs do nothing
+      - name: Check for this month's redeploy
         id: done
         uses: actions/cache@v4
         with:
           path: .redeployed
           key: redeployed-${{ steps.month.outputs.value }}
 
-      - name: Deploy the latest commit
+      - name: Redeploy if Render is behind
         if: steps.done.outputs.cache-hit != 'true'
         run: |
-          if [ -z "$HOOK" ]; then
-            echo "::warning::RENDER_DEPLOY_HOOK is not set, so nothing was deployed"
-            exit 0
-          fi
-          # A free service takes about a minute to wake; a suspended one says so
-          body=$(curl -sS -m 150 "$SERVICE_URL" || true)
-          if printf '%s' "$body" | grep -qi 'suspended'; then
+          head=$(git rev-parse HEAD)
+          # A free service takes about a minute to wake
+          code=$(curl -sS -m 150 -o reply.txt -w '%{http_code}' "$SERVICE_URL" || true)
+          if grep -qi 'suspended' reply.txt 2>/dev/null; then
             echo "::notice::Still suspended; a later run will try again"
             exit 0
           fi
-          curl -fsS -m 30 -X POST "$HOOK" > /dev/null
-          mkdir -p .redeployed && date -u > .redeployed/at
-          echo "::notice::Deploy started"
+          if [ "$DEPLOYED" = reply ]; then
+            if [ "$code" != 200 ] && [ "$code" != 404 ]; then
+              echo "::notice::No answer yet (HTTP $code); a later run will try again"
+              exit 0
+            fi
+            # Older builds have no "commit" field, so they count as behind
+            deployed=$(jq -r '.commit // empty' reply.txt 2>/dev/null || true)
+          else
+            if [ "$code" = 000 ]; then
+              echo "::notice::No answer yet; a later run will try again"
+              exit 0
+            fi
+            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$(jq -rn --arg e "$DEPLOYED" '$e|@uri')&per_page=1" --jq '.[0].id // empty')
+            state=$([ -n "$id" ] && gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].state // empty' || true)
+            if [ "$state" = in_progress ] || [ "$state" = queued ] || [ "$state" = pending ]; then
+              echo "::notice::Render is deploying right now; a later run will check again"
+              exit 0
+            fi
+            deployed=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$(jq -rn --arg e "$DEPLOYED" '$e|@uri')&per_page=30" --jq '.[].id' | while read -r d; do
+              [ "$(gh api "repos/$GITHUB_REPOSITORY/deployments/$d/statuses" --jq '.[0].state // empty')" = success ] && { gh api "repos/$GITHUB_REPOSITORY/deployments/$d" --jq .sha; break; }
+            done)
+          fi
+          mkdir -p .redeployed
+          if [ "$deployed" = "$head" ]; then
+            echo "::notice::Render already runs ${head:0:7}; nothing to do"
+            date -u > .redeployed/at
+            exit 0
+          fi
+          echo "Render runs ${deployed:-an older build}, main is ${head:0:7}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -n "$ROOT" ]; then
+            printf '%s\n' "Redeployed after Render's monthly reset: $(date -u +%Y-%m-%d)" > "$ROOT/.redeploy"
+            git add "$ROOT/.redeploy"
+            git commit -q -m "chore: redeploy after Render's monthly reset"
+          else
+            git commit -q --allow-empty -m "chore: redeploy after Render's monthly reset"
+          fi
+          git push -q origin HEAD:main
+          date -u > .redeployed/at
+          echo "::notice::Pushed a redeploy commit; Render deploys it now"
