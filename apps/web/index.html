@@ -2,6 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      The free API sleeps when nobody uses it. This starts waking it while the page itself is still
+      loading, before the app's code has downloaded, and the app picks up the same answer. A visitor
+      who comes back to a tab left hidden long enough for the API to fall asleep wakes it again.
+    -->
+    <script>
+      (function () {
+        if (!window.fetch) return;
+        var wake = function () {
+          return fetch('/api/health/ready', { cache: 'no-store' }).then(
+            function (response) {
+              return response.ok;
+            },
+            function () {
+              return false;
+            },
+          );
+        };
+        window.__dugoutWake = wake();
+        var hiddenAt = 0;
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) hiddenAt = Date.now();
+          else if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000) wake();
+        });
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"

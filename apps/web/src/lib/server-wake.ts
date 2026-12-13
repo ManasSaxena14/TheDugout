@@ -26,10 +26,22 @@ function show(next: WakeNotice) {
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+declare global {
+  interface Window {
+    // Started by the script at the top of index.html, before this code had loaded
+    __dugoutWake?: Promise<boolean>;
+  }
+}
+
 // Asks for readiness until the server, database and Redis all answer
 async function poll(): Promise<boolean> {
   const deadline = Date.now() + DEADLINE_MS;
   let wait = 500;
+  const early = globalThis.window?.__dugoutWake;
+  if (early) {
+    if (await early) return true;
+    await pause(wait);
+  }
   while (Date.now() < deadline) {
     try {
       const response = await fetch('/api/health/ready', { cache: 'no-store' });

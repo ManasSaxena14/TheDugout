@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import fastifyStatic from '@fastify/static';
@@ -14,12 +15,20 @@ export async function serveWebApp(app: NestFastifyApplication, env: Env): Promis
   const indexFile = resolve(root, 'index.html');
   if (!existsSync(indexFile)) throw new Error(`WEB_DIST has no index.html: ${root}`);
   const index = readFileSync(indexFile);
+  // The page wakes the API from a script in its head, before the app has loaded. Each inline
+  // script is allowed by its own hash, so nothing else written into the page can run.
+  const inline = [...index.toString('utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    ([, body]) =>
+      `'sha256-${createHash('sha256')
+        .update(body ?? '')
+        .digest('base64')}'`,
+  );
 
   // Pages get their own policy; API responses keep the strict one set by helmet
   const auth = new URL(env.NEON_AUTH_URL).origin;
   const pagePolicy = [
     "default-src 'self'",
-    "script-src 'self'",
+    ["script-src 'self'", ...inline].join(' '),
     // Inline style attributes carry team colours and motion values
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https: data: blob:",
