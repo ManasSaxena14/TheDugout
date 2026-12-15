@@ -1,6 +1,6 @@
 import type { CurrentUser } from '@thedugout/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { onSessionEnded } from '../../lib/api';
 import { useCurrentUser } from '../../lib/auth';
@@ -34,11 +34,20 @@ const LandingPage = lazy(async () => ({
   default: (await import('../../pages/landing/LandingPage')).LandingPage,
 }));
 
+const ENTRY_WAIT_MS = 4000;
+
 // The front door: the landing page for visitors, the app's home for anyone signed in
 export function Entry() {
   const { data: user, isPending } = useCurrentUser();
+  const [gaveUp, setGaveUp] = useState(false);
+  // A returning visitor waits briefly for their session; if the server is asleep or down, the
+  // landing page appears instead of a spinner that never ends
+  useEffect(() => {
+    const timer = window.setTimeout(() => setGaveUp(true), ENTRY_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   // A first-time visitor gets the landing page at once rather than a spinner
-  if (isPending && maybeSignedIn()) return <FullPageLoader />;
+  if (isPending && maybeSignedIn() && !gaveUp) return <FullPageLoader />;
   if (user) return <SignedIn user={user} />;
   return (
     <Suspense fallback={<FullPageLoader />}>
