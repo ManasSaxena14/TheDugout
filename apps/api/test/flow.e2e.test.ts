@@ -195,6 +195,30 @@ describe('the flow of a live room', () => {
     expect((await snapshotOf(host.browser, base)).phase).toBe('bidding');
   });
 
+  it('waits for someone to come back once nobody has been in the room for ten minutes', async () => {
+    const { host, auction, base } = await room();
+    await start(host.browser, base, auction.version);
+    await host.browser.post(`${base}/live/next`);
+
+    const now = await store.now();
+    await store.markRunner(auction.id, host.userId, now - 11 * 60_000);
+    await live.watchHost(auction.id, now);
+    expect(await snapshotOf(host.browser, base)).toMatchObject({
+      phase: 'paused',
+      pausedBy: 'host-away',
+    });
+    // Still nobody: it stays paused rather than running on with bots
+    await live.watchHost(auction.id, now + 60_000);
+    expect((await snapshotOf(host.browser, base)).phase).toBe('paused');
+
+    await live.auctioneerHere(auction.id, host.userId);
+    await live.watchHost(auction.id, await store.now());
+    expect(await snapshotOf(host.browser, base)).toMatchObject({
+      phase: 'bidding',
+      pausedBy: null,
+    });
+  });
+
   it('pauses the lot while a team owner has lost connection and carries on when they return', async () => {
     const { host, auction, base } = await room();
     await start(host.browser, base, auction.version);

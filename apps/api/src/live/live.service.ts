@@ -44,6 +44,9 @@ const SYSTEM_ACTOR = '00000000-0000-0000-0000-000000000000';
 const HOST_SILENCE_MS = 6000;
 // The longest a room waits for its auctioneer before carrying on without them
 const HOST_AWAY_LIMIT_MS = 120_000;
+// A room nobody is in at all, after this long without its auctioneer or any team owner, waits
+// for someone to come back instead of running on with bots, which costs traffic for no audience
+const ABANDONED_MS = 10 * 60_000;
 // The short beat before play carries on after the auctioneer resumes or comes back
 const RESUME_NEXT_MS = 1500;
 
@@ -430,7 +433,8 @@ export class LiveService {
   // Nobody should buy a player while the person running the room cannot see it. When every
   // auctioneer's screen has gone quiet, live bidding pauses and the next player waits; both carry
   // on the moment one is back. A room is never held for good: after HOST_AWAY_LIMIT_MS it goes on
-  // without them. Rooms nobody has run since they were loaded, as after a restart, are left alone.
+  // without them, unless nobody at all has been in it for ABANDONED_MS, when it waits again.
+  // Rooms nobody has run since they were loaded, as after a restart, are left alone.
   async watchHost(auctionId: string, now: number): Promise<void> {
     const orgId = await this.store.orgOf(auctionId);
     const { phase, awayHold } = await this.store.phaseAndFlow(auctionId);
@@ -442,6 +446,15 @@ export class LiveService {
     const hostAway = hostQuiet > HOST_SILENCE_MS && hostQuiet <= HOST_AWAY_LIMIT_MS;
     const bidderAway = await this.bidderAway(auctionId, now);
 
+    if (hostQuiet > ABANDONED_MS && !(await this.anyOwnerHere(auctionId, now))) {
+      if (phase === 'bidding' && (await this.store.pause(auctionId, 'pause', 'host-away'))) {
+        await this.broadcastSnapshot(orgId, auctionId);
+      } else if (phase === 'idle' && !awayHold && (await this.store.cancelNext(auctionId))) {
+        await this.store.setAwayHold(auctionId, true);
+        await this.broadcastSnapshot(orgId, auctionId);
+      }
+      return;
+    }
     if (hostAway) {
       if (phase === 'bidding' && (await this.store.pause(auctionId, 'pause', 'host-away'))) {
         await this.broadcastSnapshot(orgId, auctionId);
@@ -471,6 +484,13 @@ export class LiveService {
       await this.queueNext(orgId, auctionId, RESUME_NEXT_MS);
       await this.broadcastSnapshot(orgId, auctionId);
     }
+  }
+
+  // Whether any team owner's screen has checked in within the away limit; owners gone longer are
+  // forgotten by bidderAway
+  private async anyOwnerHere(auctionId: string, now: number): Promise<boolean> {
+    const owners = Object.values(await this.store.ownersLastSeen(auctionId));
+    return owners.some((at) => now - at <= HOST_AWAY_LIMIT_MS);
   }
 
   // Whether a team that can still buy has an owner whose screen has gone quiet. Someone who stays
