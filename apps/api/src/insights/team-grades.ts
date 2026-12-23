@@ -85,7 +85,7 @@ const pick = (player: ScoredPlayer): ReviewPick => ({
 // whole squad: the best buy, the dearest, the best rated and the one with the most bids. A player
 // who leads two lists carries both labels, and any place left is given to the best of the rest,
 // so every label is earned. A small squad names fewer.
-export function standouts(priced: ScoredPlayer[], bestBuy: ScoredPlayer | undefined): TeamPick[] {
+function standouts(priced: ScoredPlayer[], bestBuy: ScoredPlayer | undefined): TeamPick[] {
   const bids = (p: ScoredPlayer) => p.bids ?? 0;
   const leaders: [ReviewPickKind, ScoredPlayer | undefined][] = [
     ['value', bestBuy],

@@ -8,7 +8,8 @@ name: Redeploy after the monthly reset
 on:
   schedule:
     - cron: '20 0,3,6,9,12,15,18,21 1 * *'
-    - cron: '20 6,18 2 * *'
+    # Render's reset can land a little after the 1st, so the next days are covered too
+    - cron: '20 6,18 2-5 * *'
   workflow_dispatch:
 
 permissions:

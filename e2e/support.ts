@@ -32,7 +32,7 @@ export async function guest(browser: Browser): Promise<Guest> {
   return { page, token, api: caller(page, token) };
 }
 
-export function caller(page: Page, token: string) {
+function caller(page: Page, token: string) {
   return async <T>(method: string, path: string, body?: unknown): Promise<T> => {
     const response = await page.request.fetch(path, {
       method,

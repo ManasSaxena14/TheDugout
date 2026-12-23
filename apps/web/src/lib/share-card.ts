@@ -3,7 +3,7 @@ import { MARK_BOWL, MARK_STEM } from './brand';
 // Picture cards for a group chat: a squad after the auction, the top buys, a result, the table.
 // Drawn on a canvas in the browser, so they cost nothing to make and need no server.
 
-export interface ShareCardRow {
+interface ShareCardRow {
   label: string;
   meta?: string;
   value?: string;
@@ -24,7 +24,7 @@ export interface ShareCardSpec {
   valueHeading?: string;
 }
 
-export const CARD = { width: 1080, height: 1350 } as const;
+const CARD = { width: 1080, height: 1350 } as const;
 
 const ink = {
   void: '#09070c',

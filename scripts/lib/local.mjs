@@ -46,7 +46,7 @@ async function key() {
   return signer;
 }
 
-export async function tokenFor(user) {
+async function tokenFor(user) {
   const { kid, key: signing } = await key();
   return new SignJWT({ email: user.email, emailVerified: true, name: user.name })
     .setProtectedHeader({ alg: 'EdDSA', kid })

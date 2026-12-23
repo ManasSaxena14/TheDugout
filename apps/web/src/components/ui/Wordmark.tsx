@@ -5,7 +5,7 @@ import { MARK_BOWL, MARK_STEM, MARK_VIEWBOX } from '../../lib/brand';
 // the hammer falling, the moment a bid becomes a sale. Two plain shapes, so it holds at favicon
 // size and in a single colour. The upright takes the text colour and the bowl the paddle red;
 // `mono` sets both in the text colour. Kept in step with public/favicon.svg.
-export function LogoMark({ className, mono = false }: { className?: string; mono?: boolean }) {
+function LogoMark({ className, mono = false }: { className?: string; mono?: boolean }) {
   return (
     <svg viewBox={MARK_VIEWBOX} aria-hidden className={cn('h-[1.1em] w-auto shrink-0', className)}>
       <path d={MARK_STEM} fill="currentColor" />

@@ -9,7 +9,7 @@ import {
 } from '@thedugout/shared';
 import type { z } from 'zod';
 
-export const MAX_IMPORT_ROWS = 2_000;
+const MAX_IMPORT_ROWS = 2_000;
 
 // RFC 4180: quoted fields may hold commas, line breaks and doubled quotes
 export function parseCsv(text: string): string[][] {

@@ -42,8 +42,7 @@ export interface ResultInput {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // What settles a level knockout in football and kabaddi
-export const shootoutName = (sport: Sport) =>
-  sport === 'football' ? 'penalty shootout' : 'tie-breaker';
+const shootoutName = (sport: Sport) => (sport === 'football' ? 'penalty shootout' : 'tie-breaker');
 
 function readSide(entry: ScoreEntry, overs: number | null, name: string): SideScore | string {
   const total = Number(entry.total);

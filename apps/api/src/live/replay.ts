@@ -3,14 +3,14 @@ import type { LiveEventType } from '@thedugout/shared';
 // Everything about an auction that an event can change. This is a pure function of the event log,
 // so the same events always give the same state: it is how a room is rebuilt after a crash and how
 // the live state is checked against the permanent record.
-export interface ReplayTeam {
+interface ReplayTeam {
   purse: number;
   squad: number;
   overseas: number;
   coaches: number;
 }
 
-export interface ReplayResult {
+interface ReplayResult {
   type: 'sold' | 'unsold';
   playerId: string;
   franchiseId: string | null;

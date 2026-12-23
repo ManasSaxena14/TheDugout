@@ -109,7 +109,7 @@ function StarFan({ stars }: { stars: PresetStar[] }) {
 }
 
 // The headline league: big name, the facts, and its best players fanned out beside it
-export function SpotlightCard({ preset, onStart }: { preset: AuctionPreset; onStart?: Start }) {
+function SpotlightCard({ preset, onStart }: { preset: AuctionPreset; onStart?: Start }) {
   return (
     <Action
       preset={preset}
@@ -159,7 +159,7 @@ export function SpotlightCard({ preset, onStart }: { preset: AuctionPreset; onSt
 
 // A league in the pairs below: the words on the left, its best player's portrait fading in on
 // the right, and the next few as a stack of faces
-export function PairCard({ preset, onStart }: { preset: AuctionPreset; onStart?: Start }) {
+function PairCard({ preset, onStart }: { preset: AuctionPreset; onStart?: Start }) {
   const [lead, ...rest] = preset.stars;
   return (
     <Action

@@ -60,7 +60,7 @@ prices: one entry for each priceValues entry, with the amount as a whole number 
 const quote = (cell: string) => (/[",\r\n]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell);
 
 // Renames the headers the mapping recognises, never giving two columns the same field
-export function matchColumns(
+function matchColumns(
   header: string[],
   columns: TidyMapping['columns'],
   rows: number,

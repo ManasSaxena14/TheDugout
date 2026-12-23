@@ -26,5 +26,5 @@ function findRoot(): string {
   throw new Error('Cannot find the API package folder');
 }
 
-export const API_ROOT = findRoot();
+const API_ROOT = findRoot();
 export const apiPath = (...parts: string[]) => join(API_ROOT, ...parts);

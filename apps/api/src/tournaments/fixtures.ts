@@ -1,6 +1,6 @@
 import type { MatchStage, SlotSource, TournamentPlan } from '@thedugout/shared';
 
-export interface DraftSide {
+interface DraftSide {
   franchiseId: string | null;
   source: SlotSource | null;
 }
@@ -60,7 +60,7 @@ export function bracketOrder(size: number): number[] {
   return order;
 }
 
-export function knockoutLabel(teamsLeft: number): string {
+function knockoutLabel(teamsLeft: number): string {
   if (teamsLeft === 2) return 'Final';
   if (teamsLeft === 4) return 'Semi-final';
   if (teamsLeft === 8) return 'Quarter-final';
@@ -122,7 +122,7 @@ export function knockout(
 
 // The top of the league table goes through: the top two straight to a final, or the top four
 // to semi-finals (first plays fourth, second plays third) and then a final
-export function playoffs(places: number, firstNumber: number, firstRound: number): DraftMatch[] {
+function playoffs(places: number, firstNumber: number, firstRound: number): DraftMatch[] {
   const place = (n: number): DraftSide => ({ franchiseId: null, source: { leaguePlace: n } });
   if (places === 2) {
     return [

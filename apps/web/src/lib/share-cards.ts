@@ -92,7 +92,7 @@ export function tableCard(tournament: TournamentDetail): ShareCardSpec {
   };
 }
 
-export function sideText(sport: Sport, score: SideScore | undefined): string | undefined {
+function sideText(sport: Sport, score: SideScore | undefined): string | undefined {
   if (!score) return undefined;
   if (sport !== 'cricket') return String(score.total);
   const runs = score.wickets === undefined ? `${score.total}` : `${score.total}/${score.wickets}`;
